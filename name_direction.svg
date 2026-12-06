@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="364" viewBox="0 0 824 364" role="img"><title>명칭 변경 전후 주제 점수 차이와 비교 대학의 95% 범위</title><rect width="100%" height="100%" fill="white"/><g font-family="Apple SD Gothic Neo, Noto Sans KR, Malgun Gothic, sans-serif">
+<text x="20.0" y="34.0" fill="#233B51" font-size="19" text-anchor="start" font-weight="700">개명 직전과 직후의 주제 변화</text>
+<circle cx="494.0" cy="28.0" r="5.5" fill="#283D57"/>
+<text x="508.0" y="33.0" fill="#233B51" font-size="15" text-anchor="start" font-weight="400">비교 평균을 뺀 값</text>
+<line x1="656.0" y1="28.0" x2="679.0" y2="28.0" stroke-width="6" stroke="#ABBDCC"/>
+<text x="690.0" y="33.0" fill="#233B51" font-size="15" text-anchor="start" font-weight="400">가상 개편 95%</text>
+<text x="275.0" y="73.0" fill="#175690" font-size="17" text-anchor="middle" font-weight="700">제목·초록</text>
+<text x="135.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">-0.2</text>
+<line x1="135.0" y1="111.0" x2="135.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="205.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">-0.1</text>
+<line x1="205.0" y1="111.0" x2="205.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="275.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">0</text>
+<line x1="275.0" y1="111.0" x2="275.0" y2="312.0" stroke-width="2" stroke="#657D98"/>
+<text x="345.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">0.1</text>
+<line x1="345.0" y1="111.0" x2="345.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="415.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">0.2</text>
+<line x1="415.0" y1="111.0" x2="415.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="21.0" y="137.0" fill="#233B51" font-size="16" text-anchor="start" font-weight="600">목포대</text>
+<line x1="184.4" y1="132.0" x2="384.7" y2="132.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="343.0" cy="132.0" r="5.5" fill="#175690"/>
+<text x="21.0" y="177.0" fill="#233B51" font-size="16" text-anchor="start" font-weight="600">강원대</text>
+<line x1="210.7" y1="172.0" x2="350.9" y2="172.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="268.8" cy="172.0" r="5.5" fill="#175690"/>
+<text x="21.0" y="217.0" fill="#233B51" font-size="16" text-anchor="start" font-weight="600">창원대</text>
+<line x1="186.4" y1="212.0" x2="362.0" y2="212.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="340.6" cy="212.0" r="5.5" fill="#175690"/>
+<text x="21.0" y="257.0" fill="#233B51" font-size="16" text-anchor="start" font-weight="600">가천대</text>
+<line x1="214.4" y1="252.0" x2="323.3" y2="252.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="266.9" cy="252.0" r="5.5" fill="#175690"/>
+<text x="21.0" y="297.0" fill="#233B51" font-size="16" text-anchor="start" font-weight="600">공주대</text>
+<line x1="224.6" y1="292.0" x2="326.6" y2="292.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="294.2" cy="292.0" r="5.5" fill="#175690"/>
+<text x="636.0" y="73.0" fill="#AA4312" font-size="17" text-anchor="middle" font-weight="700">참고문헌 연결</text>
+<text x="496.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">-0.2</text>
+<line x1="496.0" y1="111.0" x2="496.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="566.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">-0.1</text>
+<line x1="566.0" y1="111.0" x2="566.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="636.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">0</text>
+<line x1="636.0" y1="111.0" x2="636.0" y2="312.0" stroke-width="2" stroke="#657D98"/>
+<text x="706.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">0.1</text>
+<line x1="706.0" y1="111.0" x2="706.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<text x="776.0" y="100.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">0.2</text>
+<line x1="776.0" y1="111.0" x2="776.0" y2="312.0" stroke-width="1" stroke="#D4E2EB"/>
+<line x1="563.6" y1="132.0" x2="720.6" y2="132.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="710.1" cy="132.0" r="5.5" fill="#AA4312"/>
+<line x1="589.0" y1="172.0" x2="699.1" y2="172.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="640.5" cy="172.0" r="5.5" fill="#AA4312"/>
+<line x1="568.7" y1="212.0" x2="715.0" y2="212.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="676.6" cy="212.0" r="5.5" fill="#AA4312"/>
+<line x1="597.2" y1="252.0" x2="693.0" y2="252.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="611.0" cy="252.0" r="5.5" fill="#AA4312"/>
+<line x1="598.5" y1="292.0" x2="675.3" y2="292.0" stroke-width="6" stroke="#ABBDCC"/>
+<circle cx="631.2" cy="292.0" r="5.5" fill="#AA4312"/>
+<text x="410.0" y="344.0" fill="#233B51" font-size="14" text-anchor="middle" font-weight="400">양수는 비교 평균보다 새 명칭의 주제 쪽으로 더 이동했다는 뜻입니다.</text>
+</g></svg>

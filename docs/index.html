@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="한국 대학 물리학 논문을 출판 연도와 주제별로 살펴보고, 학과명과 논문 내용에 같은 키워드가 언제 등장했는지 비교합니다.">
+<title>한국 물리학 주제 지도</title>
+<link rel="icon" href="./assets/mark.svg">
+<link rel="preload" href="./assets/PretendardGOV-Regular.subset.woff2" as="font" crossorigin>
+<link rel="stylesheet" href="./assets/krds_tokens.css"><link rel="stylesheet" href="./assets/atlas.css">
+<script src="./assets/atlas.js" defer></script></head>
+<body><a href="#filters" class="skip">본문 바로가기</a>
+<header><div class="wrap head">
+ <a class="identity" href="./"><img alt="" width="38" height="36" src="./assets/mark.svg">한국 물리학 주제 지도</a>
+ <nav aria-label="본문 목차"><a href="#flow">논문 흐름</a><a href="#mix">주제 구성</a><a href="#centers">연구 궤적</a><a href="#keywords">키워드</a><a href="#method">분석 방법</a></nav>
+ <button type="button" id="contrast" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8" fill="none"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg><span>선명한 화면</span></button>
+</div></header>
+<main class="wrap">
+<noscript>그래프와 표를 보려면 자바스크립트를 사용하세요.</noscript>
+<div id="loading" role="status">논문 주제 자료를 불러오고 있습니다.</div>
+<div id="page" hidden>
+<div class="filters" id="filters" tabindex="-1">
+ <fieldset class="dataset"><legend class="sr">자료 선택</legend>
+ <label><input type="radio" name="cohort" id="dept" checked><span>학과 소속 논문</span></label>
+ <label><input type="radio" name="cohort" id="focus"><span>연구자·지도교수 논문</span></label></fieldset>
+ <div class="options"><label class="forDept">계열<select id="track"></select></label>
+ <label class="forDept" id="schoolLabel">대학·학과<select id="unit"></select></label>
+ <label>군집 기준<select id="grouping"><option value="text">논문 내용</option><option value="cite">인용관계 · node2vec</option></select></label>
+ <label>통계물리 관련 표시<select id="stat"><option value="0">전체 논문</option><option value="7">초록색 논문만</option><option value="1">Physical Review E</option><option value="2">Physica A</option><option value="4">통계물리 표현 포함</option><option value="-1">초록색 제외</option></select></label>
+ <label>논문 내용<select id="keyword"></select></label>
+ <button id="more" aria-label="상세 조건" aria-expanded="false" aria-controls="detailFilters" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 6h4m4 0h8M2 14h9m4 0h3"/><circle cx="8" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><span>상세 조건</span></button></div>
+ <div id="detailFilters" class="options" hidden>
+ <label>출판 연도 시작<select id="start"></select></label><label>출판 연도 끝<select id="end"></select></label>
+ <label>분석 텍스트<select id="mode"><option value="all">전체</option><option value="abs">제목과 초록</option><option value="title">제목만</option><option value="un">텍스트 미분류</option></select></label>
+ <label class="forDept">해당 연도 학과명<select id="nameword"></select></label>
+ <label class="toggle"><input type="checkbox" id="partial" checked>2026년 부분 자료 포함</label>
+ </div>
+ <p class="forDept muted" style="margin-top:1.2rem">전국 바로가기　<a href="?track=physics">물리 계열 전체</a>　<a href="?track=physics&amp;exact=1">‘물리학과’만</a>　<a href="?track=education">물리교육</a>　<a href="#scope">수집 범위</a></p>
+ <div id="activeFilters" class="muted" hidden></div>
+</div>
+<section id="flow" aria-labelledby="title">
+ <div class="intro"><div><h1 id="title"></h1><p id="subtitle"></p></div><button type="button" id="reset">초기화</button></div>
+ <div class="board">
+ <div class="board-head">
+  <h2>연도에서 주제로</h2><div class="metrics" aria-live="polite" id="metrics"></div>
+ </div>
+ <p class="muted">선 하나가 논문 한 편입니다. 연도나 주제를 누르면 해당 논문을 강조합니다.</p>
+ <div class="greenrow">
+  <strong class="statlabel">통계물리 관련</strong>
+  <button data-flag="1" type="button"><i aria-hidden="true"></i><abbr title="Physical Review E">PRE</abbr><em>Physical Review E</em> <b></b></button>
+  <button data-flag="2" type="button"><i aria-hidden="true"></i>Physica A <b></b></button>
+  <button data-flag="4" type="button"><i aria-hidden="true"></i>내용 기준 <b></b></button>
+  <span>기준 간 중복 가능</span>
+ </div>
+ <div id="chartheads"><b>출판 연도</b><b id="clusterHeading">주제 군집</b></div>
+ <div id="map" role="group" aria-label="연도별 논문과 주제 군집 흐름도">
+ <canvas id="canvas" aria-hidden="true"></canvas>
+ <canvas id="overlay" aria-hidden="true"></canvas>
+ <div id="nodes"></div></div>
+ <div class="infobar"><p id="selection" aria-live="polite"></p><button type="button" id="clear" hidden>강조 해제</button></div>
+ <p class="muted">초록색은 학술지 또는 논문 내용 기준을 충족한 경우입니다. 주제는 선의 오른쪽 끝에서 확인할 수 있습니다.</p>
+ <details><summary>논문 수와 주제별 대표어 표</summary><div id="topicTable"></div></details>
+ <details><summary>논문 선 하나씩 살펴보기</summary><p class="muted">번호는 현재 화면에서만 유효합니다. 논문이 많으면 여러 선이 한 픽셀에 겹쳐 보일 수 있습니다.</p><div class="lineNav"><label for="line">현재 화면의 선 번호</label>
+ <input type="number" id="line" required min="1" step="1" value="1"><button type="button" id="pick">선 강조</button></div><p id="paperView" aria-live="polite"></p></details>
+ </div>
+</section>
+<section id="mix"><div class="sectionHead"><h2>연도별 주제 구성</h2>
+ <select id="scale" aria-label="연도별 구성 단위"><option value="share">구성비 (%)</option><option value="count">논문 수 (편)</option></select></div>
+ <div class="board"><p class="muted">주제 이름을 누르면 막대에서 해당 군집을 강조합니다. 점과 선으로 표시한 해에는 학과명 키워드 기록이 있습니다.</p>
+ <div id="legend"></div><div id="bars" class="scroll" tabindex="0" aria-label="연도별 주제 구성 그래프. 좁은 화면에서 좌우로 스크롤할 수 있습니다."></div>
+ <div id="events"></div><details><summary>연도별 학과명과 군집별 논문 수 표</summary><div id="mixTable"></div></details></div>
+</section>
+<section id="centers"><div class="sectionHead"><h2>인용관계에서 본 연도별 연구 궤적</h2></div>
+ <div class="board">
+ <p class="muted" id="mdsContext"></p>
+ <div class="projection"><div id="mds"></div>
+ <div id="readout">
+  <h3 id="mdsName">연도별 평균 논문 벡터</h3>
+  <label for="atYear">강조할 연도</label><select id="atYear"></select>
+  <div id="numbers" aria-live="polite"></div>
+  <p>인용관계에서 얻은 64차원 node2vec 벡터를 연도마다 평균해 고전적 다차원척도법(MDS)으로 평면에 배치했습니다. 화살표는 연속된 두 해 사이의 방향을 보여줍니다. 두 축에 담긴 변동은 전체의 23.1%여서 화면상 거리가 실제 차이를 충분히 보여주지 못할 수 있습니다.</p>
+ </div></div>
+ <details><summary>연도별 논문 수와 원래 공간에서 계산한 지표</summary>
+ <p class="muted">두 지표는 64차원 원래 논문 공간에서 계산합니다. 전년 대비 거리는 두 해 중심 벡터 간 1 − 코사인 유사도입니다. 시간축 투영은 전국 물리학의 2014~2016년 중심을 원점으로 삼아 2023~2025년 중심을 향하는 단위벡터와 각 해의 평균 벡터 변위의 내적을 구합니다. 투영값이 클수록 이 방향으로 더 멀리 나아간 위치입니다.</p>
+ <div id="mdsTable"></div></details>
+ </div>
+</section>
+<section id="keywords"><div class="sectionHead"><h2>키워드는 언제 등장했을까?</h2></div>
+<div class="board"><p id="kwNote"></p><div id="firstTable"></div>
+ <details><summary>논문 내용의 키워드별 연간 비중 표</summary><div id="kwTable"></div></details></div>
+</section>
+</div>
+<section id="method"><div class="sectionHead"><h2>분석 방법과 해석</h2></div>
+<div class="methods">
+<div><h3>선과 주제</h3><p>논문 내용 임베딩과 인용관계로 학습한 node2vec 임베딩을 번갈아 볼 수 있습니다. 군집은 서로 다른 기준으로 만들어져 같은 색이라도 서로 대응하지 않습니다. 서로 다른 해의 연구자나 논문을 추적하는 선은 없습니다. 학과 소속 논문 중 한국어 41편은 영어 논문으로 만든 내용 군집에 배정하지 않았습니다. 해당 기준에서 군집을 배정할 수 없는 논문도 미분류로 표시합니다.</p></div>
+<div><h3>초록색 표시</h3><p>Physical Review E와 Physica A에 실리거나 통계물리 표현이 확인된 논문에 표시합니다. 학술지와 내용 기준이 겹치면 선 색은 학술지 기준을 따릅니다. 해당 저널의 모든 논문이 통계물리를 다룬다는 뜻은 아닙니다.</p></div>
+<div id="scope"><h3>전국 집계의 범위</h3><p>OpenAlex의 연구논문(article)과 종설(review) 중 소속 학과를 확인한 논문을 셉니다. 주제 조건을 걸지 않으면 모든 주제를 포함합니다. 물리 계열은 2014~2026년 58개 대학의 학과 계보 64개 중 62개에서 29,113편을 확인했습니다. 출판 연도의 학과명 중 하나가 정확히 ‘물리학과’인 경우는 20,763편입니다. 학과명 기록이 없는 해는 이 조건에서 제외합니다.</p><p>전국 집계에서는 여러 학과가 한 논문을 함께 발표해도 한 편만 셉니다. 연구자·지도교수 표본은 학과 표본과 별개이며 두 집계는 더할 수 없습니다. 2026년은 일부만 관측했습니다.</p></div>
+</div>
+<p class="sources">
+ <a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/SO_WHAT.md">주요 결과와 해석</a>
+ <a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/INDIVIDUAL.md">연구자와 학과의 연구 유사도</a>
+ <a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/ALIGNMENT.md">개편 전후 새 학과명과의 유사도</a>
+ <a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/IDENTITY.md">학과 정체성 변화와 지속 기간</a>
+ <a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/LABS.md">연구단 정체성</a>
+ <a href="https://github.com/Gahyoun/korea-physics-topic-atlas#readme">자료 범위와 계산 코드</a><a href="https://gahyoun.github.io/korea-university-department-evolution/">한국 대학 학과 계보</a><a href="https://openalex.org/">OpenAlex</a></p></section>
+</main>
+<footer><div class="wrap">이 화면은 행정안전부의 <a href="https://www.krds.go.kr/">범정부 UI/UX 디자인시스템(KRDS)</a>과 <a href="./assets/OFL-PretendardGOV.txt">Pretendard GOV</a>를 사용했습니다.</div></footer>
+<div id="tip" role="tooltip" hidden></div>
+</body></html>
