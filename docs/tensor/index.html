@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="2014–2025년 대학 물리학 계열 학과의 연도별 연구 분야와 전국 같은 해의 분포를 비교합니다.">
+  <title>학과별 연구 분야 · 한국 물리학 주제 지도</title>
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../assets/krds_tokens.css"><link rel="stylesheet" href="../assets/atlas.css">
+  <link rel="stylesheet" href="tensor.css"><script defer src="tensor.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header><div class="wrap head">
+  <a class="identity" href="../"><img alt="" src="../assets/mark.svg" width="38" height="36">한국 물리학 주제 지도</a>
+  <a class="report" href="../specialization/">특화 명칭 비교 보고서</a>
+  <button id="contrast" type="button" aria-pressed="false">선명한 화면</button>
+</div></header>
+<main id="main" tabindex="-1" class="wrap">
+  <div class="title"><h1>학과별 연구 분야</h1>
+  <p>대학별 물리학 논문이 11개 연구 분야와 얼마나 가까운지 연도별로 비교합니다.</p></div>
+  <p id="loading" role="status">연도별 자료를 불러오고 있습니다.</p>
+  <noscript>연도별 그래프와 표를 보려면 자바스크립트를 사용하세요.</noscript>
+  <div id="content" hidden>
+    <form id="controls" class="control-panel" aria-label="학과·비교 조건">
+      <label>대학·학과 검색<input type="search" id="search" placeholder="학교명, 지역, 학과명" autocomplete="off"></label>
+      <label>학과 선택<select id="unit"></select></label>
+      <label>비교 연도<select id="year"></select></label>
+      <label>비교 분야<select id="field"></select></label>
+      <label>지표<select id="metric"></select></label>
+    </form>
+    <p id="noResults" hidden role="status">검색 결과가 없습니다. 학교명이나 학과명의 일부를 입력하세요.</p>
+    <div id="view">
+      <section class="tensor-card" aria-labelledby="heat-title">
+        <div class="card-heading"><div><h2 id="heat-title">연도별 연구 분야</h2><p id="dept-name"></p></div>
+        <div class="key"><span>낮음</span><i aria-hidden="true"></i><span>높음</span></div></div>
+        <p id="metric-description" class="hint"></p>
+        <div class="scrollbox" role="region" tabindex="0" aria-label="연도별 연구 분야 열지도. 좌우로 이동 가능">
+          <table id="heat"><caption class="sr">학과의 분야별·연도별 관측값</caption><thead></thead><tbody></tbody></table>
+        </div>
+        <p class="hint">칸을 선택하면 해당 연도와 분야의 전국 위치를 확인할 수 있습니다. 빈칸은 공개 기준 미충족 또는 관측 누락입니다.</p>
+      </section>
+      <section class="tensor-card" aria-labelledby="rank-title">
+        <div class="card-heading"><div><h2 id="rank-title">같은 해 전국 비교</h2><p id="rank-context"></p></div></div>
+        <p id="selection" aria-live="polite"></p>
+        <div class="scrollbox" role="region" tabindex="0" aria-label="전국 학과별 순위. 좌우로 이동 가능">
+          <table id="national"><caption class="sr">선택한 연도와 연구 분야의 전국 학과별 순위</caption>
+            <thead><tr><th scope="col">위치 / 비교 학과 수</th><th scope="col">대학 · 소재지</th><th scope="col">당시 공식 학과명</th><th scope="col" id="measure-label">지표</th><th scope="col">전체 분석 논문</th></tr></thead>
+            <tbody></tbody></table>
+        </div>
+        <p class="hint">위치는 해당 연구 주제가 논문에 나타난 정도에 따른 순위입니다. 연구의 질이나 대학의 우열을 평가하는 지표로 해석할 수 없습니다. 동점은 평균 순위를 표시합니다.</p>
+      </section>
+    </div>
+    <details class="tensor-card method"><summary>자료 범위와 공개 기준</summary>
+      <p>대학알리미의 물리학 계열 학과 명칭과 OpenAlex 논문 소속을 연결했습니다. 2014–2025년 영어 제목·초록과 두 인용망 임베딩을 모두 확보한 고유 논문은 19,954편입니다. 연도는 논문 발행 연도입니다.</p>
+      <p>연간 분석 논문 5편 이상인 학과만 점수를 표시합니다. 키워드 빈도와 분야 내 참고문헌 지표는 해당 분야 논문도 5편 이상일 때 공개합니다. 소표본은 연간 전체 분석 논문이 5–9편인 경우입니다. 빈도의 전국 순위 분모에는 빈도 수치를 비공개한 학과도 포함될 수 있습니다.</p>
+      <p>텍스트·참고문헌 점수는 일반 물리학과 논문의 기준 분포에 대한 백분위를 학과 안에서 평균한 값입니다. 같은 해의 학과 순위는 이 점수로 별도 계산했습니다. 학과명에 해당 분야 키워드가 등장한 해는 연도 선택 아래 표시합니다.</p>
+      <a href="../specialization/">학과 명칭과 연구 특화 비교 보고서</a>
+    </details>
+  </div>
+</main>
+<footer><div class="wrap"><a href="../">한국 물리학 주제 지도</a> · <a href="https://www.krds.go.kr/">KRDS 디자인 시스템</a></div></footer>
+</body></html>

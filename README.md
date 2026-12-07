@@ -8,6 +8,8 @@
 
 ![새 학과명이 가리키는 연구 방향과 비교대학의 변동](name_direction.svg)
 
+[**학과명과 연구 특화 비교**](SPECIALIZATION.md) · [연도별 분야·순위 행렬](https://gahyoun.github.io/korea-physics-topic-atlas/tensor/) · [BK21 선정과 개명](https://gahyoun.github.io/korea-physics-topic-atlas/specialization/bk21.html)
+
 ## 전국 지도의 범위
 
 2014년부터 2026년 12월 6일까지 [OpenAlex](https://openalex.org/)에 한국 소속으로 색인된 학술논문·리뷰 중 논문의 주소를 [대학알리미](https://academyinfo.go.kr/index.do?lang=en)의 학부 편제와 연결한 자료다. 2026년은 부분 관측이다. **학과 소속을 확인한 모든 주제를 포함한다.** 소속을 대학명으로만 쓴 논문, 연구소 주소만 쓴 논문, 국문 학술지나 학술대회 등에서 색인이 누락된 논문까지 망라한 전수 목록은 아니다.

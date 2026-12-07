@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>물리학과 명칭과 연구 특화</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/krds_tokens.css"><link rel="stylesheet" href="../assets/atlas.css"><style>main.article{width:min(100% - 3.2rem,96rem);margin:3.4rem auto 7rem;font-size:1.75rem;line-height:1.75}.article h1{font-size:clamp(2.8rem,3.8vw,4.2rem);line-height:1.22;letter-spacing:-.04em;margin:1rem 0 2.1rem}.article h2{margin:4rem 0 1rem;font-size:2.6rem;line-height:1.35;border-top:1px solid #d8dee8;padding-top:2.8rem}.article img{display:block;max-width:100%;height:auto;margin:1rem auto}.article table{width:100%;font-size:1.5rem;border-collapse:collapse;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}.article th,.article td{padding:1rem;border-bottom:1px solid #cbd7df;text-align:left;vertical-align:top}.article th{background:#eaf2f8}.scrollTable{overflow-x:auto}.article p,.article ul{margin:1.5rem 0}.article a{color:#135385;text-decoration:underline;text-underline-offset:.2em}.stripe{border-bottom:1px solid #ccd7df;background:#f5f8fb}.stripe div{max-width:96rem;margin:auto;padding:1.35rem 1.6rem;display:flex;flex-wrap:wrap;gap:1.8rem;align-items:center}.stripe a{font-size:1.5rem;color:#124b77}.article .eyebrow{font-size:1.3rem;color:#436177;letter-spacing:.08em}@media(max-width:600px){.article table{min-width:63rem}.article img{width:100%;min-width:0}.picture{overflow:auto}}</style></head><body><a href="#main" class="skip">본문 바로가기</a><div class="stripe"><div><b>대학 학과와 연구 정체성</b><a href="https://gahyoun.github.io/korea-university-department-evolution/">학과 변천사</a><a href="https://gahyoun.github.io/korea-physics-topic-atlas/tensor/">연도별 연구 행렬</a><a href="https://gahyoun.github.io/korea-physics-topic-atlas/specialization/">물리학과 비교</a><a href="https://gahyoun.github.io/korea-university-department-evolution/rename-indicators/">모집·이탈과 개명</a></div></div><main id="main" class="article"><p class="eyebrow">전국 고등교육 자료 분석 · 2026.12.07</p><h1>물리학과의 이름은 연구 특화를 얼마나 잘 보여주는가</h1>
+<p>2014–25년에 전국 63개 물리학 계보에서 소속을 확인하고, 영어 제목·초록과 두 참고문헌 임베딩이 모두 있는 고유 논문 19,954편을 분석했다. 학과가 자주 다루는 주제, 그 분야에서 동원하는 문헌, 논문의 절대 수를 구분하면 같은 학과가 서로 다른 위치에 놓인다.</p>
+<p class="picture"><a href="field_comparison.png" title="원본 크기로 보기"><img alt="분야별 비중과 참고문헌 근접도" src="field_comparison.png" /></a></p>
+<div class="scrollTable"><table>
+<thead>
+<tr>
+<th>학과명에 있는 주제</th>
+<th style="text-align: right;">관련 논문 비중 · 특화 / 유지</th>
+<th style="text-align: right;">전체 논문의 제목·초록 근접도 · 특화 / 유지</th>
+<th style="text-align: right;">관련 논문 내부 참고문헌 근접도 · 특화 / 유지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>반도체</td>
+<td style="text-align: right;">34.0% / 15.1%</td>
+<td style="text-align: right;">68.7 / 50.0</td>
+<td style="text-align: right;">67.3 / 49.9</td>
+</tr>
+<tr>
+<td>나노</td>
+<td style="text-align: right;">26.8% / 16.4%</td>
+<td style="text-align: right;">63.9 / 50.0</td>
+<td style="text-align: right;">55.6 / 50.7</td>
+</tr>
+<tr>
+<td>데이터·정보</td>
+<td style="text-align: right;">25.0% / 6.2%</td>
+<td style="text-align: right;">55.6 / 50.0</td>
+<td style="text-align: right;">49.8 / 50.3</td>
+</tr>
+</tbody>
+</table></div>
+<p>각 학과가 특화 명칭을 쓰던 기간만 골라 학과별 값을 같은 비중으로 평균했다. 비교군은 12년간 등록명이 정확히 물리학과였던 21곳이며, 각 학과와 출판연도 분포를 맞췄다. 전체 5편 이상인 학과가 각각 7·3·1곳, 같은 주제 논문도 5편 이상인 학과는 6·3·1곳이었다. 학부 통합이 포함된 동국대의 큰 논문 수가 결과를 독점하지 않게 했다. 소속이나 초록·참고문헌 누락으로 관측되지 않은 연구가 있다.</p>
+<p>내용은 영어 제목·초록의 128차원 LSA, 참고문헌은 같은 문헌을 인용한 논문끼리 연결해 학습한 64차원 node2vec으로 나타냈다. 비교 학교와 겹치지 않는 캠퍼스들의 명시적 주제어 표지로 각 분야의 방향을 구했다. 유지 학과 논문에서 표지를 판별한 AUC는 반도체 0.897/0.868, 나노 0.852/0.830, 데이터·정보 0.891/0.698(내용/참고문헌)이었다. 백분위 50은 같은 해 유지 학과의 비교 분포 가운데에 해당한다. 관련 논문끼리 비교하는 값은 해당 분야 문헌과의 친연성으로 해석한다. 독창성이나 난이도, 연구의 우수성을 측정할 수 없다.</p>
+<p>반도체 분야 내 격차는 +17.4백분위점이었다. 학과를 재표집한 범위는 +8.3~+26.8이고, 수도권 여부와 개명 전 연구 규모를 맞추면 +16.8, 참고문헌 임베딩 초기값을 바꾸면 +22.2였다. 반대로 나노 분야 내 격차는 +4.9에서 비교교를 맞추면 −2.0, 초기값을 바꾸면 −1.7로 바뀌었다. 데이터·정보는 공주대 28편 중 7편이며, 학과 간 공동논문을 빼면 19편 중 2편이다. 자료가 허용하는 결론의 강도는 세 분야에서 다르다. 일반 물리전공을 포함한 30곳으로 비교군을 넓힌 분야 내 격차는 각각 +16.8, +3.8, +2.0점이었다.</p>
+<h2>서울대 사례가 보여주는 두 가지 순위</h2>
+<p class="picture"><a href="snu_comparison.png" title="원본 크기로 보기"><img alt="같은 기간 서울대와 비교한 분야별 편수와 비중" src="snu_comparison.png" /></a></p>
+<p>서울대는 2006년 천문전공과 통합한 <a href="https://physics.snu.ac.kr/about/history">물리천문학부</a>다. 2024–25년 반도체 논문은 서울대 40/530편, 강원대 춘천 16/45편이었다. 강원대는 비중과 분야 내 참고문헌 근접도(67.2 대 31.2)가 높았으며 서울대는 편수가 많았다. 2021–25년 데이터·정보는 <strong>공주 7/28편, 서울 106/1,384편</strong>이었다. 이때 분야 내부의 참고문헌 근접도는 <strong>공주 49.8, 서울 63.8</strong>이었다. 서울대 점수는 비교 학과의 관련 논문 연도 분포로 표준화했다. 서울대 전체 기간에 OpenAlex 주분야가 천문·천체물리인 논문을 제외하면 반도체 비중은 253/3,345(7.6%)에서 253/2,427(10.4%)으로 바뀐다.</p>
+<p>정확히 물리학과라는 이름을 유지한 반례도 있다. 2014–25년 나노 관련 논문은 경북대 물리학과 82편과 국민대 나노전자물리학과 33편이었다. 국민대의 출판연도에 맞춘 경북대의 분야 내 참고문헌 근접도는 67.8로 국민대 47.8보다 높았다. 다른 기준인 피인용은 <a href="https://help.openalex.org/data/works/attributes/">OpenAlex의 연도·유형·세부분야 보정 상위 10%</a>를 별도로 저장했다. 최근 논문의 인용 창은 아직 열려 있다.</p>
+<h2>연구는 이름보다 얼마나 앞서거나 뒤따랐는가</h2>
+<p class="picture"><a href="rename_windows.png" title="원본 크기로 보기"><img alt="개명 기준 연구 주제 격차" src="rename_windows.png" /></a></p>
+<div class="scrollTable"><table>
+<thead>
+<tr>
+<th>개명 대학</th>
+<th>관찰된 시간 순서</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>강원대 춘천, 2024 반도체</td>
+<td>2018–20 → 2021–23 → 2024–25년 반도체 관련 비중 19.4% → 29.4% → 35.6%. 같은 해 일반 물리학과와의 참고문헌 격차는 +0.28 → +0.44 → +0.29 표준편차였다. 연구 비중은 늘었지만 상대 격차가 개명 후 더 커지지는 않았다.</td>
+</tr>
+<tr>
+<td>가천대, 2025 반도체</td>
+<td>2020년부터 2025년까지 6년 연속 두 임베딩 모두 비교군보다 반도체에 가까웠다. 사후 관측은 한 해다.</td>
+</tr>
+<tr>
+<td>국립창원대, 2024 반도체</td>
+<td>개명 직전 3년 대비 이후 제목·초록 격차가 +0.75, 참고문헌 격차가 +0.70 표준편차 증가했다. 사후 2년 11편이다.</td>
+</tr>
+<tr>
+<td>국립목포대, 2022 반도체응용물리</td>
+<td>2022–23년 두 지표 모두 비교군 변동을 2년 연속 넘어섰다. 해마다 4편이고 개명 4~6년 전 표본이 0편이었다. 2024년 공학과와 통합된 뒤는 연결하지 않았다.</td>
+</tr>
+<tr>
+<td>국립공주대, 2021 데이터정보</td>
+<td>개명 직후 3년에는 제목·초록이 먼저 변했다. 참고문헌 격차는 개명 0~2년에 +0.08, 3~4년에 +0.53 표준편차였다. 두 구간 모두 14편이다.</td>
+</tr>
+</tbody>
+</table></div>
+<p>연도·편수를 맞춘 물리학과 위약 경로 15,000회를 사용했다. 비교군보다 높다는 것과 자기 학과의 초기 격차에서 추가로 상승했다는 것은 다르다. 9개 사례 중 초기치 대비 변화를 검사할 수 있던 6곳에서 둘 이상의 임베딩이 2년 연속 위약 기준을 넘는 추가 상승은 검출되지 않았다. 최근 개명 5곳 중 사후 4년 연속 포화 검사를 할 수 있었던 곳은 공주대뿐이었고 포화는 확인되지 않았다. 과거 가천대 나노는 2013–19년 모두 양의 격차였지만 사전 1년 3편이라 시작일 추정은 어렵다. 위약 검정은 탐색적이며 여러 사례의 동시 검정과 사전 인력 구성의 차이가 남는다.</p>
+<h2>학과명을 넓혀 보면</h2>
+<p>응용·전자·광·신소재 등까지 포함하면 특화 명칭을 쓴 25개 계보 중 21개가 분석 문턱을 넘었다. 이들 전체 포트폴리오는 같은 해 유지군보다 참고문헌 기준 반도체 +9.8, 나노 +9.8, 데이터·정보 −12.8백분위점이었다. 세 키워드 명칭이 없는 다른 특화 학과만의 반도체·나노 격차는 재표집 범위에 0을 포함했다. 각 대학과 분교를 통째로 학습에서 제외한 분석이다.</p>
+<p><a href="../tensor/">매년 학과명·주제별 순위 직접 보기</a> · <a href="https://gahyoun.github.io/korea-university-department-evolution/rename-indicators/">충원율·취업률·이탈률과 개명</a> · <a href="bk21.html">BK21과 연구의 시차</a></p>
+<p class="picture"><a href="field_matrix.png" title="원본 크기로 보기"><img alt="학과명과 논문 주제를 교차해 비교한 그림" src="field_matrix.png" /></a></p>
+<h2>자료와 재현</h2>
+<p><a href="https://www.academyinfo.go.kr/index.do?lang=en">대학알리미</a> · <a href="https://gahyoun.github.io/korea-university-department-evolution/">학과 명칭 계보</a> · <a href="https://openalex.org/">OpenAlex</a> · <a href="https://snap.stanford.edu/node2vec/">node2vec</a>. 물리교육은 독립 트랙으로 이번 비교에서 제외했고, 2026년 논문은 부분 관측이라 넣지 않았다. 학부 계보는 대학 전체의 논문이나 모든 구성원의 경력을 뜻하지 않는다.</p></main></body></html>
