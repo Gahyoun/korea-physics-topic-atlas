@@ -8,6 +8,7 @@ from pathlib import Path
 
 from colors import colors
 from subpages import build_subpages
+from moire_section import moire_section
 
 
 def load(folder, name):
@@ -96,19 +97,20 @@ def main(source, dest):
         a,b = [(sum(r['counts'][idx] for r in subset), sum(r['total'] for r in subset))
                for subset in (complete[:3], complete[-3:])]
         delta = 100*(b[0]/b[1]-a[0]/a[1])
-        national_rows.append([byid[cid]['label'], pair(*a), pair(*b), f'{delta:+.2f}%p'])
-    national_heads = ['연구 분야', '2014–2016', '2023–2025', '비중 변화']
-    national_expl = ('같은 3년 단위로 전국 물리학계열 고유 논문을 비교했다. 분모에는 분류를 유보한 논문도 포함했다. '
-                     '두 기간의 군집 배정률은 각각 83.2%, 83.9%였다. 두 시점 사이의 연도별 등락은 위 그래프에서 확인할 수 있다.')
-    nat_section = ('<section aria-labelledby="nat-title"><h2 id="nat-title">전국에서 커진 분야와 작아진 분야</h2>'
+        national_rows.append([f"{cid} · {byid[cid]['label']}", pair(*a), pair(*b), f'{delta:+.2f}%p'])
+    national_heads = ['인용 군집', '2014–2016', '2023–2025', '비중 변화']
+    national_expl = ('비중의 분모는 해당 3년간 전국 물리학계열에서 관측한 고유 논문 수다. '
+                     '논문 한 편은 최대 한 군집에 배정되지만, 같은 주제를 연구한 논문은 여러 군집에 걸쳐 있다.')
+    nat_section = ('<section aria-labelledby="nat-title"><h2 id="nat-title">전국 인용 군집별 논문 수와 비중</h2>'
                    f'<p class="lead-note">{national_expl}</p><div class="table-scroll" tabindex="0" role="region" aria-label="전국 두 시기 비교"><table>'
                    + table(national_heads, national_rows) + '</table></div></section>')
-    template = template.replace('<!-- national-summary -->', nat_section)
+    case_html, case_report = moire_section(dest, w)
+    template = template.replace('<!-- national-summary -->', nat_section + case_html)
 
     methods = [
         ('어떤 자료를 셌나', '2026년 12월 6일 저장한 OpenAlex 서지자료에서 대학알리미 물리학계열 학부 편제와 출판 당시 소속 주소가 연결된 논문·리뷰를 골랐다. 58개 대학의 학과 계보 64개 중 62개에서 한 편 이상이 확인됐다. 같은 논문은 전국에서 한 번, 각 소속 학교에서 한 번씩 센다. 대학명이나 연구소명만 적힌 주소로는 학과를 확인하기 어려워 학교마다 포착률이 다를 수 있다.'),
         ('무엇이 두 논문을 가깝게 하나', '두 논문이 같은 문헌을 참고했으면 연결하고, 흔하게 인용되는 문헌에는 작은 가중치를 주었다. 2014–2025년 27,053편 사이에서 참고문헌을 2편 이상 공유하고 코사인 유사도가 0.04 이상인 이웃을 논문당 최대 20편 골랐다. Leiden으로 군집을 찾고 연결 근거가 약한 논문과 학습 논문이 30편 미만인 군집은 분류를 유보했다. 이 기간 23,058편(85.2%)이 배정됐다. 2026년 부분 자료 2,060편 중 1,540편(74.8%)을 기존 군집에 투영했다. 2026년에 처음 등장한 군집은 이 방식으로 발견할 수 없다.'),
-        ('군집의 이름과 색', '군집을 추정한 뒤 각 군집의 중심 논문, 특징적인 제목·초록 표현, 상위 참고문헌 제목을 읽었다. 50개는 하나의 중심 주제가 있었고 8개는 혼합 주제였다. 통계물리는 대표 분야 3개 군집과 보조 분야 3개 군집으로 조회한다. 학습 논문의 두 군집에서 사후 검산한 Physical Review E·Physica A 게재 편수는 복잡망·임계현상 203/691편, 비평형 열역학·단분자 동역학 74/442편이었다. 저널은 사후 해석에만 사용했으며 다른 저널에 실린 논문도 포함한다. 각 군집은 연구 주제의 한 부분을 나타내며, 그래핀 군집 하나의 변화가 그래핀 전체의 변화를 뜻하지는 않는다.'),
+        ('군집의 이름과 색', '군집을 추정한 뒤 각 군집의 중심 논문, 특징적인 제목·초록 표현, 상위 참고문헌 제목을 읽었다. 50개는 하나의 중심 주제가 있었고 8개는 혼합 주제였다. 통계물리는 대표 분야 3개 군집과 보조 분야 3개 군집으로 조회한다. 학습 논문의 두 군집에서 사후 검산한 Physical Review E·Physica A 게재 편수는 복잡망·임계현상 203/691편, 비평형 열역학·단분자 동역학 74/442편이었다. 저널은 사후 해석에만 사용했으며 다른 저널에 실린 논문도 포함한다. 한 연구 주제를 여러 군집에서 추적하는 예로 모아레 물질의 논문 제목과 초록을 따로 검토했다. 연구 흐름 화면에서 연도별 편수와 개별 논문의 포함·제외 사유를 확인할 수 있다.'),
         ('¹ 같은 분류가 다시 나오는가', '참고문헌 20%를 무작위로 지우고 다시 분석한 결과, 양쪽에서 분류된 논문의 조정 랜드 지수(ARI)는 0.747이었다. 원 군집과 가장 비슷한 재분석 군집의 교집합/합집합(Jaccard)이 0.5 미만인 군집은 16개였다. 복잡망·임계현상은 0.83, 비평형·단분자는 0.51이었다. 해상도를 달리하면 47–73개 군집이 나왔다. 2025년을 학습에서 가리고 투영했을 때 양쪽에서 배정된 1,752편 중 1,462편(83.4%)이 대응하는 군집에 놓였다.'),
 
     ]
@@ -119,8 +121,8 @@ def main(source, dest):
     report = ['# 한국 물리학 연구 흐름', '',
               '2014–2025년 논문 27,053편의 참고문헌으로 58개 연구 군집을 찾았다. 국내 물리학계열 학과에서 관측된 전국 연구 주제의 분포와 대학별 분야 논문의 편수 변화를 비교했다.',
               '', '[대학별 연도별 그래프](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/) · [전국 그림](national-waves.pdf) · [58개 대학 그림](schools.zip)',
-              '', '## 전국의 변화', '', national_expl, '', '| ' + ' | '.join(national_heads) + ' |',
-              '|---|---:|---:|---:|', *['| '+' | '.join(row)+' |' for row in national_rows],
+              '', '## 전국 인용 군집별 논문 수와 비중', '', national_expl, '', '| ' + ' | '.join(national_heads) + ' |',
+              '|---|---:|---:|---:|', *['| '+' | '.join(row)+' |' for row in national_rows], '', *case_report,
               '', '## 학교별 같은 분야의 편수 변화', '',
               '직전 3년과 현재 3년에 발표한 해당 분야 논문만 비교했다. 해당 학교가 다른 대학의 같은 분야와 같은 속도로 변했을 때의 기대 편수와 실측값의 차이를 특화 초과 편수로 표시한다. 예를 들어 다른 대학의 해당 분야 논문 수가 두 배가 되었다면 해당 학교의 직전 편수 두 배를 현재 실측값과 비교한다. 학교가 참여한 논문은 다른 대학 비교집단에서 뺐다.', '']
     sig=load(dest,'significant-periods')

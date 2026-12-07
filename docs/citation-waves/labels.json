@@ -62,12 +62,13 @@
   },
   {
     "id": "C02",
-    "label": "그래핀 다층 구조·모아레 전자띠",
+    "label": "그래핀 소재·소자와 다층 전자구조",
     "interpretation": "coherent",
     "is_stat_physics": false,
     "keywords": [
       "graphene",
       "bilayer graphene",
+      "graphene oxide",
       "boron nitride",
       "flat bands"
     ],

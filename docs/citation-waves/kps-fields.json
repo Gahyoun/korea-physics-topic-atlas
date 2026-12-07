@@ -247,15 +247,16 @@
     "assignments": [
       {
         "cluster": "C02",
-        "label": "그래핀 다층 구조·모아레 전자띠",
+        "label": "그래핀 소재·소자와 다층 전자구조",
         "secondary": [
           "semiconductor"
         ],
         "fit": "direct",
-        "rationale": "비틀린 다층 그래핀의 모아레 초격자와 평탄 전자띠가 중심이다.",
+        "rationale": "그래핀 합성·소자와 다층 전자구조를 함께 다루며, 일부 논문에서 모아레 초격자와 평탄 전자띠를 연구한다.",
         "keywords": [
           "graphene",
           "bilayer graphene",
+          "graphene oxide",
           "boron nitride",
           "flat bands"
         ],
