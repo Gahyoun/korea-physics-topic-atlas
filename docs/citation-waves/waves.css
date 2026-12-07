@@ -70,3 +70,11 @@ thead th{background:var(--panel);position:sticky;top:0}caption{text-align:left;p
 .fallback{max-width:100%}
 @media(max-width:680px){.top{align-items:start;flex-direction:column;gap:5px}.top nav{gap:13px}.intro{padding-top:25px}.scope{gap:4px 15px}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:9px}.filters>fieldset{grid-column:1/-1}.filters select{min-width:0;width:100%}.wave-row,.year-line{grid-template-columns:minmax(0,1fr) 77px;gap:0 8px}.wave-row{min-height:84px;align-content:center}.row-name{grid-column:1/-1;margin-bottom:1px}.wave-row svg{height:47px}.year-line>span:first-child{display:none}.chart-controls{gap:6px;font-size:13px}.chart-controls button{padding:6px 7px}table{min-width:520px}section{margin:26px 0}.check{grid-column:1/-1;min-height:28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.year-names,.name-tip{color:var(--ink);font-size:14px;line-height:1.45}
+.year-names{margin:12px 0 0;padding:9px 12px;border-left:3px solid #7999c0;background:#f1f5fa}
+.year-names strong,.name-tip strong{font-size:13px;color:#324e72}
+.year-names ul,.name-tip ul{list-style:none;padding:0;margin:3px 0 0}
+.year-names li+li,.name-tip li+li{margin-top:3px}
+.name-tip{position:fixed;z-index:30;max-width:min(390px,calc(100vw - 16px));padding:10px 13px;border:1px solid #a1b3c8;border-radius:7px;background:white;box-shadow:0 3px 15px #23395724;overflow-wrap:anywhere}
+.school-name{border:0;background:transparent;padding:2px 0;color:var(--ink);text-align:left;font:inherit;text-decoration:underline dotted #a7b7cb;text-underline-offset:.25em}
+.school-name:hover,.school-name:focus-visible{color:var(--blue)}

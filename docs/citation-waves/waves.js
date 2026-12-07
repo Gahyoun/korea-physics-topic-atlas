@@ -15,11 +15,16 @@
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
     return node;
   }
-  let d;
+  async function loadJson(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw Error(path);
+    return response.json();
+  }
+  let d, nameHistory;
   try {
-    const response = await fetch('waves.json');
-    if (!response.ok) throw Error();
-    d = await response.json();
+    [d, nameHistory] = await Promise.all([
+      loadJson('waves.json'), loadJson('school-names.json').catch(() => null)
+    ]);
   } catch {
     $('loading').textContent = '시계열을 읽지 못했습니다. 새로고침하거나 전국 그림과 CSV를 이용해 주세요.';
     return;
@@ -37,7 +42,11 @@
   setOptions($('school'), [['national', '전국'], ...Array.from(schools.keys(), s => [s, s])]);
   setOptions($('topic'), d.clusters.map(c => [c.id, c.label]));
   if (params.get('view') === 'field') document.querySelector('[name=mode][value=field]').checked = true;
-  if (schools.has(params.get('school'))) $('school').value = params.get('school');
+  const picker = window.createSchoolSearch({
+    select: $('school'), schools: Array.from(schools.keys()), history: nameHistory || {}
+  });
+  const queriedSchool = picker.resolve(params.get('school') || '');
+  if (queriedSchool && schools.has(queriedSchool)) $('school').value = queriedSchool;
   if (lookup.has(params.get('topic'))) $('topic').value = params.get('topic');
   if (['lq','count','share'].includes(params.get('metric'))) $('metric').value = params.get('metric');
   $('partial').checked = params.get('partial') === '1';
@@ -46,7 +55,7 @@
     const p = new URLSearchParams();
     p.set('view', view());
     if (view() === 'field') p.set('topic', $('topic').value);
-    else if ($('school').value !== 'national') p.set('school', $('school').value);
+    if ($('school').value !== 'national') p.set('school', $('school').value);
     if ($('metric').value !== 'share') p.set('metric', $('metric').value);
     if ($('partial').checked) p.set('partial','1');
     if (focus) p.set('focus', focus);
@@ -75,7 +84,7 @@
     const id = $('topic').value;
     const sd = schools.get($('school').value) || d.national;
     const metric = $('metric').value;
-    const dims = forSchool ? d.clusters.concat(metric === 'lq' ? [] : [d.unclassified]) : d.schools;
+    const dims = forSchool ? d.clusters.concat(metric === 'lq' ? [] : [d.unclassified]) : (schools.has(sd.school) ? [sd] : d.schools);
     const lines = dims.map(item => {
       const topic = forSchool ? item : lookup.get(id);
       const source = forSchool ? sd : item;
@@ -137,15 +146,101 @@
       const b=graph.getBoundingClientRect(), ix=Math.round((1000*(e.clientX-b.left)/b.width-6)/988*(years.length-1));
       const y=years[Math.max(0,Math.min(ix,years.length-1))];
       if(y!==activeYear) selectYear(y);
+      const school = view() === 'field' ? l.key : $('school').value;
+      showNames(school, graph, e.clientX, e.clientY);
     }
-    graph.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')read(e)});
-    graph.addEventListener('pointerdown',read);
+    graph.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') read(e); });
+    graph.addEventListener('pointerdown', e => { read(e); syncUrl(); });
+    graph.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') leaveNames(e); });
     return {graph,cursor};
   }
+  const tip = $('nameTip');
+  let tipAnchor = null;
+
+  function nameDetails(school, year) {
+    const row = schools.get(school)?.rows.find(r => r.year === year);
+    const entries = nameHistory?.[school]?.[year] || [];
+    if (entries.length) return entries.map(entry => {
+      const campus = entry.campus ? ' (' + entry.campus + ')' : '';
+      return entry.school + campus + ' · ' + entry.departments.join(', ');
+    });
+    if (!row?.registered) return ['이 해에는 물리학계열 학과 등록명을 확인할 수 없습니다.'];
+    return ['당시 교명 자료를 확인할 수 없습니다. 학과명 · ' + row.labels.join(', ')];
+  }
+  function writeNames(host, school, year) {
+    const key = school + '/' + year;
+    if (host.dataset.key === key) return;
+    host.dataset.key = key;
+    const header = el('strong', school + ' 계보 · ' + year + '년 공시 명칭');
+    const list = el('ul');
+    for (const line of nameDetails(school, year)) list.append(el('li', line));
+    host.replaceChildren(header, list);
+  }
+  function updateYearNames() {
+    const host = $('schoolYearNames'), school = $('school').value;
+    host.hidden = !schools.has(school);
+    if (!host.hidden) writeNames(host, school, activeYear);
+    if (!tip.hidden && tipAnchor?.isConnected) writeNames(tip, tip.dataset.school, activeYear);
+  }
+  function hideNames() {
+    if (tipAnchor?.getAttribute('aria-describedby') === 'nameTip') tipAnchor.removeAttribute('aria-describedby');
+    tipAnchor = null; tip.hidden = true;
+  }
+  function showNames(school, anchor, clientX, clientY) {
+    if (!schools.has(school)) { hideNames(); return; }
+    if (tipAnchor !== anchor) hideNames();
+    tipAnchor = anchor;
+    tip.dataset.school = school;
+    if (!anchor.hasAttribute('aria-hidden')) anchor.setAttribute('aria-describedby', 'nameTip');
+    writeNames(tip, school, activeYear);
+    tip.hidden = false;
+    const rect = anchor.getBoundingClientRect(), edge = 8;
+    let x = clientX ?? rect.left, y = clientY ?? rect.bottom;
+    if (anchor.closest('#schoolMatches') && innerWidth > 680) {
+      const list = $('schoolMatches').getBoundingClientRect();
+      if (list.right + tip.offsetWidth + 20 < innerWidth) {
+        x = list.right;
+        y = rect.top - 14;
+      }
+    }
+    tip.style.left = Math.max(edge, Math.min(x + 12, innerWidth - tip.offsetWidth - edge)) + 'px';
+    const below = y + 14;
+    tip.style.top = (below + tip.offsetHeight <= innerHeight - edge ? below
+      : Math.max(edge, y - tip.offsetHeight - 12)) + 'px';
+  }
+  function leaveNames(e) {
+    const next = e.relatedTarget;
+    if (!(next instanceof Node) || (!tip.contains(next) && !tipAnchor?.contains(next))) hideNames();
+  }
+  const nameTarget = event => event.target.closest('[data-school]');
+  document.addEventListener('pointerover', e => {
+    const target = nameTarget(e);
+    if (e.pointerType === 'mouse' && target && target !== tip) showNames(target.dataset.school, target, e.clientX, e.clientY);
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType === 'mouse' && (nameTarget(e) || tip.contains(e.target))) leaveNames(e);
+  });
+  document.addEventListener('focusin', e => {
+    const target = nameTarget(e);
+    if (target && target !== tip) showNames(target.dataset.school, target);
+    else hideNames();
+  });
+  document.addEventListener('focusout', e => { if (nameTarget(e)) leaveNames(e); });
+  document.addEventListener('pointerdown', e => {
+    const target = nameTarget(e);
+    if (target && target !== tip) showNames(target.dataset.school, target, e.clientX, e.clientY);
+    else if (!tip.contains(e.target) && !e.target.closest('.wave-row svg')) hideNames();
+  });
+  $('schoolMatches').addEventListener('click', hideNames);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideNames(); }, true);
+  window.addEventListener('resize', hideNames);
+  window.addEventListener('scroll', hideNames, {capture:true, passive:true});
+
   function selectYear(y) {
     activeYear=Number(y);$('year').value=String(y);
     const i=years.indexOf(activeYear);if(i<0)return;
     $('value-heading').textContent=activeYear+'년';
+    updateYearNames();
     for(const [l,cursor,host] of positions){
       const v=l.values[i], x=yearX(i);
       cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
@@ -170,7 +265,9 @@
   }
   function render(save=false) {
     const forSchool=view()==='school', nat=$('school').value==='national';
-    $('schoolLabel').hidden=!forSchool;$('topicLabel').hidden=forSchool;
+    hideNames();
+    picker.sync();
+    $('topicLabel').hidden=forSchool;
     const lq=$('metric').querySelector('[value=lq]');lq.disabled=forSchool&&nat;
     if (lq.disabled&&$('metric').value==='lq') $('metric').value='share';
     years=d.years.filter(y=>y<=2025||$('partial').checked);
@@ -178,9 +275,22 @@
     setOptions($('year'),years.map(y=>[String(y),String(y)+(y===2026?' (부분)':'')]));
     visible=series();positions=[];
     const max=nicest(Math.max(0,...visible.flatMap(l=>l.values.map(v=>v.value||0))));
-    const title=forSchool?(nat?'전국':$('school').value)+' · 연구 분야별 추이':lookup.get($('topic').value).label+' · 대학별 추이';
-    $('chart-title').textContent=title;
-    $('chart-summary').textContent='공통 세로 눈금 0–'+display(max)+' · '+(all?'전체 목록':forSchool?'완전연도 누적 편수 상위 8개와 통계물리 군집':'이 분야 누적 편수 상위 8개 대학')+' · '+visible.length+'개 시계열';
+    const title = forSchool ? (nat ? '전국' : $('school').value) + ' · 연구 분야별 추이'
+      : lookup.get($('topic').value).label + ' · ' + (nat ? '대학별 추이' : $('school').value);
+    const heading = $('chart-title');
+    heading.textContent = title;
+    if (!nat) {
+      const school = $('school').value;
+      const schoolButton = el('button', school, 'school-name');
+      schoolButton.type = 'button';
+      schoolButton.dataset.school = school;
+      if (forSchool) heading.replaceChildren(schoolButton, ' · 연구 분야별 추이');
+      else heading.replaceChildren(lookup.get($('topic').value).label + ' · ', schoolButton);
+    }
+    const scopeText = !forSchool && !nat ? '선택한 대학' : all ? '전체 목록'
+      : forSchool ? '완전연도 누적 편수 상위 8개와 통계물리 군집' : '이 분야 누적 편수 상위 8개 대학';
+    $('chart-summary').textContent='공통 세로 눈금 0–'+display(max)+' · '+scopeText+' · '+visible.length+'개 시계열';
+    $('showAll').hidden=!forSchool && !nat;
     $('showAll').textContent=all?'주요 목록 보기':'목록 전체 보기';$('showAll').setAttribute('aria-pressed',String(all));
     const host=$('chart');host.replaceChildren();
     const axes=el('div',undefined,'year-line');axes.append(el('span',forSchool?'인용 군집':'대학'));
@@ -194,7 +304,14 @@
     const yr=el('span');yr.id='value-heading';yr.style.textAlign='right';axes.append(ticks,yr);host.append(axes);
     for(const l of visible){
       const row=el('div',undefined,'wave-row'),label=el('div',undefined,'row-name');
-      const dot=el('i');dot.style.background=l.color;label.append(dot,document.createTextNode(l.label));
+      const dot=el('i');dot.style.background=l.color;label.append(dot);
+      if (forSchool) label.append(document.createTextNode(l.label));
+      else {
+        const button = el('button', l.label, 'school-name');
+        button.type = 'button';
+        button.dataset.school = l.key;
+        label.append(button);
+      }
       const {graph,cursor}=drawLane(l,max), value=el('div',undefined,'value');
       row.append(label,graph,value);host.append(row);positions.push([l,cursor,value]);
     }

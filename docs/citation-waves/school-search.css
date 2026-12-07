@@ -1,0 +1,21 @@
+.school-picker{position:relative;min-width:0;width:min(240px,100%)}
+.school-picker>label{display:block;margin-bottom:4px;font-size:13px;font-weight:700;color:var(--soft,#52617a)}
+.school-query{display:flex;align-items:stretch;min-height:39px;border:1px solid #9caac0;border-radius:5px;background:var(--paper,#fff)}
+.school-query:focus-within{outline:3px solid #285fb4;outline-offset:2px}
+.school-query input{width:100%;min-width:0;padding:7px 8px;border:0;background:transparent;color:var(--ink,#202c43);font-size:14px;outline:none}
+.school-query button{display:grid;place-items:center;flex:0 0 38px;min-width:36px;padding:0;border:0;border-radius:0 4px 4px 0;color:var(--soft,#52617a);background:transparent}
+.school-query button:hover{background:var(--panel,#f5f7fc)}
+.school-query button span{width:8px;height:8px;transform:translateY(-2px) rotate(45deg);border-right:2px solid currentColor;border-bottom:2px solid currentColor}
+.school-query button[aria-expanded="true"] span{transform:translateY(2px) rotate(225deg)}
+.school-picker .school-popup{position:absolute;inset-inline:0;top:calc(100% + 5px);z-index:12;max-height:min(44vh,340px);overflow-y:auto;overscroll-behavior:contain;background:var(--paper,#fff);border:1px solid #8394aa;border-radius:6px;box-shadow:0 7px 20px #17283c20}
+.school-popup ul{list-style:none;padding:3px;margin:0}
+.school-popup li{padding:7px 9px;line-height:1.4;cursor:pointer;color:var(--ink,#202c43);border-inline-start:3px solid transparent;border-radius:2px;overflow-wrap:anywhere}
+.school-popup li strong{display:block;font-size:14px}
+.school-popup li small{display:block;margin-top:2px;font-size:12px;color:var(--soft,#52617a)}
+.school-popup li[aria-selected="true"]{border-inline-start-color:var(--blue,#314f88)}
+.school-popup li:hover,.school-popup li.active{background:var(--highlight,#e6edfa)}
+.school-popup li.active{outline:1px solid var(--blue,#314f88);outline-offset:-1px}
+.school-popup p{padding:8px 12px 12px;font-size:14px;color:var(--soft,#52617a)}
+.school-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:680px){.school-picker{width:auto;grid-column:1/-1}.school-query input{font-size:16px}}
+@media(forced-colors:active){.school-query:focus-within,.school-popup li.active{outline-color:Highlight}.school-popup li[aria-selected="true"]{border-inline-start-color:Highlight}}
