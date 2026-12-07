@@ -13,7 +13,7 @@ def records(directory):
    for row in json.loads(zlib.decompress(blob)):
     sid=(row['primary_location'] or {}).get('source') or {}
     work=row['id'].split('/')[-1]
-    out[work]=(sid.get('id','').split('/')[-1],sorted({item.split('/')[-1] for item in row['referenced_works']}-{work}))
+    out[work]=(sid.get('id','').split('/')[-1],sorted({item.split('/')[-1] for item in row['referenced_works']}-{work}),sid)
  return out
 def ref_index(refs):
  count=Counter(q for r in refs for q in r)

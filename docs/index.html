@@ -6,26 +6,70 @@
 <link rel="icon" href="./assets/mark.svg">
 <link rel="preload" href="./assets/PretendardGOV-Regular.subset.woff2" as="font" crossorigin>
 <link rel="stylesheet" href="./assets/krds_tokens.css"><link rel="stylesheet" href="./assets/atlas.css">
+<link rel="stylesheet" href="./assets/school-trends.css">
+<script src="./assets/school-trends.js" defer></script>
 <script src="./assets/atlas.js" defer></script></head>
-<body><a href="#filters" class="skip">본문 바로가기</a>
+<body><a href="#main" class="skip">본문 바로가기</a>
 <header><div class="wrap head">
  <a class="identity" href="./"><img alt="" width="38" height="36" src="./assets/mark.svg">한국 물리학 주제 지도</a>
- <nav aria-label="본문 목차"><a href="#flow">논문 흐름</a><a href="#mix">주제 구성</a><a href="#centers">연구 궤적</a><a href="#keywords">키워드</a><a href="#method">분석 방법</a></nav>
  <button type="button" id="contrast" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.8" fill="none"/><path fill="currentColor" d="M10 2a8 8 0 0 1 0 16Z"/></svg><span>선명한 화면</span></button>
-</div></header>
-<main class="wrap">
+</div><nav class="wrap contents" aria-label="본문 목차"><a href="#schools">학교별 추이</a><a href="#flow">논문 흐름</a><a href="#mix">주제 구성</a><a href="#centers">연구 궤적</a><a href="#keywords">키워드</a><a href="#method">분석 방법</a></nav></header>
+<main id="main" tabindex="-1" class="wrap">
+<div class="pageIntro">
+ <h1>한국 물리학 주제 지도</h1>
+ <p>한국 대학의 물리학 논문을 연도와 주제별로 살펴보고, 학과명과 연구에 같은 키워드가 언제 등장했는지 비교합니다.</p>
+</div>
 <noscript>그래프와 표를 보려면 자바스크립트를 사용하세요.</noscript>
-<div id="loading" role="status">논문 주제 자료를 불러오고 있습니다.</div>
+<div id="loading" class="board"><p id="loadMessage" role="status">논문 주제 자료를 불러오고 있습니다.</p><button id="retry" type="button" hidden>다시 불러오기</button></div>
 <div id="page" hidden>
-<div class="filters" id="filters" tabindex="-1">
+<section id="schools" aria-labelledby="schoolTrendTitle">
+ <div class="board trend-filters">
+  <div class="filterHead"><h2 id="schoolTrendTitle">학교별 연구 추이</h2><button type="button" id="trendReset">조건 초기화</button></div>
+  <p class="muted">학교마다 한 줄에 연도별 수치를 표시합니다. 연도를 선택하거나 마우스를 올리면 당시 학과명과 논문 수를 볼 수 있습니다.</p>
+  <div class="trend-controls">
+   <label>계열<select id="trendTrack"><option value="">전체 계열</option><option value="physics">물리학</option><option value="education">물리교육</option><option value="related">인접 계열</option></select></label>
+   <label>학과명 조건<select id="trendNameMode"><option value="all">모든 학과명</option><option value="contains">검색어 포함</option><option value="exact">검색어와 정확히 일치</option><option value="combined">학부·병존 명칭</option></select></label>
+   <label id="trendNameLabel" hidden>해당 연도의 학과명<input id="trendName" type="search" maxlength="80" placeholder="예: 반도체, 물리학과"></label>
+   <label>분야 기준<select id="trendField"><option value="keyword">논문 내용 키워드</option><option value="content">논문 내용 군집</option><option value="citation">인용관계 군집 · node2vec</option></select></label>
+   <label>분야 검색<input type="search" id="trendQuery" maxlength="80" placeholder="이름 또는 대표어"></label>
+   <label>분야<select id="trendTopic"></select></label>
+   <label>출판사·저널<select id="trendJournal"></select></label>
+   <label class="toggle"><input id="trendScie" type="checkbox">SCIE 확인 저널만</label>
+   <label>그래프 단위<select id="trendScale"><option value="count">논문 수 (편)</option><option value="share">같은 해 논문 중 비중 (%)</option></select></label>
+   <label class="toggle"><input id="trendPartial" type="checkbox">2026년 부분 자료 포함</label>
+  </div>
+  <details class="trend-school-picker">
+   <summary id="trendSchoolSummary">학교 선택</summary>
+   <div class="trend-school-tools">
+    <label>학교 검색<input type="search" id="trendSchoolQuery" maxlength="80" placeholder="예: 가천대"></label>
+    <button type="button" id="trendSelectFound">검색 결과만 선택</button><button type="button" id="trendSelectAll">모두 선택</button><button type="button" id="trendSelectNone">모두 해제</button>
+   </div>
+   <fieldset id="trendSchoolOptions"><legend class="sr">그래프에 표시할 학교</legend></fieldset>
+   <p id="trendSchoolEmpty" class="muted" hidden>검색에 맞는 학교가 없습니다.</p>
+  </details>
+  <p id="trendNameNote" class="muted" hidden>공시 명칭에 ‘학부’가 있거나 같은 해에 여러 명칭이 병존한 기록을 표시합니다. 실제 조직 통합 여부는 별도의 개편 기록에서 확인할 수 있습니다.</p>
+  <p id="trendFieldNote" class="muted" hidden></p>
+  <p id="trendJournalNote" class="muted" hidden></p>
+ </div>
+ <div class="board trend-results">
+  <h3>학교별 연간 논문</h3>
+  <p class="muted" id="trendSummary" role="status"></p>
+  <p class="muted" id="trendLegend">◆ 전년과 학과명 기록이 달라진 해. 값이 없는 구간은 선을 끊어 표시합니다. * 2026년은 부분 자료입니다.</p>
+  <p id="trendPoint" class="trend-point" aria-live="polite">그래프에서 연도를 선택하면 당시 학과명과 집계를 볼 수 있습니다.</p>
+  <div class="trend-chart scroll" id="trendChart" role="group" aria-label="학교별 연간 논문 그래프" aria-describedby="trendLegend"></div>
+  <details><summary>학교별 연도와 학과명 표</summary><div id="trendTable"></div></details>
+ </div>
+</section>
+<section class="board filters" id="filters" aria-labelledby="filterTitle">
+ <div class="filterHead"><h2 id="filterTitle">논문 흐름 탐색 조건</h2><button type="button" id="reset">조건 초기화</button></div>
  <fieldset class="dataset"><legend class="sr">자료 선택</legend>
  <label><input type="radio" name="cohort" id="dept" checked><span>학과 소속 논문</span></label>
  <label><input type="radio" name="cohort" id="focus"><span>연구자·지도교수 논문</span></label></fieldset>
  <div class="options"><label class="forDept">계열<select id="track"></select></label>
  <label class="forDept" id="schoolLabel">대학·학과<select id="unit"></select></label>
  <label>군집 기준<select id="grouping"><option value="text">논문 내용</option><option value="cite">인용관계 · node2vec</option></select></label>
- <label>통계물리 관련 표시<select id="stat"><option value="0">전체 논문</option><option value="7">초록색 논문만</option><option value="1">Physical Review E</option><option value="2">Physica A</option><option value="4">통계물리 표현 포함</option><option value="-1">초록색 제외</option></select></label>
- <label>논문 내용<select id="keyword"></select></label>
+ <label>통계물리 관련<select id="stat"><option value="0">전체 논문</option><option value="7">통계물리 관련 논문만</option><option value="1">Physical Review E</option><option value="2">Physica A</option><option value="4">통계물리 표현 포함</option><option value="-1">통계물리 관련 논문 제외</option></select></label>
+ <label>내용 키워드<select id="keyword"></select></label>
  <button id="more" aria-label="상세 조건" aria-expanded="false" aria-controls="detailFilters" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 6h4m4 0h8M2 14h9m4 0h3"/><circle cx="8" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg><span>상세 조건</span></button></div>
  <div id="detailFilters" class="options" hidden>
  <label>출판 연도 시작<select id="start"></select></label><label>출판 연도 끝<select id="end"></select></label>
@@ -33,16 +77,15 @@
  <label class="forDept">해당 연도 학과명<select id="nameword"></select></label>
  <label class="toggle"><input type="checkbox" id="partial" checked>2026년 부분 자료 포함</label>
  </div>
- <p class="forDept muted" style="margin-top:1.2rem">전국 바로가기　<a href="?track=physics">물리 계열 전체</a>　<a href="?track=physics&amp;exact=1">‘물리학과’만</a>　<a href="?track=education">물리교육</a>　<a href="#scope">수집 범위</a></p>
- <div id="activeFilters" class="muted" hidden></div>
-</div>
+ <div class="forDept presets"><strong>전국 바로가기</strong><a href="?track=physics">물리 계열 전체</a><a href="?track=physics&amp;exact=1">‘물리학과’만</a><a href="?track=education">물리교육</a><a href="#scope">수집 범위</a></div>
+ <p id="activeFilters" class="muted" hidden></p>
+</section>
 <section id="flow" aria-labelledby="title">
- <div class="intro"><div><h1 id="title"></h1><p id="subtitle"></p></div><button type="button" id="reset">초기화</button></div>
+ <div class="intro"><h2 id="title"></h2><p id="subtitle"></p></div>
+ <dl class="metrics" aria-live="polite" id="metrics"></dl>
  <div class="board">
- <div class="board-head">
-  <h2>연도에서 주제로</h2><div class="metrics" aria-live="polite" id="metrics"></div>
- </div>
- <p class="muted">선 하나가 논문 한 편입니다. 연도나 주제를 누르면 해당 논문을 강조합니다.</p>
+ <h3>연도에서 주제로</h3>
+ <p class="chartIntro muted">선 하나가 논문 한 편입니다. 연도나 주제를 선택하면 해당 논문을 강조합니다.</p>
  <div class="greenrow">
   <strong class="statlabel">통계물리 관련</strong>
   <button data-flag="1" type="button"><i aria-hidden="true"></i><abbr title="Physical Review E">PRE</abbr><em>Physical Review E</em> <b></b></button>
@@ -55,8 +98,7 @@
  <canvas id="canvas" aria-hidden="true"></canvas>
  <canvas id="overlay" aria-hidden="true"></canvas>
  <div id="nodes"></div></div>
- <div class="infobar"><p id="selection" aria-live="polite"></p><button type="button" id="clear" hidden>강조 해제</button></div>
- <p class="muted">초록색은 학술지 또는 논문 내용 기준을 충족한 경우입니다. 주제는 선의 오른쪽 끝에서 확인할 수 있습니다.</p>
+ <div class="infobar"><p id="selection" aria-live="polite" tabindex="-1"></p><button type="button" id="clear" hidden>강조 해제</button></div>
  <details><summary>논문 수와 주제별 대표어 표</summary><div id="topicTable"></div></details>
  <details><summary>논문 선 하나씩 살펴보기</summary><p class="muted">번호는 현재 화면에서만 유효합니다. 논문이 많으면 여러 선이 한 픽셀에 겹쳐 보일 수 있습니다.</p><div class="lineNav"><label for="line">현재 화면의 선 번호</label>
  <input type="number" id="line" required min="1" step="1" value="1"><button type="button" id="pick">선 강조</button></div><p id="paperView" aria-live="polite"></p></details>
@@ -105,6 +147,6 @@
  <a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/LABS.md">연구단 정체성</a>
  <a href="https://github.com/Gahyoun/korea-physics-topic-atlas#readme">자료 범위와 계산 코드</a><a href="https://gahyoun.github.io/korea-university-department-evolution/">한국 대학 학과 계보</a><a href="https://openalex.org/">OpenAlex</a></p></section>
 </main>
-<footer><div class="wrap">이 화면은 행정안전부의 <a href="https://www.krds.go.kr/">범정부 UI/UX 디자인시스템(KRDS)</a>과 <a href="./assets/OFL-PretendardGOV.txt">Pretendard GOV</a>를 사용했습니다.</div></footer>
+<footer><div class="wrap">이 화면은 <a href="https://www.krds.go.kr/">범정부 UI/UX 디자인시스템(KRDS)</a>, <a href="https://github.com/Gahyoun/gnu-network-science-skills/tree/main/templates">GNU × KRDS 웹 템플릿</a>, <a href="./assets/OFL-PretendardGOV.txt">Pretendard GOV</a>를 참고했습니다.</div></footer>
 <div id="tip" role="tooltip" hidden></div>
 </body></html>

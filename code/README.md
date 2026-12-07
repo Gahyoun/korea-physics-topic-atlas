@@ -1,6 +1,6 @@
 # 분석 재현
 
-공개 화면은 정적 파일만 사용한다. 저장소 루트에서 `python3 code/check_public.py docs`로 표본 수를 점검하고 `python3 -m http.server 8000 -d docs`로 볼 수 있다. 전체 분석 재실행에는 별도로 보관한 학과 주소·논문 연결 자료와 KOAD 결과가 필요하다. 공개 데이터만으로는 개인별 연결을 재현할 수 없다.
+공개 화면은 정적 파일만 사용한다. 저장소 루트에서 `python3 code/check_public.py docs`로 표본 수를 점검하고 `python3 -m http.server 3000 --directory docs`로 볼 수 있다. 전체 분석 재실행에는 별도로 보관한 학과 주소·논문 연결 자료와 KOAD 결과가 필요하다. 공개 데이터만으로는 개인별 연결을 재현할 수 없다.
 
 ## 원자료가 있을 때
 
@@ -39,5 +39,15 @@ python check_public.py "$P/docs"
 ## 공개 형식
 
 `data.json`의 papers와 focus는 각각 학과 표본과 연구자·지도교수 통합 표본이다. 한 행의 순서는 연도, 내용 군집, 통계물리 표식, 텍스트 종류, 학과 목록, 내용 키워드 목록, 인용 군집이다. 표식은 비트값 1(PRE), 2(Physica A), 4(관련 표현)를 합친다. focus에는 학과와 저자를 표시하지 않는다. `mds.json`의 각 행은 연도, 유효 논문 수, 평면 좌표 두 개, 전년 거리, 시간축 점수다. 5편 미만이면 좌표가 없다.
+
+새로 내보낸 행은 인용 군집 뒤에 저널군 비트값 1(APS 주요 저널), 2(EPJ 계열)를 둔다. 전국 학과 표본에는 개별 저널의 공개 코드도 추가한다. `venues`에는 [분류 대상 저널과 저널군](venues.py)을 담는다. 저널은 OpenAlex 대표 발행처의 ISSN, 정규화한 저널명, 저널별 DOI 규칙, 기존 PRE·Physica A 표식으로 식별한다. 코드 `0`은 확인된 분류 대상 외 저널, `null`은 저널을 확인할 수 없는 행이다. 원문 DOI나 논문 식별자는 공개 데이터에 포함하지 않는다.
+
+학교별 화면은 `school`(학교명, 반복 가능), `field=keyword|content|citation`, `topic`(공개 자료의 분야 ID), `journal`, `nameMode=contains|exact|combined`, `name` 조건을 URL에서 읽는다. 저널 필터는 `journal=acs-nano`, `journal=group-devices`, `journal=group-acs`처럼 지정한다. 기존 `journal=pre|physica-a|aps|epj` 주소도 지원한다. 기준 비중의 분모는 저널 미확인 행을 포함한 학교·연도 전체 논문이다.
+
+출판사와 개별 저널 목록에는 선택한 연도 범위의 전국 표본에서 3편 이상 확인된 저널을 표시한다. 출판사 전체 집계에도 그 기준을 적용한다. `journal=publisher-acs`는 조건을 충족한 ACS 저널을 묶는다. 출판사 표기는 카탈로그 기준이며 EPJ 시리즈는 공동 발행으로 표시한다.
+
+SCIE 등재 여부는 사용 권한이 있는 Clarivate Master Journal List의 SCIE 목록에서 확인한다. ISSN 또는 eISSN을 한 행에 하나씩 적은 `issn` 열 CSV를 준비하고, `atlas.py`에 `--scie FILE --scie-as-of YYYY-MM-DD`를 전달한다. 날짜는 목록 기준일이며 논문의 출판 연도 당시 등재 여부를 뜻하지 않는다. 공개 자료에는 카탈로그와 대조된 저널 코드와 기준일만 포함한다. 이때 SCIE 조건이 기본으로 켜진다. `scie=0`으로 끌 수 있다.
+
+확장 저널 집계는 위의 `atlas.py` 단계에서 원자료로 재생성한다. 이 단계에는 위 명령의 입력 `D`, `M`, `F`와 `D/source/references.sqlite`가 필요하다. 공개된 7칸 배열에는 일치시킬 논문 식별자가 없으므로 기존 공개본에서 복원할 수 없다.
 
 공개 검사 코드는 자료 형태와 주요 집계를 확인한다. 개인별 색인, 원본 소속, 논문 목록과 계정 정보를 공개 폴더에 넣지 않는다.

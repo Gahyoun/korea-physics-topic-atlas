@@ -2,6 +2,7 @@
 from network import *
 from signals import flags,clean
 from features import normal,english
+from venues import GROUP_LABELS,PUBLISHERS,journal_catalog,journal_code,scie_snapshot,venue_groups
 import re,gzip,random
 from collections import defaultdict
 from threadpoolctl import threadpool_limits
@@ -29,7 +30,7 @@ def keyword(text):
  return [i for i,x in enumerate(hits) if x]
 def encoded(path,data):
  path.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False))
-def run(D,M,F,out):
+def run(D,M,F,out,scie=None):
  out.mkdir(exist_ok=True)
  refs=records(D)
  source=str(D/'people')
@@ -76,7 +77,9 @@ def run(D,M,F,out):
   return x if np.linalg.norm(x)>1e-8 else None
  def cluster(tag,names):
   return [dict(id=j,name=k,terms=categories[tag][j][:5]) for j,k in enumerate(names)]+[dict(id=-1,name='미분류',terms=[])]
- result=dict(units=units,clusters=cluster('en',TEXT),cclusters=cluster('phy17',CITE),keywords=ks)
+ result=dict(units=units,clusters=cluster('en',TEXT),cclusters=cluster('phy17',CITE),keywords=ks,
+             venues=dict(groups=GROUP_LABELS,journals=journal_catalog(),publishers=PUBLISHERS))
+ if scie is not None:result['venues']['scie']=scie
  sequences={};count={}
  for tag,keys in [('papers',w),('focus',sorted(extra))]:
   sample=defaultdict(lambda:defaultdict(list))
@@ -88,7 +91,8 @@ def run(D,M,F,out):
    yr=int(p['year'])
    title=normal(p.get('title'));ab=normal(p.get('abstract_text') or p.get('abstract'))
    words=keyword(title+' '+ab)
-   stat=sources.get(refs.get(t,('',))[0],0)
+   source_id,_,venue=refs.get(t,('',[],{}))
+   stat=sources.get(source_id,0)
    if not stat:
     if '10.1103/physreve.' in doi or re.match(r'^physical review[. ]+e\b',journal):stat=1
     if '10.1016/j.physa.' in doi or '10.1016/s0378-4371' in doi or '10.1016/0378-4371' in doi or re.match(r'^physica a\b',journal):stat=2
@@ -110,7 +114,10 @@ def run(D,M,F,out):
    for label in (set(['all']+exact+[units[u]['track'] for u in uu]+list(map(str,uu))) if tag=='papers' else {'focus'}):
     sample[label][yr]
     if c!=-1:sample[label][yr].append(xc[t])
-   nm[t]=len(row);row.append([yr,cid,stat,mode,uu,words,c])
+   record=[yr,cid,stat,mode,uu,words,c,venue_groups(venue,doi,journal,stat)]
+   if tag=='papers':
+    record.append(journal_code(venue,doi,journal,stat))
+   nm[t]=len(row);row.append(record)
   result[tag]=row;sequences.update(sample)
   count[tag]=dict(total=len(row),text=sum(x[1]>=0 for x in row),cite=sum(x[6]>=0 for x in row),pre=sum(bool(x[2]&1)for x in row),
      physa=sum(bool(x[2]&2)for x in row),content=sum(bool(x[2]&4)for x in row),green=sum(bool(x[2])for x in row),
@@ -141,5 +148,13 @@ def run(D,M,F,out):
  for name,data in [('data',result),('mds',mds)]:encoded(out/(name+'.json'),data)
  encoded(D/'counts.json',count);print(count)
 if __name__=='__main__':
+ import argparse
  os.umask(0o077)
- run(*map(Path,sys.argv[1:]))
+ parser=argparse.ArgumentParser(description=__doc__)
+ for arg in ('data','model','focus','output'):parser.add_argument(arg,type=Path)
+ parser.add_argument('--scie',type=Path)
+ parser.add_argument('--scie-as-of')
+ args=parser.parse_args()
+ if bool(args.scie)!=bool(args.scie_as_of):parser.error('--scie and --scie-as-of must be supplied together')
+ scie=scie_snapshot(args.scie,args.scie_as_of) if args.scie else None
+ run(args.data,args.model,args.focus,args.output,scie)

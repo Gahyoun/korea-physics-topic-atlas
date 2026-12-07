@@ -1,14 +1,39 @@
 from pathlib import Path
 import json,sys,re
+from datetime import date
+from venues import GROUP_LABELS,PUBLISHERS,journal_catalog
 p=Path(sys.argv[1])
 d=json.loads((p/'data.json').read_text())
-assert set(d)=={'clusters','cclusters','units','keywords','papers','focus'}
+schema={'clusters','cclusters','units','keywords','papers','focus'}
+assert set(d) in (schema,schema|{'venues'})
+expanded='venues' in d
+venue_ids={item['id'] for item in journal_catalog()}
+if expanded:
+ venues=d['venues']
+ assert venues['groups']==GROUP_LABELS
+ if 'publishers' in venues:
+  assert venues['publishers']==PUBLISHERS and venues['journals']==journal_catalog()
+ else:
+  assert venues['journals']==[{k:v for k,v in item.items() if k!='publisher'} for item in journal_catalog()]
+ assert set(venues)<=set(('groups','journals','publishers','scie'))
+ if 'scie' in venues:
+  scie=venues['scie']
+  assert set(scie)=={'as_of','journals'} and date.fromisoformat(scie['as_of']).isoformat()==scie['as_of']
+  assert scie['journals'] and scie['journals']==sorted(set(scie['journals'])) and set(scie['journals'])<=venue_ids
 U=d['units']
 assert len(U)==87 and len(d['papers'])==29914 and len(d['focus'])==1860
 for j,u in enumerate(U):
  assert set(u)=={'school','id','city','name','history','events','track'} and u['id']==j
 for tag in ('papers','focus'):
- for year,cl,green,mode,units,words,ci in d[tag]:
+ for row in d[tag]:
+  assert len(row)==9 if expanded and tag=='papers' else len(row) in (7,8)
+  year,cl,green,mode,units,words,ci=row[:7]
+  if len(row)>=8:
+   assert type(row[7]) is int and 0<=row[7]<=3
+   assert not green&1 or row[7]&1
+  if len(row)==9:
+   code=row[8]
+   assert code is None or (type(code) is int and code==0) or (isinstance(code,str) and code in venue_ids)
   assert (2014 if tag=='papers' else 1990)<=year<=2026
   assert -1<=cl<16 and -1<=ci<16 and 0<=mode<=4 and 0<=green<=7
   assert bool(units)==(tag=='papers') and units==sorted(set(units))
@@ -25,7 +50,7 @@ for tag,n in [('physics',29113),('exact',20763),('education',783),('related',292
   return tag=='all' or tag==U[j]['track']
  a=d['focus'] if tag=='focus' else [r for r in d['papers'] if any(ok(r,j) for j in r[4])]
  assert len(a)==n
- q=sum(r[-1]>=0 for r in a)
+ q=sum(r[6]>=0 for r in a)
  assert q==sum(row[1] for row in M[tag])
  print(tag,n,'text/abs',sum(r[3]==1 for r in a),'citation',q,'green',sum(bool(r[2]) for r in a))
 for name in ['mds','data']:

@@ -102,8 +102,12 @@ function filter(){
    nameword&&!focused?(nameword===exactPhysics?'출판 연도에 ‘물리학과’로 기록된 물리 계열만 표시':'학과명에 '+nameword+' 포함'):'',mode!=='all'?selected('mode'):''].filter(Boolean);
  $('activeFilters').hidden=!filterNote.length;$('activeFilters').textContent=filterNote.join(' · ');
  $('metrics').replaceChildren();
- for(const [name,n,unit,cl] of [['논문',rows.length,'편'],['군집',byTopic.size-Number(byTopic.has(-1)),'개'],['통계물리 관련',rows.filter(p=>p[2]).length,'편','green']]){
-   const e=el('span',name+' ',cl);e.append(el('b',num(n)),unit);$('metrics').append(e);
+ for(const [name,n,unit,cl] of [['논문',rows.length,'편'],['주제 군집',byTopic.size-Number(byTopic.has(-1)),'개'],['통계물리 관련',rows.filter(p=>p[2]).length,'편','green']]){
+   const metric=el('div',null,cl);
+   const value=el('dd');
+   value.append(el('b',num(n)),' '+unit);
+   metric.append(el('dt',name),value);
+   $('metrics').append(metric);
  }
  for (let b of document.querySelectorAll('[data-flag]')){
    const mask=+b.dataset.flag;b.querySelector('b').textContent=num(rows.filter(p=>p[2]&mask).length);
@@ -367,15 +371,29 @@ function start(d){
  $('canvas').onpointerleave=()=>{tip(null,'');highlight(null)};
  $('canvas').onclick=e=>{const line=nearest(e);highlight(line,true);tip(e,locked?describe(locked):'')};
  $('pick').onclick=()=>{if($('line').reportValidity()){clear();highlight(lines[+$('line').value-1],true)}};
- $('clear').onclick=clear;
- window.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
+ function clearSelection(){
+   const returnTo=locked?.button||($('pick').closest('details').open?$('pick'):$('selection'));
+   const restoreFocus=document.activeElement===$('clear');
+   clear();
+   if(restoreFocus)returnTo.focus();
+ }
+ $('clear').onclick=clearSelection;
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')clearSelection()});
  window.addEventListener('scroll',()=>tip(null,''),{passive:true});
  let timer;window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{flow();bars();centers()},160)});
  $('loading').hidden=true;$('page').hidden=false;update();
+ startSchoolTrends(d);
  document.fonts.ready.then(()=>{flow();bars();centers()});
 }
+$('retry').onclick=()=>location.reload();
 source('data',window.DATA)
-.then(start).catch(err=>{$('page').hidden=true;$('loading').hidden=false;$('loading').textContent='자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.';console.error(err)});
+.then(start).catch(err=>{
+ $('page').hidden=true;
+ $('loading').hidden=false;
+ $('loadMessage').textContent='논문 자료를 불러오지 못했습니다. 다시 불러오기를 선택해 주세요.';
+ $('retry').hidden=false;
+ console.error(err);
+});
 const near=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1]);
 const metric=x=>Number.isFinite(x)?(Math.abs(x)<.00005?0:x).toFixed(4):'—';
 const coords=p=>p&&Number.isFinite(p[2])&&Number.isFinite(p[3]);
