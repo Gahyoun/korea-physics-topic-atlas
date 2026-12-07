@@ -2,6 +2,8 @@
 
 **[전국 물리학계열 논문 보기](https://gahyoun.github.io/korea-physics-topic-atlas/?track=physics) · [등록명이 ‘물리학과’인 해만 보기](https://gahyoun.github.io/korea-physics-topic-atlas/?track=physics&exact=1) · [물리교육 보기](https://gahyoun.github.io/korea-physics-topic-atlas/?track=education)**
 
+[2014–2026 연구 주제축 색상 그래프](https://gahyoun.github.io/korea-physics-topic-atlas/axes/) · [학과별 연도 행렬과 변화의 주성분](AXES.md)
+
 학과 이름에 반도체나 데이터라는 단어가 들어왔을 때 연구도 달라졌을까? 강원대에서는 2024년 개편 전부터 반도체 관련 표현의 비율이 늘었다. 창원대에서는 개편 후 반도체 연구와 더 가까워졌지만 일반 물리학 연구와의 유사도는 거의 그대로였다. 다섯 사례의 변화는 모두 같은 기간 명칭을 유지한 대학들에서도 나타난 변동 범위 안에 있었다.
 
 [**왜 중요한가**](SO_WHAT.md) · [개편 전후 무엇을 연구했나](ALIGNMENT.md) · [누구의 연구가 변했나](INDIVIDUAL.md) · [차이는 얼마나 오래갔나](IDENTITY.md) · [연구단의 주제와 개인 변화](LABS.md) · [대학별 그래프와 표](universities/)

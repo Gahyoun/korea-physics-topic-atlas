@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세부 학과별 연구 주제축 · 한국 물리학 주제 지도</title>
+<meta name="description" content="한국 대학 물리 계열과 물리교육 계열의 세부 학과명에 귀속된 논문의 16개 연구 주제축을 비교합니다.">
+<link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/krds_tokens.css"><link rel="stylesheet" href="../assets/atlas.css"><link rel="stylesheet" href="axes.css">
+<script defer src="axes.js"></script><script defer src="constituents.js"></script>
+</head>
+<body data-constituents>
+<a class="skip" href="#main">본문 바로가기</a>
+<header><div class="wrap head"><a class="identity" href="../"><img width="38" height="36" src="../assets/mark.svg" alt="">한국 물리학 주제 지도</a><button type="button" id="contrast" aria-pressed="false">선명한 화면</button></div></header>
+<main class="wrap explorer" id="main" tabindex="-1">
+<p class="crumb"><a href="../">주제 지도</a> › <a href="./">연도별 주제축</a> › 세부 학과</p>
+<div class="page-title"><h1>세부 학과별 연구 주제축</h1><p>한 학과 계보 안에서 당시 공시 명칭을 골라, 그 명칭에 직접 귀속된 논문의 주제 변화를 봅니다.</p></div>
+<p id="loading" role="status">공시 학과별 자료를 불러오는 중입니다.</p>
+<noscript><a href="constituent_axes.csv">세부 학과 원표 CSV 내려받기</a></noscript>
+<div id="app" hidden>
+<section class="query" aria-label="세부 학과 조회 조건">
+<label>계열<select id="subTrack"></select></label>
+<div class="unit-select"><label for="searchSub">학교·학과명 찾기</label><input type="search" id="searchSub" placeholder="대학, 지역, 한국어·영어 전공명" autocomplete="off"></div>
+<div class="scope-select"><label for="subUnit">학교 · 학과 계보</label><select id="subUnit"></select></div>
+<div class="scope-select"><label for="subGroup">세부 학과명 · 공통 소속</label><select id="subGroup"></select></div>
+</section>
+<p id="noUnits" role="status" hidden>조건에 맞는 학교나 학과 계보가 없습니다.</p>
+<section id="constituentCard" class="chart-card" aria-labelledby="subTitle">
+<div class="chart-head"><div><p class="context" id="scopeName"></p><h2 id="subTitle"></h2><p id="subEnglish" class="description"></p></div><a class="down" href="constituent_axes.csv" download>세부 학과 원표 CSV ↓</a></div>
+<div class="plot-controls">
+<fieldset class="seg"><legend>지표</legend><label><input type="radio" name="measure" value="count" checked><span>논문 수</span></label><label><input type="radio" name="measure" value="share"><span>비중</span></label></fieldset>
+<div class="range"><label for="subAxis">연구축</label><select id="subAxis"></select></div>
+</div>
+<p class="guide" id="subNote"></p>
+<div id="chart" aria-label="세부 학과 연구 주제축의 연도별 변화"></div>
+<p class="chart-help" id="chartHelp">빈 구간은 선택한 명칭이 관측되지 않았거나 비중의 분모가 없는 해입니다. 점을 누르거나 그래프에서 좌우 방향키로 값을 확인하세요. 좁은 화면에서는 좌우로 밀어 보세요. 2026*은 부분 연도입니다.</p>
+<div class="inspect"><label for="focusYear">확인할 연도</label><select id="focusYear"></select><span aria-live="polite" id="readout"></span></div>
+<details id="dataDetails"><summary>연도별 귀속 상태와 주제별 수치</summary><div id="subTable" class="wide-table" tabindex="0" aria-label="연도별 귀속 상태와 수치, 가로로 이동 가능"></div></details>
+</section>
+<section class="notes" aria-labelledby="scope"><h2 id="scope">세부 학과에 논문을 귀속하는 기준</h2>
+<p>한 계보 안에서 한국어 명칭과 소속 유형이 같은 연도만 연결합니다. 같은 해에 학부와 전공이 함께 공시되면 각각 선택할 수 있습니다. 공식 운영 자료로 확인된 트랙에는 별도 유형을 표시합니다.</p>
+<p>논문 주소로 세부 학과를 판별하기 어려운 논문은 ‘공통·구성학과 미확정’에 둡니다. 직접 귀속 0편인 해에도 그 계보의 공통 논문은 있을 수 있습니다. 원표의 세부 행을 모두 더하면 같은 계보·연도의 집계와 일치합니다.</p>
+<div class="downloads"><a href="./">학과 계보 전체와 전국 비교</a><a href="constituent_axes.csv" download>세부 학과 원표 CSV</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/AXES.md">연구 노트</a></div></section>
+</div></main><footer><div class="wrap">한국 물리학 주제 지도 · <a href="https://openalex.org/">OpenAlex</a> · <a href="https://www.academyinfo.go.kr/">대학알리미</a></div></footer>
+<div id="tooltip" role="tooltip" hidden></div><p id="message" class="sr" role="status"></p>
+</body></html>
