@@ -20,21 +20,15 @@ import orjson
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from medical_registry import COLLEGE_ONLY, OFFICIAL, medical_basis
+
 YEARS = range(2014, 2026)
-COLLEGE_ONLY = "의과대학 (단과대만 확인)"
 COLLEGE_TEXT = r"(?<![한수치])의과대학|(?<![한수치])의학전문대학원|(?<![가-힣])의대(?![가-힣])|(?<=대학교)의대(?![가-힣])|\b(?:college|school|faculty)\s+of\s+medicine\b|\bmedical\s+(?:college|school)\b"
 COLLEGE = re.compile(COLLEGE_TEXT, re.I)
 FOREIGN_MED = re.compile(
     r"(?:dental|veterinary|oriental|traditional|chinese|korean medicine)\s+(?:medical\s+)?$",
     re.I,
 )
-OFFICIAL = re.compile(
-    r"^(?:의과대학|원주의과대학|의대|의학전문대학원|college of medicine|school of medicine|medical school|medical college)$",
-    re.I,
-)
-CORE = re.compile(r"^(?:의학과|의예과|의학부|의학전공)(?:\([^)]*\))?$")
-UNSPECIFIED = {"", "단과대구분없음", "미분류", "미상"}
-OTHER_MED = re.compile(r"간호|치의|치위생|한의|수의|약학|의용|의료공학|의생명|작업치료|병리|구조학")
 CITIES = {
     "원주": "wonju",
     "미래": "mirae",
@@ -101,16 +95,7 @@ class CollegeIndex:
             col = (r["college_name"] or "").strip()
             d = re.sub(r"\s+", "", dept)
             ok = bool(OFFICIAL.fullmatch(col))
-            if ok:
-                reason = (
-                    "official_college_other_program"
-                    if OTHER_MED.search(d)
-                    else "official_college"
-                )
-            elif CORE.fullmatch(d) and col in UNSPECIFIED:
-                reason = "physician_degree_unspecified_college"
-            else:
-                reason = None
+            reason = medical_basis(col, d)
             self.records[y, k] = (code, dept, reason)
             parent = family(r["canonical_school"])
             if ok:

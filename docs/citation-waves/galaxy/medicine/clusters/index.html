@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="의과대학 소속 논문의 참고문헌에서 찾은 연구 군집과 소속 주소에서 확인한 교실·진료과를 비교합니다.">
+  <title>의과대학 연구 군집과 교실·진료과 · STEMM research wave</title>
+  <link rel="icon" href="../../../../assets/waves-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../../assets/krds_tokens.css">
+  <link rel="stylesheet" href="../../../stemm-site.css">
+  <link rel="stylesheet" href="clusters.css">
+  <script type="module" src="clusters.js"></script>
+</head>
+<body>
+<a class="atlas-skip" href="#main">본문 바로가기</a>
+<header class="atlas-header"><div class="atlas-wrap">
+  <a class="atlas-brand" href="../../../"><img src="../../../../assets/waves-mark.svg" width="34" height="34" alt="">STEMM research wave</a>
+  <nav aria-label="주 메뉴">
+    <a href="../../../waves/">연구 흐름</a>
+    <a href="../../../periods/">대학·학과별 특화 시기</a>
+    <a href="../../../">유사 연구 네트워크</a>
+    <a href="../../" aria-current="location">인용 은하 지도</a>
+    <a href="../../../landscape/">학과 유사도·안정점</a>
+    <a href="../../../methods/">자료와 방법</a>
+  </nav>
+</div></header>
+<main class="atlas-wrap atlas-methods" id="main">
+  <div class="atlas-intro"><div>
+    <p class="atlas-period"><a href="../">의과대학 인용 은하 지도</a> <span>·</span> 2014–2025</p>
+    <h1>의과대학 연구 군집과 교실·진료과</h1>
+    <p class="atlas-desc">참고문헌을 공유하는 의대 논문들은 같은 교실이나 진료과에서 얼마나 자주 나왔을까?</p>
+  </div></div>
+  <p id="status" role="status">의과대학 분석 결과를 불러오고 있습니다.</p>
+  <noscript><p>아래 내려받기 링크에서 전체 분석 결과를 확인할 수 있습니다.</p></noscript>
+  <div id="results" hidden>
+    <section aria-labelledby="finding-heading"><h2 id="finding-heading">교실·진료과와 연구 군집의 일치도</h2>
+      <p class="med-finding" id="finding"></p>
+      <div class="med-table-wrap" id="population"></div>
+    </section>
+    <section aria-labelledby="comparison-heading">
+      <div class="med-section-head"><h2 id="comparison-heading">관측값과 무작위 대조</h2>
+        <label>논문 유형 <select id="version"></select></label>
+      </div>
+      <p id="version-note"></p>
+      <div class="med-table-wrap" id="comparison"></div>
+      <details id="annual"><summary>연도별 교실·과 일치도</summary>
+        <p>2014–2025년 논문을 모아 구한 군집을 고정하고, 같은 연도에 출판된 논문끼리 교실·과 일치도를 계산했습니다.</p>
+        <div class="med-table-wrap" id="annual-table"></div>
+      </details>
+    </section>
+    <section aria-labelledby="heat-heading">
+      <h2 id="heat-heading">교실·진료과 × 인용 군집</h2>
+      <p id="heat-empty" hidden></p>
+      <div id="heat-body">
+        <p>각 칸은 해당 과가 참여하고 해당 군집에 속한 고유 논문 수입니다. 여러 과가 참여한 논문은 각 과에서 한 번씩 셉니다.</p>
+        <div class="med-unit-controls">
+          <label>표시할 교실·진료과 <select id="heat-unit"></select></label>
+          <label>인용 군집 구간 <select id="heat-window"></select></label>
+        </div>
+        <div class="med-heat-scale"><span>고유 논문 0편</span><i aria-hidden="true"></i><span id="heat-max"></span><span>모든 유형 공통 눈금</span></div>
+        <div id="heat-matrix" class="med-table-wrap" aria-label="교실·진료과와 인용 군집별 편수 히트맵"></div>
+        <p class="med-heat-read" id="heat-read" aria-live="polite"></p>
+        <details id="heat-numbers"><summary>선택한 구간의 수치 표</summary><div id="heat-table" class="med-table-wrap"></div></details>
+      </div>
+    </section>
+    <section aria-labelledby="groups-heading"><h2 id="groups-heading">인용 군집에서 함께 나타난 교실·진료과</h2>
+      <p id="example-note"></p>
+      <div class="med-table-wrap" id="examples"></div>
+      <details id="more-examples" hidden><summary></summary><div class="med-table-wrap" id="extra-examples"></div></details>
+    </section>
+    <section aria-labelledby="units-heading"><h2 id="units-heading">각 교실·진료과의 논문은 얼마나 모이나</h2>
+      <p>같은 교실·진료과에서 나온 서로 다른 두 논문이 같은 인용 군집에 놓일 확률입니다. 채운 원 <span class="med-key observed" aria-hidden="true"></span>은 관측값, 빈 마름모 <span class="med-key expected" aria-hidden="true"></span>는 무작위 대조 평균입니다. 차이는 두 확률의 차이(%p)입니다.</p>
+      <div class="med-unit-controls">
+        <label>교실·진료과 검색 <input type="search" id="unit-search"></label>
+        <label>정렬 <select id="unit-order">
+          <option value="n">군집이 있는 논문 수</option>
+          <option value="difference">무작위 대조와의 차이</option>
+          <option value="name">교실·진료과 이름</option>
+        </select></label>
+      </div>
+      <div class="med-table-wrap" id="units"></div>
+    </section>
+    <section aria-labelledby="methods-heading"><h2 id="methods-heading">분석 방법과 해석 범위</h2>
+      <div id="procedures"></div>
+      <p><a href="https://help.openalex.org/data/topics/">OpenAlex 연구 주제 분류</a> · <a href="https://doi.org/10.1038/s41598-019-41695-z">Traag 외 (2019), Leiden 군집 분석</a></p>
+    </section>
+  </div>
+  <div class="med-download" aria-label="집계 자료 내려받기">
+    <a href="../../../stemm-data/galaxy/medicine-clusters.json" download>전체 결과 JSON</a>
+    <a href="../../../stemm-data/galaxy/medicine-cluster-metrics.csv" download>일치도 지표 CSV</a>
+    <a href="../../../stemm-data/galaxy/medicine-cluster-specialties.csv" download>교실·진료과별 CSV</a>
+  </div>
+</main>
+<footer class="atlas-footer"><div class="atlas-wrap">
+  <a href="../../../">STEMM research wave</a>
+  <div><a href="../">의과대학 인용 은하 지도</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div>
+</div></footer>
+</body></html>

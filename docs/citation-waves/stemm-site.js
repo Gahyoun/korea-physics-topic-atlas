@@ -1,3 +1,4 @@
+import {schoolDisplay} from './stemm-school-display.js';
 const base = new URL('./', import.meta.url);
 const page = document.body.dataset.page;
 const field = id => document.getElementById(id);
@@ -5,7 +6,8 @@ const links = [...document.querySelectorAll('[data-atlas-nav]')].map(el => [el, 
 const sampleControls = [...document.querySelectorAll('[name="atlas-sample"]')];
 const methods = {m1:'인용 기반',m2:'제목·초록 키워드 기반'};
 const samples = {with_conf:'학술대회 포함',without_conf:'학술대회 제외'};
-const defaults = {year:2025,method:'m1',sample:'with_conf',q:'',scope:'all',type:'all'};
+const defaults = {year:2025,method:'m1',sample:'with_conf',q:'',scope:'all',type:'all',axis:'',campus:'',dept:'',
+  college:'',major:'',middle:'',minor:'',source:''};
 function readState() {
   const p = new URLSearchParams(location.search);
   const year = Number(p.get('year'));
@@ -13,8 +15,14 @@ function readState() {
     method:Object.hasOwn(methods,p.get('method')) ? p.get('method') : defaults.method,
     sample:Object.hasOwn(samples,p.get('sample')) ? p.get('sample') : defaults.sample,
     q:p.get('q') || '',
-    scope:page==='galaxy'&&p.get('scope')==='medicine'?'medicine':'all',
-    type:page==='galaxy'&&['journal','conference','journal_conf','other','unknown'].includes(p.get('type'))?p.get('type'):'all'};
+    scope:page==='galaxy'&&p.get('scope')==='medicine'?'medicine':
+      page==='landscape'&&p.get('scope')==='stem'?'stem':'all',
+    type:page==='galaxy'&&['journal','conference','journal_conf','other','unknown'].includes(p.get('type'))?p.get('type'):'all',
+    axis:page==='galaxy'&&/^\d+$/.test(p.get('axis')||'')?p.get('axis'):'',
+    campus:page==='trends'?p.get('campus')||p.get('school')||'':page==='galaxy'?p.get('campus')||'':'',
+    dept:['trends','galaxy'].includes(page)?p.get('dept')||'':'',source:page==='galaxy'?p.get('source')||'':'',
+    college:page==='network'&&['medicine','outside'].includes(p.get('college'))?p.get('college'):'',
+    major:page==='network'?p.get('major')||'':'',middle:page==='network'?p.get('middle')||'':'',minor:page==='network'?p.get('minor')||'':''};
 }
 let state = readState();
 function updateURL(save) {
@@ -25,7 +33,10 @@ function updateURL(save) {
   if (save && url.href !== location.href) history[save+'State'](null,'',url);
   for (const [link,target] of links) {
     const next=new URLSearchParams(params);
-    if(!/\/galaxy\/?$/.test(target.pathname)){next.delete('scope');next.delete('type');}
+    if(target.pathname!==base.pathname)for(const k of ['college','major','middle','minor'])next.delete(k);
+    if(!/\/galaxy\/?$/.test(target.pathname)){for(const k of ['type','axis','source'])next.delete(k);if(next.get('scope')==='medicine')next.delete('scope');}
+    if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of ['campus','dept'])next.delete(k);
+    if(!/\/landscape\/?$/.test(target.pathname)&&next.get('scope')==='stem')next.delete('scope');
     target.search=next;link.href=target;
   }
 }
@@ -33,11 +44,29 @@ updateURL();
 if (page !== 'methods') {
   const graph = page === 'network' ? (await import('./stemm-network.js')).createStemmNetwork(field('stemm-network')) : null;
   const trends = page === 'trends' ? (await import('./stemm-trends.js')).createTrends(field('stemm-trends')) : null;
+  if(trends)field('stemm-trends').addEventListener('trendscope',event=>{
+    const {campus,dept,historyMode}=event.detail;
+    Object.assign(state,{campus,dept});updateURL(historyMode);
+  });
+  const periods = page === 'periods' ? (await import('./stemm-periods.js')).createPeriods(field('stemm-periods')) : null;
+  const periodCache=new Map();
   const land = page === 'landscape' ? (await import('./stemm-landscape.js')).createLandscape(field('stemm-landscape')) : null;
   const galaxy = page === 'galaxy' ? (await import('./stemm-galaxy.js')).createGalaxy(field('stemm-galaxy')) : null;
   let manifest, active, playing=false, timer;
+  let networkFrame=null,schoolRegistry;
+  const fields=graph?(await import('./stemm-network-fields.js')).createNetworkFields(field('stemm-network'),next=>{
+    Object.assign(state,next);stop();updateURL('push');render();
+  }):null;
   const showMedYears=galaxy ? (await import('./stemm-medical-years.js')).medicalYears(field('med-annual'),year=>selectYear(year)) : null;
+  if(land)field('stemm-landscape').addEventListener('landscapefilter',event=>{
+    state.scope=event.detail.scope==='stem'?'stem':'all';
+    stop();updateURL('push');render();
+  });
   if(galaxy){
+    field('stemm-galaxy').addEventListener('galaxypapers',event=>{
+      const {historyMode='push',...selection}=event.detail;
+      Object.assign(state,selection);updateURL(historyMode);
+    });
     field('stemm-galaxy').addEventListener('galaxyfilter',event=>{
       const f=event.detail;
       if(state.scope===f.scope && state.type===f.type) return;
@@ -77,11 +106,10 @@ if (page !== 'methods') {
     const request = new AbortController();
     active = request;
     if(galaxy){
-      state.method='m1';
       if(['conference','journal_conf'].includes(state.type))state.sample='with_conf';
       const title=state.scope==='medicine'?'의과대학 인용 은하 지도':'인용 은하 지도';
       showMedYears(state.scope,state.year);
-      document.title=title+' · 이공의약 연구 흐름';
+      document.title=title+' · STEMM research wave';
       document.querySelector('h1').textContent=title;
       document.querySelector('.atlas-period').textContent=(state.scope==='medicine'?'의과대학':'전국 STEMM 학과')+' · '+state.year+'년';
     }
@@ -92,28 +120,44 @@ if (page !== 'methods') {
     field('atlas-year').value=year;
     if(field('atlas-method'))field('atlas-method').value=method;
     sampleControls.forEach(el => {el.checked=el.value===sample;});
-    if (graph) {field('atlas-search').value=state.q; graph.setLoading();}
-    land?.setLoading();galaxy?.setLoading();
+    if (graph) {field('atlas-search').value=state.q; graph.setLoading();fields.load();}
+    land?.setLoading(state.scope);galaxy?.setLoading();periods?.hide();
     const msg = field('atlas-message');
     msg.replaceChildren();
     try {
       if (!manifest) manifest=await json('manifest.json',request.signal);
       const model=manifest.models[method+'-'+sample];
-      if(!galaxy)field('atlas-total').textContent=formatter.format(model.annual.reduce((v,r)=>v+r.papers,0));
-      if(!galaxy)field('atlas-axes').textContent=formatter.format(model.axes.length);
+      let directory;
+      if(graph||land||galaxy){
+        if(!schoolRegistry)schoolRegistry=await Promise.all([json('schools.json',request.signal),json('school-lifecycle.json',request.signal)]);
+        if(request!==active)return;
+        directory=schoolDisplay(...schoolRegistry,year);
+      }
+      if(!galaxy&&!land&&!graph)field('atlas-total').textContent=formatter.format(model.annual.reduce((v,r)=>v+r.papers,0));
+      if(!galaxy&&!land&&!graph)field('atlas-axes').textContent=formatter.format(model.axes.length);
       if (graph) {
-        const frame=await json(method+'-'+sample+'-'+year+'.json',request.signal);
+        const frame=(networkFrame?.year===year&&networkFrame.method===method&&networkFrame.sample===sample)?networkFrame:
+          await json('networks/'+method+'-'+sample+'-'+year+'.json',request.signal);
         if (request!==active) return;
-        graph.setFrame(frame,{year,methodLabel:methods[method],sampleLabel:samples[sample],sizeMax:manifest.sizeMax});
+        networkFrame=frame;
+        const shown=fields.apply(directory.frameLabels(frame),{college:state.college,major:state.major,middle:state.middle,minor:state.minor});
+        graph.setFrame(shown,{year,methodLabel:methods[method],sampleLabel:samples[sample],sizeMax:manifest.sizeMax});
         graph.setQuery(state.q);
       } else if(land){
         const name=method+'-'+sample+'-'+year+'.json';
-        const [frame,result]=await Promise.all([json(name,request.signal),json('landscapes/'+name,request.signal)]);
+        const prefix=state.scope==='stem'?'stem-':'';
+        const [frame,result]=await Promise.all([json(name,request.signal),json('landscapes/'+prefix+name,request.signal)]);
         if(request!==active)return;
-        land.update({frame,result,manifest});
+        land.update({frame:directory.frameLabels(frame),result,manifest,scope:state.scope});
       } else if(galaxy){
-        await galaxy.update({manifest,sample,year,scope:state.scope,type:state.type,signal:request.signal});
-      } else {await trends.update({manifest,method,sample,year});}
+        await galaxy.update({manifest,sample,method,year,scope:state.scope,type:state.type,
+          papers:{axis:state.axis,campus:state.campus,dept:state.dept,source:state.source},directory,signal:request.signal});
+      } else if(periods){
+        const path='periods/'+method+'-'+sample+'.json';
+        const report=periodCache.get(path)||await json(path,request.signal);
+        if(request!==active)return;
+        periodCache.set(path,report);periods.update({report,year,url:new URL('stemm-data/'+path,base).href});
+      } else {await trends.update({manifest,method,sample,year,campus:state.campus,dept:state.dept});}
       if(playing && request===active){
         if(year===2025)stop();else timer=setTimeout(()=>selectYear(year+1,false),2100);
       }
@@ -126,8 +170,9 @@ if (page !== 'methods') {
     }
   }
   function onChange() {
-    stop();state={...state,year:Number(field('atlas-year').value),method:field('atlas-method')?.value||'m1',
+    const old=state;stop();state={...state,year:Number(field('atlas-year').value),method:field('atlas-method')?.value||'m1',
       sample:sampleControls.find(x=>x.checked).value};
+    if(galaxy&&(old.method!==state.method||old.sample!==state.sample))state.axis='';
     if(galaxy&&state.sample==='without_conf'&&['conference','journal_conf'].includes(state.type))state.type='all';
     updateURL('push');render();
   }

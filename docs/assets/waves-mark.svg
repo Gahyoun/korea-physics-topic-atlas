@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <title>이공의약 연구 흐름</title>
+  <title>STEMM research wave</title>
   <defs>
     <linearGradient id="sky" x1="31%" y1="5%" x2="69%" y2="95%">
-      <stop stop-color="#AFC3F9" stop-opacity=".76"/>
-      <stop offset=".28" stop-color="#A2B5EF" stop-opacity=".79"/>
-      <stop offset=".52" stop-color="#838DCB" stop-opacity=".82"/>
-      <stop offset=".75" stop-color="#A59ADA" stop-opacity=".81"/>
-      <stop offset="1" stop-color="#C8A2EF" stop-opacity=".78"/>
+      <stop stop-color="#5BADE0" stop-opacity=".76"/>
+      <stop offset=".28" stop-color="#477DBA" stop-opacity=".79"/>
+      <stop offset=".52" stop-color="#4058A5" stop-opacity=".82"/>
+      <stop offset=".75" stop-color="#6667AB" stop-opacity=".81"/>
+      <stop offset="1" stop-color="#9969C7" stop-opacity=".78"/>
     </linearGradient>
   </defs>
   <circle cx="48" cy="48" r="46" fill="url(#sky)" stroke="#667080" stroke-opacity=".84" stroke-width="2.6"/>

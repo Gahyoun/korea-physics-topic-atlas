@@ -5,8 +5,6 @@
 body[data-page=galaxy] .atlas-intro{padding-block:24px 18px}
 body[data-page=galaxy] .atlas-filters{padding:10px 14px;margin-block:12px}
 body[data-page=galaxy] .atlas-timeline{margin-bottom:8px}
-.gy-expanded{position:fixed;inset:0;z-index:70;background:white;padding:8px 12px;overflow:auto}
-.gy-expanded .gy-view{height:calc(100dvh - 184px);min-height:270px}
 .gy-scope{border:0;padding:0;margin:14px 0 0;display:flex;align-items:center;gap:10px}
 .gy-scope legend{font-size:13px;color:var(--muted);font-weight:bold;padding:0;margin-bottom:4px}
 .gy-scope>div{display:inline-flex;border:1px solid #9aa9c0;border-radius:7px;overflow:hidden}
@@ -18,3 +16,4 @@ body[data-page=galaxy] .atlas-timeline{margin-bottom:8px}
 @media(max-width:700px){.gy-filters label{min-width:40%}.gy-filters .gy-query{flex-basis:100%}.gy-scope button{min-height:40px}}
 
 .gy-empty:not([hidden]){position:absolute;left:50%;top:50%;translate:-50% -50%;max-width:90%;width:max-content;padding:10px 14px;border:1px solid var(--rule);border-radius:6px;background:#fffffff2;color:var(--muted);font-size:14px;text-align:center;pointer-events:none}
+.gy-filters label[hidden]{display:none}

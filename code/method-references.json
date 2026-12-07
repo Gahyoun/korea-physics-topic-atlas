@@ -1,0 +1,155 @@
+{
+  "academy": {
+    "authors": "한국대학교육협의회 대학정보공시센터",
+    "title": "대학알리미 학교별 학부 학과·전공 편제 공시",
+    "journal": "2014–2025년 연도별 공시 자료",
+    "year": "2014–2025",
+    "used": "출판연도마다 학교·캠퍼스·단과대·학과명과 계열을 확인할 수 있다.",
+    "why": "학교명이 같아도 당시의 캠퍼스와 학과 공시 여부가 달라질 수 있어, 논문 소속을 연결하는 기준 연도를 정하는 데 사용했다.",
+    "url": "https://academyinfo.go.kr/index.do?lang=en"
+  },
+  "openalex": {
+    "authors": "J. Priem, H. Piwowar, R. Orr",
+    "title": "OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts",
+    "journal": "arXiv, 2205.01833",
+    "year": "2022",
+    "used": "논문·저자·기관·게재처를 식별자로 연결하는 서지 데이터의 구조를 설명한다.",
+    "why": "논문 ID를 중복 제거의 단위로 삼고, 서지와 인용의 관측 범위를 해석하는 근거다. 학과명 대조와 의대 소속 복원은 이 연구의 절차다.",
+    "doi": "10.48550/arXiv.2205.01833"
+  },
+  "cos": {
+    "authors": "G. Salton, C. Buckley",
+    "title": "Term-weighting approaches in automatic text retrieval",
+    "journal": "Information Processing & Management 24(5), 513–523",
+    "year": "1988",
+    "used": "문서 내 빈도, 문서집합 빈도, 벡터 길이 정규화를 결합한 가중 방식과 내적 유사도를 다룬다.",
+    "why": "논문을 참고문헌 벡터로 나타내 가중 코사인을 구하고, 학과별 연구축 편수 벡터의 방향을 비교하는 수식의 배경이다.",
+    "doi": "10.1016/0306-4573(88)90021-0"
+  },
+  "leiden": {
+    "authors": "V. A. Traag, L. Waltman, N. J. van Eck",
+    "title": "From Louvain to Leiden: guaranteeing well-connected communities",
+    "journal": "Scientific Reports 9, 5233",
+    "year": "2019",
+    "used": "Leiden의 군집 정제 단계와 연결성 성질을 제시한다.",
+    "why": "고정 인용축과 학과 기본 네트워크의 가중 군집 알고리즘을 특정한다. 이 연구의 최소 군집 크기와 해상도 값은 별도로 정했다.",
+    "doi": "10.1038/s41598-019-41695-z"
+  },
+  "couple": {
+    "authors": "M. M. Kessler",
+    "title": "Bibliographic coupling between scientific papers",
+    "journal": "American Documentation 14(1), 10–25",
+    "year": "1963",
+    "used": "두 논문이 같은 참고문헌을 인용할 때 서지결합이 생긴다고 정의한다.",
+    "why": "이 지도에서 논문 사이에 선이 생기는 근거다. 연도별 IDF와 상위 이웃 제한은 여기에 추가한 절차다.",
+    "doi": "10.1002/asi.5090140103"
+  },
+  "idf": {
+    "authors": "K. Spärck Jones",
+    "title": "A statistical interpretation of term specificity and its application in retrieval",
+    "journal": "Journal of Documentation 28(1), 11–21",
+    "year": "1972",
+    "used": "문서집합에서 드물게 등장하는 표현의 일치에 더 높은 정보 가중치를 두는 근거를 제시한다.",
+    "why": "표현을 참고문헌 ID로 대응시켜 드문 공유 인용의 기여를 높였다. 연도별 한국 STEMM 인용논문을 분모로 고정한 것과 +1 평활은 이 분석의 정의다.",
+    "doi": "10.1108/eb026526"
+  },
+  "louvain": {
+    "authors": "V. D. Blondel, J.-L. Guillaume, R. Lambiotte, E. Lefebvre",
+    "title": "Fast unfolding of communities in large networks",
+    "journal": "Journal of Statistical Mechanics: Theory and Experiment 2008(10), P10008",
+    "year": "2008",
+    "used": "가중 네트워크에서 노드를 이동하고 군집을 압축해 모듈러리티를 최적화하는 다단계 절차를 제안한다.",
+    "why": "키워드망·연도별 논문망·학과의 해상도 탐색에서 사용한 Louvain 분할의 출처다. 반복 횟수와 후보 선택 규칙은 이 분석에서 정했다.",
+    "doi": "10.1088/1742-5468/2008/10/P10008"
+  },
+  "ecs": {
+    "authors": "A. J. Gates, I. B. Wood, W. P. Hetrick, Y.-Y. Ahn",
+    "title": "Element-centric clustering comparison unifies overlaps and hierarchy",
+    "journal": "Scientific Reports 9, 8574",
+    "year": "2019",
+    "used": "각 원소가 다른 원소들과 맺는 군집 소속 관계로 두 분할을 비교한다.",
+    "why": "군집 번호가 달라도 같은 논문·학과의 이웃 소속이 유지되는지 평가하는 ECS의 근거다. 여기서는 서로 겹치지 않는 평면 분할로 단순화한 식을 쓴다.",
+    "doi": "10.1038/s41598-019-44892-y"
+  },
+  "omega": {
+    "authors": "D. Lee, S. H. Lee, B. J. Kim, H. Kim",
+    "title": "Consistency landscape of network communities",
+    "journal": "Physical Review E 103(5), 052306",
+    "year": "2021",
+    "used": "제II.B절의 식 (1)–(2)는 같은 해상도에서 반복한 분할의 원소 중심 유사도를 평균하여 군집 비일관성 Ω를 정의한다.",
+    "why": "γ에 따른 Ω의 국소 최솟값으로 재현되는 해상도를 찾는 근거다. 절반 표본 검산, 표준오차 기준, 동률 처리와 대표 분할 선택은 이 연구의 판정 규칙이다.",
+    "doi": "10.1103/PhysRevE.103.052306"
+  },
+  "mds": {
+    "authors": "W. S. Torgerson",
+    "title": "Multidimensional Scaling: I. Theory and Method",
+    "journal": "Psychometrika 17(4), 401–419",
+    "year": "1952",
+    "used": "대상 간 거리에서 좌표를 복원하는 고전적 다차원척도법을 제시한다.",
+    "why": "은하 지도에서 군집 간 거리의 제곱을 이중 중심화해 2차원 좌표를 얻는 단계에 사용했다. 거리 변환과 24회 이웃 평활은 이 지도의 구현이다.",
+    "doi": "10.1007/BF02288916"
+  },
+  "curricula": {
+    "authors": "G. Gim, J. Yun, S. H. Lee",
+    "title": "Quantifying interdisciplinary synergy in higher STEM education",
+    "journal": "EPJ Data Science 14, 56",
+    "year": "2025",
+    "used": "제3절·그림 3과 부록 C는 교육과정 유사도로 학과를 연결하고 해상도에 따른 분할을 비교한다.",
+    "why": "공개된 2024년 교과목 자료로 분할을 재구성해 연구 유사도 군집과 비교했다. γ=0.56, 1.12, 1.77은 원문 그림과의 공통 비교점이다.",
+    "doi": "10.1140/epjds/s13688-025-00566-6"
+  },
+  "ari": {
+    "authors": "L. Hubert, P. Arabie",
+    "title": "Comparing partitions",
+    "journal": "Journal of Classification 2, 193–218",
+    "year": "1985",
+    "used": "두 분할에 속한 원소쌍의 일치를 우연히 기대되는 일치 수준에 대해 보정한다.",
+    "why": "학술대회 포함 여부나 시드가 달라질 때 같은 논문들의 분할을 비교하고, 교육과정과 연구 분할의 일치도를 읽는 데 사용했다.",
+    "doi": "10.1007/BF01908075"
+  },
+  "keywords": {
+    "authors": "T. You, J. Yoon, O.-H. Kwon, W.-S. Jung",
+    "title": "Tracing the evolution of physics with a keyword co-occurrence network",
+    "journal": "Journal of the Korean Physical Society 78(3), 236–243",
+    "year": "2021",
+    "used": "물리학 문헌의 키워드 동시출현망, 전문가가 지정한 시작어, 시기별 분석을 결합해 분야 변화를 추적했다.",
+    "why": "한 논문 안에서 함께 등장하는 키워드를 연결하는 방법을 참고했다. 이 연구는 제목·초록의 TF–IDF 표현을 골라 사전 시작어 없이 분할한다.",
+    "doi": "10.1007/s40042-020-00051-5"
+  },
+  "exact": {
+    "authors": "A. Agresti",
+    "title": "A Survey of Exact Inference for Contingency Tables",
+    "journal": "Statistical Science 7(1), 131–153",
+    "year": "1992",
+    "used": "주변합을 고정한 분할표에서 초기하분포로 정확 확률을 계산하는 조건부 추론을 설명한다.",
+    "why": "단위 안팎의 직전·현재 3년 편수로 단측 Fisher 정확검정을 계산하는 근거다. 비교 창의 길이와 효과량의 정의는 이 연구의 선택이다.",
+    "doi": "10.1214/ss/1177011454"
+  },
+  "by": {
+    "authors": "Y. Benjamini, D. Yekutieli",
+    "title": "The control of the false discovery rate in multiple testing under dependency",
+    "journal": "The Annals of Statistics 29(4), 1165–1188",
+    "year": "2001",
+    "used": "임의의 의존 구조에서 조화합을 사용해 거짓발견율을 제어하는 다중검정 절차를 제시한다.",
+    "why": "겹치는 기간과 같은 논문을 공유하는 학교·학과 검정을 함께 보정할 때 사용했다. 검정군은 분석 모형과 학술대회 포함 여부별로 구성했다.",
+    "doi": "10.1214/aos/1013699998"
+  },
+  "resolution": {
+    "authors": "J. Reichardt, S. Bornholdt",
+    "title": "Statistical mechanics of community detection",
+    "journal": "Physical Review E 74, 016110",
+    "year": "2006",
+    "used": "관측한 네트워크 연결과 기준 모형의 기대 연결을 해상도 매개변수 γ로 비교하는 군집 목적함수를 제시했다.",
+    "why": "여기서는 노드 연결 강도를 보존하는 기준 모형을 썼다. γ의 역할과 분할을 실제로 찾는 알고리즘의 출처를 각각 밝힌다.",
+    "doi": "10.1103/PhysRevE.74.016110"
+  },
+  "permutation": {
+    "authors": "B. Phipson, G. K. Smyth",
+    "title": "Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn",
+    "journal": "Statistical Applications in Genetics and Molecular Biology 9(1)",
+    "year": "2010",
+    "used": "무작위로 뽑은 순열과 관측값을 함께 사용해 몬테카를로 순열 검정의 꼬리확률을 계산한다.",
+    "why": "교실·진료과의 관측 일치율과 999회 무작위 순열의 일치율을 비교하는 단측 p값에 사용했다. 어떤 소속·연도끼리 섞을지는 이 연구에서 정했다.",
+    "doi": "10.2202/1544-6115.1585"
+  }
+}

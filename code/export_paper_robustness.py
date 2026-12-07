@@ -1,0 +1,81 @@
+"""Public research-axis stability diagnostics, rebuilt from frozen private assignments."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow.compute as pc
+import pyarrow.parquet as pq
+
+from export_stemm_atlas import write_json
+from export_paper_galaxy import coupling
+
+REASONS = dict(noReference="연결된 참고문헌 ID 없음", fewRaw="원자료의 고유 참고문헌 1–2개",
+               fewUsable="출현빈도 기준을 통과한 참고문헌 3개 미만", fewNeighbors="서지결합망 이웃 2편 미만",
+               smallGroup="이웃 기준을 충족한 군집 구성원 30편 미만", noGroupedTerms="군집에 속하는 키워드 없음",
+               fewerThanTwoInWinner="최고점 군집을 지지하는 키워드 2개 미만", tiedWithTwoOrMore="키워드 근거 충족 후 최고점 동점")
+
+
+def citation_coverage(base, sample):
+    checkpoint = base / "models/m1" / sample / "checkpoints"
+    docs = pd.read_parquet(checkpoint.parent / "work_axes.parquet", columns=["wid", "year", "g2"])
+    table = pq.read_table(base / "citation_inputs" / sample / "references.parquet", columns=["wid","refs"])
+    raw = pd.Series(pc.fill_null(pc.list_value_length(table["refs"]),0).to_numpy(), index=table["wid"].to_pylist()).reindex(docs.wid)
+    assert not raw.isna().any()
+    with np.load(checkpoint / "reference_matrix.npz") as mat:
+        kept = np.diff(mat["indptr"])
+    degree = np.diff(coupling(checkpoint, docs).indptr)
+    raw = raw.to_numpy()
+    why = np.select([raw == 0,raw < 3,kept < 3,degree < 2,docs.g2 == 0],
+                    ["noReference","fewRaw","fewUsable","fewNeighbors","smallGroup"], default="")
+    assert np.array_equal(why=="", docs.g2.to_numpy()>0)
+    return [dict(year=int(year),papers=len(g),assigned=int((g.g2>0).sum()),
+                 reasons={k:int((why[g.index]==k).sum()) for k in list(REASONS)[:5]})
+            for year,g in docs.groupby("year")]
+
+
+def bounds(values):
+    a = np.asarray(values,dtype=float)
+    if not len(a) or not np.isfinite(a).all():
+        raise ValueError("Missing stability comparison")
+    return [float(a.min()),float(np.median(a)),float(a.max())]
+
+
+def export(source, out):
+    base = source / "stemm_1990_2025"
+    study = source / "paper_axis_robustness"
+    catalog = pd.read_csv(base / "comparison/models.csv")
+    variants = {}
+    for (method,sample),grp in catalog.groupby(["method","version"]):
+        store = study/method/sample
+        params = [dict(gamma=int(r.resolution),axes=int(r.communities),papers=int(r.total),assigned=int(r.assigned))
+                  for r in grp.sort_values("resolution").itertuples()]
+        if method=="m1":
+            coverage = citation_coverage(base, sample)
+            rows = pd.read_csv(store / "runs.csv")
+            seed = rows.loc[(rows.variant=="full") & (rows.seed!=7307) & (rows.comparison=="original")]
+            drop = rows.loc[(rows.variant=="drop10") & (rows.comparison=="same_seed_full")]
+        else:
+            yearly = json.loads((store/"unassigned.json").read_text())
+            coverage = [dict(year=r["year"],papers=sum(v for k,v in r.items() if k!="year"),assigned=r["assigned"],
+                             reasons={k:n for k,n in r.items() if k not in ("year","assigned")}) for r in yearly]
+            records = json.loads((store/"summary.json").read_text())
+            def rows(sub):
+                return pd.DataFrame([dict(axes=r["axes"],ari=r["ari"],assigned_jaccard=r["assignedJaccard"],
+                                          best_jaccard_median=np.median(list(r["perAxisBest"].values()))) for r in sub])
+            seed=rows([r for r in records if not r["deletedPercent"] and r["seed"]!=7307])
+            drop=rows([r["paired"] for r in records if r["deletedPercent"]])
+        def record(frame):
+            return dict(axes=bounds(frame["axes"]), ari=bounds(frame.ari), assignedJaccard=bounds(frame.assigned_jaccard),
+                        axisJaccard=bounds(frame.best_jaccard_median))
+        assert len(seed)==5 and len(drop)==3 and all(r["papers"]==r["assigned"]+sum(r["reasons"].values()) for r in coverage)
+        assert sum(r["assigned"] for r in coverage)==next(p["assigned"] for p in params if p["gamma"]==2)
+        variants[f"{method}-{sample}"]=dict(resolutions=params,coverage=coverage,seed=record(seed),edgeDrop=record(drop))
+    agreement=pd.read_csv(base/"comparison/paper_agreement.csv").to_dict("records")
+    write_json(out/"paper-robustness.json",dict(variants=variants,reasons=REASONS,comparisons=agreement))
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("source",type=Path);p.add_argument("out",type=Path)
+    a=p.parse_args();export(a.source,a.out)

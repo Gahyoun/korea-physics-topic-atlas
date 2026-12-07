@@ -219,6 +219,8 @@ def main(source, out):
     write_json(out/"manifest.json",manifest)
     from export_node_sizes import apply_sizes
     apply_sizes(private/"author_rates/annual.parquet",out)
+    from export_trend_institutions import export as export_trend_institutions
+    export_trend_institutions(source, out)
     print(f"{len(units):,} registered department-years · {len(catalog)} campuses · {len(list(out.rglob('*.json')))} files")
 
 

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연도별 논문 군집과 연구축 검증 · STEMM research wave</title>
+  <meta name="description" content="1990–2025년 국내 STEMM 논문의 연도별 군집, 해상도별 일관성, 공통 연구축의 재현성과 배정률을 비교합니다.">
+  <link rel="icon" href="../../assets/waves-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/krds_tokens.css"><link rel="stylesheet" href="../stemm-site.css">
+  <link rel="stylesheet" href="../stemm-paper-communities.css"><script type="module" src="../stemm-paper-communities.js"></script>
+</head>
+<body><a class="atlas-skip" href="#main">본문 바로가기</a>
+<header class="atlas-header"><div class="atlas-wrap"><a class="atlas-brand" href="../"><img alt="" width="34" height="34" src="../../assets/waves-mark.svg">STEMM research wave</a>
+<nav aria-label="주 메뉴"><a data-state href="../waves/" aria-current="location">연구 흐름</a><a data-state href="../periods/">대학·학과별 특화 시기</a><a data-state href="../">유사 연구 네트워크</a><a data-state href="../galaxy/">인용 은하 지도</a><a data-state href="../landscape/">학과 유사도·안정점</a><a href="../methods/">자료와 방법</a></nav></div></header>
+<main id="main" class="atlas-wrap pc">
+  <div class="atlas-intro"><div><p class="atlas-period">전국 STEMM 논문 <span>·</span> 1990–2025</p><h1>연도별 논문 군집과 연구축 검증</h1>
+  <p class="atlas-desc">한 해의 논문만 모으면 어떤 연구 집단이 반복해서 나타날까? 매년 새로 구한 분할과, 여러 해에 공통으로 적용한 연구축의 재현성을 각각 살펴본다.</p></div></div>
+  <div class="atlas-filters" aria-label="분석 조건">
+    <label>출판 연도<select id="pc-year"><option value="2025">2025년</option></select></label>
+    <label>연구축 분류<select id="pc-method"><option value="m1">인용 기반</option><option value="m2">제목·초록 키워드 기반</option></select></label>
+    <fieldset class="atlas-sample"><legend>학술대회 논문</legend><div><label><input type="radio" name="pc-sample" value="with_conf" checked><span>포함</span></label><label><input type="radio" name="pc-sample" value="without_conf"><span>제외</span></label></div></fieldset>
+  </div>
+  <nav class="pc-jump" aria-label="본문 목차"><a href="#annual">연도별 군집</a><a href="#fixed">공통 연구축 검증</a><a href="#criteria">분석 기준</a></nav>
+  <section id="annual" aria-labelledby="annual-title"><h2 id="annual-title">한 해의 논문으로 찾은 군집</h2><div id="pc-annual" aria-busy="true"><p role="status">연도별 집계를 읽는 중입니다.</p></div></section>
+  <section id="fixed" aria-labelledby="fixed-title"><h2 id="fixed-title">공통 연구축은 얼마나 재현되는가?</h2>
+  <p>연구 흐름 그래프는 여러 해의 논문에서 한 번 찾은 연구축을 사용한다. 동일한 자료에서 시작 조건이나 연결을 바꾸었을 때 분할이 얼마나 유지되는지, 어떤 논문이 배정에서 빠지는지 확인할 수 있다.</p>
+  <div id="pc-fixed" aria-busy="true"><p role="status">공통 연구축 검증 결과를 읽는 중입니다.</p></div></section>
+  <section id="criteria"><h2>분석 기준</h2>
+    <details><summary>연도별 그래프와 논문 배정</summary><p>인용 기반 분석은 그해 출판된 두 논문이 같은 문헌을 참조할 때 두 논문을 연결한다. 연도별 국내 STEMM 표본에서 참고문헌 ID가 한 개 이상인 논문 수를 <var>N</var>, 그중 문헌 <var>r</var>을 인용한 논문 수를 <var>df</var>로 센다. 한 논문에서 같은 문헌은 한 번만 세고, 가중치 1 + ln[(<var>N</var> + 1)/(<var>df</var> + 1)]를 준다. 학술대회 포함·제외 두 조건이 같은 연도별 가중치를 쓴다.</p>
+    <p>각 논문의 참고문헌이 3개 이상이고 공유 문헌이 2개 이상이며, 가중 코사인 유사도가 0.05 이상인 이웃을 논문당 최대 12편 선택한다. 양쪽의 선택을 합치고, 이웃이 둘 이상인 논문 30편 이상을 포함한 군집을 공개한다. 균등 가중치 비교에서도 같은 기준을 쓴다.</p>
+    <p>키워드 기반 분석은 공통 어휘에서 그해 논문 세 편 이상에 함께 나타난 두 키워드를 연결한다. 키워드가 네 개 이상인 군집 가운데, 논문 제목·초록의 TF-IDF 합이 단독으로 가장 크고 일치하는 키워드가 두 개 이상인 군집에 논문을 배정한다. 군집 번호는 각 연도와 각 분할 안에서만 통한다.</p></details>
+    <details><summary>해상도 γ와 불일치도 Ω</summary><p>해상도 0.5부터 5까지 0.5 간격으로 가중 Louvain을 32번씩 실행한다. 반복 분할의 원소 중심 유사도(ECS)를 평균한 뒤 그 역수 Ω를 구한다. Ω가 1에 가까울수록 분할이 서로 비슷하다. 각 해상도의 대표 분할은 나머지 반복과의 평균 유사도가 가장 큰 결과다.</p>
+    <p>양옆 값과의 차이가 각각 결합 잭나이프 표준오차 이상이고, 반복을 절반씩 나눈 두 묶음에서도 한 단계 이내에 극소가 있는 내부 해상도를 후보로 삼는다. 후보 중 Ω가 가장 낮은 해상도를 선택하고 동률이면 작은 γ를 고른다. 후보가 없는 해에도 기준 γ=1의 분할을 제공한다. <a href="https://doi.org/10.1103/PhysRevE.103.052306">Lee 외 (2021), Consistency landscape of network communities</a></p></details>
+    <details><summary>연구축 간 비교와 표본 범위</summary><p>조정 랜드 지수(ARI)는 두 분할이 배정한 공통 논문에서 논문 쌍이 함께 묶이는 정도를 우연 일치에 대해 보정한 값이다. 1은 동일한 분할, 0은 우연 일치 수준이다. Jaccard는 두 집합의 교집합을 합집합으로 나눈 값이다. 배정률의 분모는 현재 모형·학술대회 조건의 원표본이다.</p>
+    <p>OpenAlex 소속과 서지 기록을 연결할 수 있는 범위에서 집계했다. 학교명이나 의과대학명만 확인된 논문은 학과·교실 단위의 연구 활동으로 귀속하기 어렵다. 특정 학과의 편수를 해석할 때 소속 연결 범위와 논문 배정률을 함께 확인해야 한다. <a href="../methods/">자료와 방법</a></p></details>
+  </section>
+  <noscript><p>연도별 비교표는 <a href="../stemm-data/paper-communities.json">연도별 군집 JSON</a>과 <a href="../stemm-data/paper-robustness.json">공통 연구축 검증 JSON</a>에서 확인할 수 있습니다.</p></noscript>
+</main><footer class="atlas-footer"><div class="atlas-wrap"><a data-state href="../waves/">연구 흐름</a><div><a href="../methods/">자료 출처</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></div></footer></body></html>

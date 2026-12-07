@@ -29,7 +29,7 @@
 }
 .st-view .st-reset:disabled {color:#858fa0;cursor:default;opacity:.7}
 .st-view .st-reset:not(:disabled):hover,.st-view .st-more:hover {border-color:#55729c;background:#f5f8ff}
-.st-scope-status,.st-results,.st-scale {font-size:.875rem;color:var(--st-secondary)}
+.st-scope-status,.st-transition,.st-results,.st-scale {font-size:.875rem;color:var(--st-secondary)}
 .st-scope-status:empty {display:none}
 .st-data-head {margin:28px 0 18px}
 .st-view .st-title {font-size:clamp(1.35rem,2.2vw,1.8rem);line-height:1.3;letter-spacing:-.035em;margin:0}
@@ -50,10 +50,10 @@
 .st-head-row {background:var(--st-wash);color:var(--st-secondary);font-size:.795rem;font-weight:600;min-height:35px;border-bottom:1px solid var(--st-rule)}
 .st-head-row>span:nth-child(n+3) {text-align:right}
 .st-years {position:relative;height:25px;margin-inline:3px;align-self:end}
-.st-years>span {position:absolute;bottom:4px;transform:translateX(-50%);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
-.st-years>span[data-minor] {visibility:hidden}
-.st-years>span:first-child {transform:translateX(-2px)}
-.st-years>span:last-child {transform:translateX(calc(-100% + 2px))}
+.st-years>span {position:absolute;bottom:4px;width:max-content;white-space:nowrap;transform:translateX(-50%);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums}
+.st-years>span[data-minor],.st-years>span[data-crowded] {visibility:hidden}
+.st-years>span:first-child {left:0;transform:none}
+.st-years>span:last-child {right:0;transform:none}
 .st-years .st-this-year {color:#304e77;font-weight:700;background:var(--st-wash);z-index:1}
 .st-rows details.st-row {border:0;border-bottom:1px solid var(--st-rule);border-radius:0;margin:0;padding:0;background:white}
 .st-summary {min-height:60px;padding-block:8px;list-style:none;cursor:pointer;box-sizing:border-box;line-height:1.4}
@@ -98,7 +98,6 @@
     gap:8px
   }
   .st-head-row>span:nth-child(4),.st-diff {display:none}
-  .st-years>span:not(.st-this-year):not(:first-child):not(:last-child) {visibility:hidden}
   .st-tool-fields .st-field {max-width:100%}
 }
 @media (max-width:520px) {

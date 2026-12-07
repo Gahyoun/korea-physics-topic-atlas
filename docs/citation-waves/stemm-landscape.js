@@ -1,12 +1,14 @@
+import {enableMapFullscreen} from "./stemm-fullscreen.js";
+import {categoryColors as distinctColors} from "./stemm-palette.js";
 // The full cosine matrix includes pairs omitted by mutual-nearest-neighbor thresholding.
+import {createCurriculumComparison} from './stemm-curriculum-comparison.js';
 const fmt = new Intl.NumberFormat("ko-KR");
 const dec = x => Number.isFinite(x) ? x.toFixed(3) : "—";
-const gammaText = x => Number(x).toFixed(1);
-const label = n => n.school + " – " + n.dept + (n.branch && n.branch !== "본교" ? " (" + n.branch + ")" : "");
+const gammaText = x => Number(x).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:2});
+const label = n => n.school + " – " + n.dept + (n.branch && n.branch !== "본교" ? " (" + n.branch + ")" : "")+(n.schoolOrigin?" ("+n.schoolOrigin+")":"");
 const searchable = v => String(v ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\s/g, "");
-const distinctColors = ["#7b9cc1","#9c91bf","#63a097","#b28f9f","#9ba875","#789bb4","#bb987d","#9297c0","#a28fae","#7da496"];
 const groupColor = (id, ix) => id < 0 ? "#acb4bf" : distinctColors[ix % distinctColors.length];
-const heatStops = [[248,249,250],[223,231,243],[181,197,224],[143,149,194],[100,91,156]];
+const heatStops = [[252,253,255],[207,231,246],[125,183,217],[76,106,171],[76,47,130]];
 const ramp = Array.from({length:256},(_,k) => {
   const t = k * 4 / 255, i = Math.min(3, Math.floor(t));
   return heatStops[i].map((c,j) => Math.round(c+(heatStops[i+1][j]-c)*(t-i)));
@@ -61,21 +63,40 @@ function makeGroups(part,nodes) {
   const groups=new Map();
   for(const n of nodes) {
     const id=part.membership[n.id];
-    if(!groups.has(id))groups.set(id,{id,ids:[],votes:new Map()});
+    if(!groups.has(id))groups.set(id,{id,ids:[],votes:new Map(),fields:new Map()});
     const g=groups.get(id);g.ids.push(n.id);
     g.votes.set(n.dept,(g.votes.get(n.dept)||0)+1);
+    g.fields.set(n.field,(g.fields.get(n.field)||0)+1);
   }
+  const ranked=[...groups.values()].filter(g=>g.id>=0).sort((a,b)=>b.ids.length-a.ids.length||a.id-b.id);
+  const counts = (a,b) => b[1]-a[1] || a[0].localeCompare(b[0],"ko");
   for(const g of groups.values()){
-    const top=Math.max(...g.votes.values());
-    g.names=g.id<0?["고립 학과"]:Array.from(g.votes).filter(([,v])=>v===top).map(([name])=>name).sort((a,b)=>a.localeCompare(b,"ko"));
-    g.label=g.names.join(" · ");
-    g.short=g.names[0]+(g.names.length>1?" 외 "+(g.names.length-1):"");
+    const n=g.ids.length, votes=[...g.votes].sort(counts), [dept,top]=votes[0];
+    const display=([name,v])=>name+" "+v+"/"+n+" ("+(100*v/n).toFixed(1)+"%)";
+    if(part.displayOrigin){
+      g.short=part.originLabel;g.label=g.short+" · "+n+"개 학과";
+    }else if(g.id<0){
+      g.short="고립 학과";g.label=g.short+" · "+n+"개 학과";
+    }else if(part.gamma===0){
+      const index=ranked.indexOf(g);
+      g.short=index===0?"최대 연결성분":"연결성분 "+(index+1);
+      g.label=g.short+" · "+n+"개 학과";
+    }else if(2*top>n){
+      g.short=dept+" "+top+"/"+n;
+      g.label="다수 학과명 · "+display(votes[0]);
+    }else{
+      const typical=votes.slice(0,3), leadingField=[...g.fields].sort(counts)[0];
+      g.short="혼합 · "+typical.slice(0,2).map(([name])=>name).join("·");
+      g.label="혼합 · 구성 예 "+typical.map(display).join(", ")+" · 최다 계열 "+display(leadingField);
+      g.sub=dept+" "+top+"/"+n+" ("+(100*top/n).toFixed(1)+"%)";
+    }
   }
   return groups;
 }
 const groupOrder = (a,b) => (a.id<0)-(b.id<0)||b.ids.length-a.ids.length||a.id-b.id;
-function preparePartitions(stable,nodes) {
-  const parts=[...stable].sort((a,b)=>a.gamma-b.gamma).map(p=>({...p,groups:makeGroups(p,nodes)}));
+function preparePartitions(stable,nodes,keepOrder=false) {
+  const ordered=[...stable];if(!keepOrder)ordered.sort((a,b)=>a.gamma-b.gamma);
+  const parts=ordered.map(p=>({...p,groups:makeGroups(p,nodes)}));
   parts.forEach((p,t)=>{
     p.order=[...p.groups.values()].sort(groupOrder);
     if(t){
@@ -101,8 +122,82 @@ function transitions(a,b) {
 }
 const groupName = (part,id) => {
   const g=part.groups.get(id);
-  return g.id<0?g.label:"군집 "+g.id+" · "+g.label;
+  return g.id<0||part.gamma===0?g.label:"군집 "+g.id+" · "+g.label;
 };
+let memberPanelCount=0;
+function createMemberPanel(readout){
+  const panel=html("div",null,"ls-members-panel"), heading=html("h3"), summary=html("p"), list=html("div",null,"ls-members-list");
+  const close=html("button","닫기"), header=html("header");
+  panel.id="ls-members-"+(++memberPanelCount);heading.id=panel.id+"-title";panel.hidden=true;
+  panel.setAttribute("role","dialog");panel.setAttribute("aria-labelledby",heading.id);
+  close.type="button";close.setAttribute("aria-label","군집 학과 명단 닫기");
+  list.tabIndex=0;list.setAttribute("role","region");list.setAttribute("aria-label","학교·캠퍼스별 학과 전체 명단");
+  header.append(heading,close);panel.append(header,summary,list);readout.closest("section").append(panel);
+  let anchor=null,pinned=false,timer=0,returningFocus=false;
+  const events=new AbortController(),opts={signal:events.signal};
+  function position(){
+    if(!anchor)return;
+    const r=anchor.getBoundingClientRect(),box=panel.getBoundingClientRect(),w=document.documentElement.clientWidth,h=window.innerHeight,edge=8;
+    const left=r.right+edge+box.width<=w-edge?r.right+edge:r.left-edge-box.width;
+    panel.style.left=Math.max(edge,Math.min(w-box.width-edge,left))+"px";
+    panel.style.top=Math.max(edge,Math.min(h-box.height-edge,r.top))+"px";
+  }
+  function hide(restore=false){
+    clearTimeout(timer);if(!anchor)return;
+    const old=anchor;anchor=null;pinned=false;panel.hidden=true;old.setAttribute("aria-expanded","false");
+    if(restore&&old.isConnected){returningFocus=true;old.focus({preventScroll:true});returningFocus=false;}
+  }
+  function delayHide(){clearTimeout(timer);if(!pinned)timer=setTimeout(()=>hide(),230);}
+  function show(target,part,group,nodes,pin=false){
+    if(returningFocus||(pinned&&!pin))return;
+    clearTimeout(timer);
+    if(anchor!==target){
+      hide();anchor=target;
+      const members=group.ids.map(id=>nodes[id]).sort((a,b)=>a.school.localeCompare(b.school,"ko")||String(a.branch||"").localeCompare(String(b.branch||""),"ko")||String(a.schoolCode||"").localeCompare(String(b.schoolCode||""))||a.dept.localeCompare(b.dept,"ko")||a.id-b.id);
+      const campuses=new Map(),schools=new Set();
+      for(const n of members){
+        schools.add(n.school);
+        const key=JSON.stringify([n.school,n.schoolCode,n.branch]);
+        if(!campuses.has(key))campuses.set(key,{node:n,depts:[]});
+        campuses.get(key).depts.push(n.dept);
+      }
+      heading.textContent=part.displayOrigin?part.originLabel:group.id<0?"고립 학과":"군집 "+group.id+" · "+group.short;
+      summary.textContent="γ "+gammaText(part.gamma)+" · 학교 "+fmt.format(schools.size)+"곳 · 캠퍼스 "+fmt.format(campuses.size)+"곳 · 학과 "+fmt.format(members.length)+"개";
+      const rows=document.createDocumentFragment();
+      for(const {node,depts} of campuses.values()){
+        const h=html("h4",node.school+" · "+(node.branch||"캠퍼스 미공시")+(node.schoolOrigin?" ("+node.schoolOrigin+")":node.schoolCode?" ("+node.schoolCode+")":"")),ul=html("ul");
+        depts.forEach(d=>ul.append(html("li",d)));rows.append(h,ul);
+      }
+      list.replaceChildren(rows);list.scrollTop=0;panel.hidden=false;anchor.setAttribute("aria-expanded","true");
+      readout.textContent=heading.textContent+" · "+summary.textContent;position();
+    }
+    if(pin){pinned=true;close.focus({preventScroll:true});}
+  }
+  function bind(target,part,group,nodes){
+    target.setAttribute("aria-controls",panel.id);target.setAttribute("aria-haspopup","dialog");target.setAttribute("aria-expanded","false");
+    target.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")show(target,part,group,nodes);});
+    target.addEventListener("pointerleave",delayHide);
+    target.addEventListener("focus",()=>show(target,part,group,nodes));
+    target.addEventListener("blur",e=>{if(!pinned&&!panel.contains(e.relatedTarget))delayHide();});
+    target.addEventListener("click",()=>{if(pinned&&anchor===target)hide(true);else show(target,part,group,nodes,true);});
+    target.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();show(target,part,group,nodes,true);}});
+  }
+  panel.addEventListener("pointerenter",()=>clearTimeout(timer));
+  panel.addEventListener("pointerleave",delayHide);
+  panel.addEventListener("focusin",()=>{clearTimeout(timer);pinned=true;});
+  close.addEventListener("click",()=>hide(true));
+  document.addEventListener("keydown",e=>{
+    if(!anchor)return;
+    if(e.key==="Escape"){e.preventDefault();hide(pinned||panel.contains(document.activeElement));}
+    else if(pinned&&e.key==="Tab"){
+      e.preventDefault();(document.activeElement===close?list:close).focus({preventScroll:true});
+    }
+  },opts);
+  document.addEventListener("pointerdown",e=>{if(anchor&&!panel.contains(e.target)&&!anchor.contains(e.target))hide();},opts);
+  window.addEventListener("resize",position,opts);
+  document.addEventListener("scroll",e=>{if(anchor&&!panel.contains(e.target))position();},{...opts,capture:true});
+  return {bind,hide,destroy(){hide();events.abort();panel.remove();}};
+}
 const markup=`
   <p data-ref="status" class="ls-status" role="status">자료를 불러오는 중입니다.</p>
   <div data-ref="body" hidden>
@@ -132,21 +227,47 @@ const markup=`
       </div></div>
     </section>
     <section aria-label="해상도별 분할 안정성"><h2>해상도에 따른 군집 안정성</h2><p data-ref="stabilityHint" class="ls-desc"></p>
+      <p data-ref="optimumNote" class="ls-optimum"></p>
       <svg data-ref="curve" class="ls-curve" role="img" aria-label="감마별 앙상블 불일치 Ω와 추정 표준오차"></svg>
-      <details><summary>모든 해상도의 Ω와 표준오차</summary><div data-ref="curveTable" class="ls-table"></div></details>
+      <details><summary>모든 해상도의 Ω와 표준오차</summary><div data-ref="curveTable" class="ls-table" role="region" aria-label="해상도별 전체 측정값" tabindex="0"></div></details>
     </section>
     <section aria-label="해상도별 군집 흐름"><h2>해상도를 바꿀 때 학과가 모이는 방식</h2>
-      <p class="ls-desc" data-ref="flowHint"></p><div class="ls-flow-scroll" tabindex="0" role="region" aria-label="해상도별 군집 그림. 가로로 스크롤할 수 있습니다"><svg data-ref="flow" role="img" aria-label="인접한 두 해상도에서 같은 학과가 속한 군집을 잇는 흐름"></svg></div>
+      <p class="ls-desc" data-ref="flowHint"></p><div class="ls-flow-scroll" tabindex="0" role="region" aria-label="해상도별 군집 그림. 가로로 스크롤할 수 있습니다"><svg data-ref="flow" role="group" aria-label="인접한 두 해상도에서 같은 학과가 속한 군집을 잇는 흐름"></svg></div>
       <p data-ref="flowRead" class="ls-flow-read" aria-live="polite"></p>
       <details data-ref="flowDetails"><summary>해상도별 군집과 연결 학과 수</summary>
         <label class="ls-detail-filter">조회할 해상도<select data-ref="flowPair"></select></label>
         <div data-ref="flowTable" class="ls-table"></div><div class="ls-pages"><button type="button" data-ref="prev">이전</button><span data-ref="page"></span><button type="button" data-ref="next">다음</button></div>
       </details>
     </section>
+    <section id="curriculum-comparison" aria-labelledby="ls-curriculum-heading">
+      <h2 id="ls-curriculum-heading">교육과정 군집·단과대 소속과의 일치도</h2>
+      <div data-ref="comparison"></div>
+    </section>
   </div>`;
 export function createLandscape(root) {
   root.classList.add("stemm-landscape");root.innerHTML=markup;
   const u=Object.fromEntries([...root.querySelectorAll("[data-ref]")].map(n=>[n.dataset.ref,n]));
+  const fullscreenMaps = [[u.heat, "학과 유사도 행렬"], [u.flow, "학과 군집 흐름"]].map(([map, title]) => {
+    const section = map.closest("section");
+    const button = html("button", "전체화면");
+    section.querySelector("h2").after(button);
+    return enableMapFullscreen(section, button, title);
+  });
+  const members=createMemberPanel(u.flowRead);
+  const scopeLabel=html("label","비교할 학과 범위");
+  const scopeSelect=html("select");scopeSelect.setAttribute("aria-label","비교할 학과 범위");
+  scopeSelect.append(new Option("STEMM · 자연과학·공학·의학보건","all"),new Option("STEM · 자연과학·공학","stem"));
+  scopeLabel.append(scopeSelect);
+  const filters=root.closest("main")?.querySelector(".atlas-filters");
+  if(filters)filters.prepend(scopeLabel);else root.prepend(scopeLabel);
+  scopeSelect.onchange=()=>root.dispatchEvent(new CustomEvent("landscapefilter",{detail:{scope:scopeSelect.value}}));
+  const comparison=createCurriculumComparison(u.comparison,table);
+  const counters=["atlas-campuses","atlas-total","atlas-axes"].map(id=>document.getElementById(id));
+  ["비교 학과","연결 학과","고립 학과"].forEach((caption,i)=>{
+    if(!counters[i])return;
+    const group=counters[i].closest("dl>div");
+    group.querySelector("dt").textContent=caption;group.querySelector("small").textContent="개";
+  });
   const ctx=u.heat.getContext("2d");
   let frame,result,parts=[],part,axisNames=new Map(),matrix,terms=[],ordered=[],rows=[],cols=[];
   let row=0,col=0,top=0,left=0,viewRows=[],viewCols=[],geom,flowPairs=[],page=0;
@@ -156,7 +277,8 @@ export function createLandscape(root) {
   const value=(a,b)=>matrix[a*frame.nodes.length+b];
   function refreshCoverage(){
     const isolates=part.membership.filter(x=>x<0).length;
-    u.coverage.textContent=frame.year+"년 · 공시 학과 "+fmt.format(frame.registered)+"개 중 연구축에 논문 10편 이상이 배정된 "+fmt.format(frame.nodes.length)+"개 학과를 비교합니다. 각 칸은 두 학과의 연구축별 편수 벡터 간 코사인 유사도입니다. 네트워크에서 이웃이 없는 "+fmt.format(isolates)+"개 학과도 포함합니다.";
+    const source=result.scope==="stem"?"자연과학·공학 계열":"STEMM 공시 학과 "+fmt.format(frame.registered)+"개";
+    u.coverage.textContent=frame.year+"년 · "+source+" 중 연구축에 논문 10편 이상이 배정된 "+fmt.format(frame.nodes.length)+"개 학과를 비교합니다. 각 칸은 두 학과의 연구축별 편수 벡터 간 코사인 유사도입니다. 네트워크에서 이웃이 없는 "+fmt.format(isolates)+"개 학과도 포함합니다.";
   }
   function selector(select,ids,pick){
     const frag=document.createDocumentFragment();
@@ -279,19 +401,21 @@ export function createLandscape(root) {
     const header=["행 학과 / 열 학과",...cols.map(j=>label(frame.nodes[j])+" [#"+j+"]")].map(quoted).join(",");
     const lines=[header,...rows.map(i=>[quoted(label(frame.nodes[i])+" [#"+i+"]"),...cols.map(j=>value(i,j).toFixed(6))].join(","))];
     const blob=new Blob(["\uFEFF",lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=html("a");
-    a.href=url;a.download=[frame.method,frame.sample,frame.year,"gamma-"+gammaText(part.gamma),"cosine"].join("_")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    a.href=url;a.download=[result.scope||"stemm",frame.method,frame.sample,frame.year,"gamma-"+gammaText(part.gamma),"cosine"].join("_")+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   };
   const refBlock=html("label","군집 흐름에 표시할 해상도","ls-detail-filter");
   const refSelect=html("select");refBlock.append(refSelect);
   u.flowHint.before(refBlock);
-  let stableParts=[],referenceParts=[],flowParts=[];
+  let stableParts=[],referenceParts=[],paperParts=[],optimalParts=[],flowParts=[],flowMode="";
   function stableAt(i){return stableParts.find(p=>p.index===i&&p.gamma>0);}
   function renderCurve() {
     const runs=result.nRuns || 100,shown=stableParts.filter(p=>p.gamma>0);
     const candidates=new Set(result.candidateIndices||shown.map(p=>p.index));
     const localMinima=new Set(result.rawMinima||candidates);
-    u.stabilityHint.textContent="양의 γ마다 "+runs+"회 반복해 분할 간 일치도를 비교했습니다. Ω가 낮을수록 반복 결과가 서로 비슷합니다. 세로선은 반복 표본의 표준오차이고, 빈 원은 내부 국소최소, 보라색 원은 안정 후보입니다. 내부 국소최소 "+localMinima.size+"개 중 표준오차와 재현 기준을 통과한 안정 후보는 "+candidates.size+"개입니다."+(shown.length?" 아래 흐름에는 인접 값과의 차이가 큰 후보 "+shown.length+"개를 표시합니다.":"");
     const xs=result.gammas,ys=result.omega,errors=result.stderr||[],chart=u.curve;
+    const gridGamma=g=>xs.length>100?Number(g).toFixed(2):gammaText(g);
+    const step=xs.length>1?xs[1]-xs[0]:null;
+    u.stabilityHint.textContent="γ "+gridGamma(xs[0])+"–"+gridGamma(xs.at(-1))+"을 "+(step?gridGamma(step)+" 간격의 ":"")+xs.length+"개 지점에서 살폈습니다. 양의 γ마다 "+runs+"회 반복해 분할 간 일치도를 비교했습니다. Ω가 낮을수록 반복 결과가 서로 비슷합니다. 세로선은 추정 표준오차, 빈 원은 내부 국소최소, 보라색 원은 안정 후보입니다. 내부 국소최소 "+localMinima.size+"개 중 표준오차와 재현 기준을 통과한 후보는 "+candidates.size+"개입니다."+(shown.length?" 안정 후보 흐름에는 인접 값과의 차이가 큰 후보 "+shown.length+"개를 표시합니다.":"");
     chart.replaceChildren();chart.setAttribute("viewBox","0 0 750 206");
     const lo=40,hi=731,t=18,b=164;
     const finite=ys.map((y,i)=>Number.isFinite(y)?i:-1).filter(i=>i>=0);
@@ -303,18 +427,22 @@ export function createLandscape(root) {
       const v=ymin+(ymax-ymin)*j/3,pos=y(v);
       chart.append(svg("line",{x1:lo,x2:hi,y1:pos,y2:pos,stroke:"#e1e5ec"}),svg("text",{x:lo-6,y:pos+4,"text-anchor":"end"},v.toFixed(2)));
     }
-    chart.append(svg("path",{d:finite.map((i,j)=>(j?"L":"M")+x(xs[i])+" "+y(ys[i])).join(" "),fill:"none",stroke:"#7580ac","stroke-width":2}));
+    chart.append(svg("path",{d:finite.map((i,j)=>(j?"L":"M")+x(xs[i])+" "+y(ys[i])).join(" "),fill:"none",stroke:"#0F4C81","stroke-width":2}));
+    const whiskers=finite.filter(i=>errors[i]>0).map(i=>"M "+x(xs[i])+" "+y(ys[i]-errors[i])+" V "+y(ys[i]+errors[i]));
+    if(whiskers.length)chart.append(svg("path",{d:whiskers.join(" "),fill:"none",stroke:"#637396","stroke-width":xs.length>100?.7:1.4}));
     finite.forEach(i=>{
-      const xx=x(xs[i]),v=ys[i],se=errors[i]||0,candidate=candidates.has(i),raw=localMinima.has(i),desc="γ "+gammaText(xs[i])+" · Ω "+dec(v)+" · 표준오차 "+dec(errors[i]);
-      if(se)chart.append(svg("line",{x1:xx,x2:xx,y1:y(v+se),y2:y(v-se),stroke:"#637396","stroke-width":1.4}));
-      const dot=svg("circle",{cx:xx,cy:y(v),r:candidate?5:raw?3.4:2.5,fill:candidate?"#665290":raw?"#fff":"#7787a7",stroke:raw?"#665290":"none","stroke-width":1.25});
-      dot.append(svg("title",{},desc));chart.append(dot);
-      if(i===0||i===xs.length-1||Math.abs(xs[i]*2-Math.round(xs[i]*2))<.0001)chart.append(svg("text",{x:xx,y:b+21,"text-anchor":"middle"},gammaText(xs[i])));
+      const xx=x(xs[i]),v=ys[i],candidate=candidates.has(i),raw=localMinima.has(i);
+      const tick=i===0||i===xs.length-1||Math.abs(xs[i]*2-Math.round(xs[i]*2))<.0001;
+      if(xs.length<=100||candidate||raw||tick){
+        const dot=svg("circle",{cx:xx,cy:y(v),r:candidate?5:raw?3.4:2.5,fill:candidate?"#5F4B8B":raw?"#fff":"#4058A5",stroke:raw?"#5F4B8B":"none","stroke-width":1.25});
+        dot.append(svg("title",{},"γ "+gridGamma(xs[i])+" · Ω "+dec(v)+" · 표준오차 "+dec(errors[i])));chart.append(dot);
+      }
+      if(tick)chart.append(svg("text",{x:xx,y:b+21,"text-anchor":"middle",class:Number.isInteger(xs[i])?"ls-gamma-major":"ls-gamma-minor"},gridGamma(xs[i])));
     });
     chart.append(svg("text",{x:hi,y:201,"text-anchor":"end"},"해상도 γ"));
     const means=result.meanGroups||result.meanCommunities||result.meanK||[];
     const headers=["해상도 γ","Ω","표준오차",...(means.length?["평균 군집 수"]:[]),"구분"];
-    u.curveTable.replaceChildren(table(headers,xs.map((g,i)=>[gammaText(g),dec(ys[i]),dec(errors[i]),...(means.length?[dec(means[i])]:[]),g===0?"연결성분 기준":stableAt(i)?"안정 후보 · 흐름 표시":candidates.has(i)?"안정 후보":localMinima.has(i)?"내부 국소최소":"탐색 격자"])));
+    u.curveTable.replaceChildren(table(headers,xs.map((g,i)=>[gridGamma(g),dec(ys[i]),dec(errors[i]),...(means.length?[dec(means[i])]:[]),g===0?"연결성분 기준":stableAt(i)?"안정 후보 · 흐름 표시":candidates.has(i)?"안정 후보":localMinima.has(i)?"내부 국소최소":"탐색 격자"])));
   }
   function flowTable(){
     if(!flowParts.length)return;
@@ -334,12 +462,22 @@ export function createLandscape(root) {
   u.prev.onclick=()=>{page--;flowTable();};u.next.onclick=()=>{page++;flowTable();};
   u.flowPair.onchange=()=>{page=0;flowTable();};
   function renderFlow(){
-    flowParts=refSelect.value==="reference"?referenceParts:stableParts;
-    const onlyAnchor=stableParts.every(p=>p.gamma===0);
-    const isRef=refSelect.value==="reference";
-    u.flowHint.textContent=(onlyAnchor?"이 탐색 격자에서 재현 기준을 통과한 내부 안정 후보는 없습니다. ":"")+
-      (isRef?"공통 해상도는 서로 다른 연도를 같은 γ에서 비교하기 위한 기준입니다. ":"연결성분(γ = 0)부터 탐색 격자의 안정 후보까지 비교합니다. ")+
-      "띠의 두께는 양쪽 군집에 공통으로 속한 학과 수입니다. 해상도마다 독립적으로 분할하므로 군집이 갈라지거나 다시 모일 수 있습니다. 고립 학과는 회색으로 묶었습니다.";
+    members.hide();
+    const mode=refSelect.value;
+    const source=mode==="optimum"?optimalParts:mode==="paper"?paperParts:mode==="reference"?referenceParts:stableParts;
+    const originLabel=result.scope==="stem"?"이공계열 전체":"이공의약계열 전체";
+    const origin=preparePartitions([{gamma:0,displayOrigin:true,originLabel,membership:Array(frame.nodes.length).fill(0)}],frame.nodes)[0];
+    origin.order[0].color="#909bad";
+    flowParts=[origin,...source.filter(p=>p.gamma>0)];
+    const actual=stableParts.find(p=>p.gamma===0);
+    const positive=flowParts.slice(1);
+    const orderedComparison=positive.length>1&&positive[1].gamma<positive[0].gamma;
+    const sequence=mode==="optimum"?("전체 학과에서 γ = 1 기준 분할을 거쳐 연도별 안정점으로 이어집니다. "+(orderedComparison?"선택 γ가 1보다 작아 두 분할을 기준·선택 순서로 표시했습니다. ":"")):
+      mode==="paper"?"교육과정 논문 그림 3의 γ를 이 연구망에 적용했습니다. ":mode==="reference"?"공통 해상도로 연도별 분할을 비교합니다. ":"양의 γ에서 재현 기준을 통과한 안정 후보를 표시합니다. ";
+    u.flowHint.textContent=(mode==="optimum"&&positive.length===1?"전체 학과와 γ = 1 기준 분할을 비교합니다. ":sequence)+
+      "왼쪽 γ = 0은 고립 학과를 포함한 표본 전체의 출발점입니다. "+
+      (actual?"위 안정성 곡선의 γ = 0은 연결성분 기준입니다 (연결성분 "+actual.order.filter(g=>g.id>=0).length+"개, 고립 학과 "+(actual.groups.get(-1)?.ids.length||0)+"개, Ω "+dec(actual.omega)+"). ":"")+
+      "띠의 두께는 공통 학과 수입니다. 양의 γ의 회색 블록은 고립 학과입니다. 블록에 마우스를 올리면 명단이 열리고 클릭·탭 또는 Enter를 누르면 고정됩니다.";
     u.flowRead.textContent="";
     const series=flowParts,chart=u.flow;chart.replaceChildren();u.flowPair.replaceChildren();
     if(!series.length){chart.setAttribute("height","0");u.flowDetails.hidden=true;return;}
@@ -348,15 +486,17 @@ export function createLandscape(root) {
     series.forEach((p,i)=>option(u.flowPair,i,"γ "+gammaText(p.gamma)+(series[i+1]?" → "+gammaText(series[i+1].gamma):" 군집 목록")));
     page=0;flowTable();
     const n=frame.nodes.length,width=Math.max(600,(series.length-1)*270+240),head=45,foot=16;
-    const maxGroups=Math.max(...series.map(p=>p.order.length)),gap=3;
-    const unit=Math.max(.7,Math.min(4,500/Math.max(n,1)));
-    const height=Math.ceil(head+n*unit+maxGroups*gap+foot);
+    const gap=3,minSlot=24,unit=Math.max(.7,Math.min(4,500/Math.max(n,1)));
+    const slot=g=>Math.max(minSlot,g.ids.length*unit);
+    const height=Math.ceil(head+Math.max(...series.map(p=>p.order.reduce((sum,g)=>sum+slot(g)+gap,0)))+foot);
     chart.setAttribute("width",width);chart.setAttribute("height",height);chart.setAttribute("viewBox",`0 0 ${width} ${height}`);
-    const bar=9,margin=12,tail=112;
+    const bar=9,margin=12,tail=205;
     const x=i=>margin+i*(width-margin-tail)/(Math.max(1,series.length-1));
     const maps=series.map(p=>{
       let top=head;
-      return new Map(p.order.map(g=>{const entry=[g.id,top];top+=g.ids.length*unit+gap;return entry;}));
+      return new Map(p.order.map(g=>{
+        const entry=[g.id,top+(slot(g)-g.ids.length*unit)/2];top+=slot(g)+gap;return entry;
+      }));
     });
     const links=svg("g"),bars=svg("g"),labels=svg("g");chart.append(links,bars,labels);
     function inspect(shape,text,opacity) {
@@ -371,54 +511,86 @@ export function createLandscape(root) {
         const q=series[i+1],leftY=new Map(maps[i]),rightY=new Map(maps[i+1]);
         for(const e of flowPairs[i]){
           const from=leftY.get(e.from),to=rightY.get(e.to),h=e.n*unit,x0=x(i)+bar,x1=x(i+1),mid=(x0+x1)/2;
-          const path=svg("path",{d:`M ${x0} ${from} C ${mid} ${from} ${mid} ${to} ${x1} ${to} V ${to+h} C ${mid} ${to+h} ${mid} ${from+h} ${x0} ${from+h} Z`,fill:p.groups.get(e.from).color,opacity:.37,class:"ls-ribbon"});
+          const path=svg("path",{d:`M ${x0} ${from} C ${mid} ${from} ${mid} ${to} ${x1} ${to} V ${to+h} C ${mid} ${to+h} ${mid} ${from+h} ${x0} ${from+h} Z`,fill:p.groups.get(e.from).color,opacity:.37,class:"ls-ribbon","data-column":i,"data-from":e.from,"data-to":e.to,"data-count":e.n});
           inspect(path,"γ "+gammaText(p.gamma)+" "+groupName(p,e.from)+" → γ "+gammaText(q.gamma)+" "+groupName(q,e.to)+" · "+fmt.format(e.n)+"개 학과",.37);
           links.append(path);leftY.set(e.from,from+h);rightY.set(e.to,to+h);
         }
       }
       labels.append(svg("text",{x:x(i),y:16,class:"ls-col-title"},"γ "+gammaText(p.gamma)));
-      labels.append(svg("text",{x:x(i),y:33,class:"ls-col-sub"},p.order.filter(g=>g.id>=0).length+"개 군집"));
+      labels.append(svg("text",{x:x(i),y:33,class:"ls-col-sub"},p.displayOrigin?"전체 학과":p.order.filter(g=>g.id>=0).length+"개 군집"));
       for(const g of p.order){
         const top=maps[i].get(g.id),h=g.ids.length*unit;
-        const rect=svg("rect",{x:x(i),y:top,width:bar,height:h,fill:g.color,opacity:1,class:"ls-bar"});
-        inspect(rect,"γ "+gammaText(p.gamma)+" "+groupName(p,g.id)+" · "+fmt.format(g.ids.length)+"개 학과",1);bars.append(rect);
-        if(h>=15){
-          const s=g.short.length>12?g.short.slice(0,11)+"…":g.short;
-          labels.append(svg("text",{x:x(i)+bar+4,y:top+h/2+4,class:"ls-flow-label"},s));
-        }
+        const name="γ "+gammaText(p.gamma)+" · "+groupName(p,g.id)+(p.gamma>0&&g.id>=0?" · "+g.ids.length+"개 학과":"");
+        const target=svg("g",{role:"button",tabindex:0,"aria-label":name+" · 학과 명단",class:"ls-flow-group","data-column":i,"data-gamma":p.gamma,"data-group":g.id,"data-count":g.ids.length});
+        const hit=svg("rect",{x:x(i)-5,y:top-(slot(g)-h)/2,width:145,height:slot(g),class:"ls-group-hit"});
+        target.append(hit,svg("rect",{x:x(i),y:top,width:bar,height:h,fill:g.color,class:"ls-bar"}));
+        members.bind(target,p,g,frame.nodes);bars.append(target);
+        const caption=p.gamma===0?g.short+" ("+g.ids.length+")":g.short.length>18?g.short.slice(0,17)+"…":g.short;
+        const twoLines=g.sub && h>=32;
+        labels.append(svg("text",{x:x(i)+bar+4,y:top+h/2+(twoLines?-3:4),class:"ls-flow-label"},caption));
+        if(twoLines)labels.append(svg("text",{x:x(i)+bar+4,y:top+h/2+10,class:"ls-flow-label"},g.sub));
       }
     });
-    if(series.length===1)u.flowRead.textContent="표시할 내부 γ가 없어 기준 분할의 학과 수만 나타냅니다.";
+    if(series.length===1)u.flowRead.textContent="이 조건에서 표시할 양의 γ가 없어 전체 학과만 표시합니다.";
   }
-  refSelect.onchange=renderFlow;
+  refSelect.onchange=()=>{flowMode=refSelect.value;renderFlow();};
   const ro=new ResizeObserver(requestDraw);ro.observe(u.heat);
-  function message(msg){cancelDraw();u.body.hidden=true;u.status.hidden=false;u.status.textContent=msg;}
+  function message(msg){members.hide();cancelDraw();u.body.hidden=true;u.status.hidden=false;u.status.textContent=msg;}
   function update(payload){
     frame=payload.frame;result=payload.result;
+    const originalNodes=frame.nodes;
+    if(Array.isArray(result.sourceNodes)){
+      const source=result.sourceNodes;
+      if(new Set(source).size!==source.length || source.some(i=>!Number.isInteger(i)||!originalNodes[i]||originalNodes[i].id!==i)){
+        message("학과 원자료와 분석 범위의 행 번호가 일치하지 않습니다.");return;
+      }
+      frame={...frame,nodes:source.map((i,id)=>({...originalNodes[i],id}))};
+    }
     if(!Array.isArray(frame?.nodes)||!frame.nodes.length){message("이 조건에서 유사도를 비교할 학과가 없습니다.");return;}
     if(!result?.stable?.length||!Array.isArray(result.gammas)||result.gammas.length!==result.omega?.length||
-      [...result.stable,...(result.reference||[])].some(p=>p.membership?.length!==frame.nodes.length)){
+      [...result.stable,...(result.reference||[]),...(result.paperReference||[]),...(result.optimal?[result.optimal]:[])].some(p=>p.membership?.length!==frame.nodes.length)){
       message("학과 목록과 해상도별 집계를 연결할 수 없습니다.");return;
     }
     const original=frame.nodes;
     if(original.some((n,i)=>n.id!==i)){message("학과 행 번호가 연속적이지 않아 행렬을 연결할 수 없습니다.");return;}
-    terms=original.map(n=>searchable([n.school,n.dept,n.schoolEn,n.deptEn,n.branch,n.field].filter(Boolean).join(" ")));
+    terms=original.map(n=>searchable([n.school,n.dept,n.schoolEn,n.deptEn,n.branch,n.field,n.schoolCode].filter(Boolean).join(" ")));
     const axes=payload.manifest?.models?.[frame.method+"-"+frame.sample]?.axes||[];
     axisNames=new Map(axes.map(a=>[a.id,a.label]));
     matrix=buildMatrix(original);
     stableParts=preparePartitions(result.stable,original);
     referenceParts=preparePartitions(result.reference||[],original);
-    const byGamma=new Map([...referenceParts,...stableParts].map(p=>[p.gamma,p]));
+    paperParts=preparePartitions(result.paperReference||[],original);
+    const byGamma=new Map([...paperParts,...referenceParts,...stableParts].map(p=>[p.gamma,p]));
+    const candidates=(result.candidateIndices||[]).filter(i=>result.gammas[i]>0&&Number.isFinite(result.omega[i]))
+      .sort((i,j)=>result.omega[i]-result.omega[j]||result.gammas[i]-result.gammas[j]);
+    const baseline=result.reference?.find(p=>p.gamma===1);
+    const i=candidates[0],targetGamma=i===undefined?null:result.gammas[i];
+    const optimalRecord=result.optimal?.gamma===targetGamma?result.optimal:byGamma.get(targetGamma);
+    optimalParts=preparePartitions([baseline,...(optimalRecord&&targetGamma!==1?[optimalRecord]:[])].filter(Boolean),original,true);
+    if(optimalRecord)byGamma.set(targetGamma,optimalParts.at(-1));
+    const fold=p=>p.groups.size-(p.groups.has(-1)?1:0);
+    const baselineText=baseline?"기준 γ = 1.0은 "+fold(optimalParts[0])+"개 군집, Ω "+dec(baseline.omega)+"입니다. ":"";
+    u.optimumNote.textContent=frame.year+"년 학과망 · "+baselineText+(targetGamma!==null?
+      "양의 내부 안정 후보 "+candidates.length+"개 중 Ω가 가장 낮은 γ = "+gammaText(targetGamma)+
+      "를 선택했습니다 (Ω "+dec(result.omega[i])+(optimalRecord?", "+fold(optimalParts.at(-1))+"개 군집":"")+"). "+
+      (candidates.length>1?"다른 후보 γ는 "+candidates.slice(1).map(j=>gammaText(result.gammas[j])).join(", ")+"입니다. ":"")+
+      "Ω가 같으면 더 낮은 γ를 사용합니다.":"재현 기준을 충족하는 내부 안정 후보가 없어 γ = 1.0을 기준으로 표시합니다.");
     parts=[...byGamma.values()].sort((a,b)=>a.gamma-b.gamma);
     const stableInside=stableParts.filter(p=>p.gamma>0&&p.order.filter(g=>g.id>=0).length>1);
     const best=stableInside.slice().sort((a,b)=>a.omega-b.omega||a.gamma-b.gamma)[0];
-    const defaultPart=best||referenceParts.find(p=>Math.abs(p.gamma-1)<.001)||parts[0];
-    u.partition.replaceChildren();parts.forEach((p,i)=>option(u.partition,i,"γ "+gammaText(p.gamma)+(p.gamma===0?" · 연결성분":stableParts.some(s=>s.gamma===p.gamma)?" · 안정 후보":" · 공통 해상도")));
+    const defaultPart=byGamma.get(targetGamma)||referenceParts.find(p=>Math.abs(p.gamma-1)<.001)||best||parts[0];
+    u.partition.replaceChildren();parts.forEach((p,i)=>option(u.partition,i,"γ "+gammaText(p.gamma)+(p.gamma===0?" · 연결성분":p.gamma===targetGamma?" · 연도별 안정점":stableParts.some(s=>s.gamma===p.gamma)?" · 안정 후보":paperParts.some(s=>s.gamma===p.gamma)?" · 논문 그림 3":" · 공통 해상도")));
     refSelect.replaceChildren();option(refSelect,"stable","안정 후보");if(referenceParts.length)option(refSelect,"reference","공통 해상도");
-    refSelect.value=stableParts.some(p=>p.gamma>0)||!referenceParts.length?"stable":"reference";
+    if(paperParts.length)option(refSelect,"paper","논문 그림 3 · 0, 0.56, 1.12, 1.77");
+    if(optimalParts.length)option(refSelect,"optimum","기준 γ = 1과 연도별 안정점");
+    refSelect.value=[...refSelect.options].some(o=>o.value===flowMode)?flowMode:optimalParts.length?"optimum":stableParts.some(p=>p.gamma>0)||!referenceParts.length?"stable":"reference";
     u.status.hidden=true;u.body.hidden=false;
     row=undefined;col=undefined;top=0;left=0;usePartition(parts.findIndex(p=>p.gamma===defaultPart.gamma));
     renderCurve();renderFlow();
+    [frame.nodes.length,result.connectedNodes,result.isolates].forEach((v,i)=>{if(counters[i])counters[i].textContent=fmt.format(v);});
+    const period=root.closest("main")?.querySelector(".atlas-period");
+    if(period)period.textContent=(result.scope==="stem"?"전국 STEM 학과":"전국 STEMM 학과")+" · "+frame.year+"년";
+    comparison.show(frame,result.scope);
   }
-  return {update,setLoading(){message("연도별 유사도와 분할 결과를 불러오는 중입니다.");},setError(text){message(text||"자료를 불러오지 못했습니다.");},destroy(){cancelDraw();ro.disconnect();root.replaceChildren();}};
+  return {update,setLoading(scope){scopeSelect.value=scope==="stem"?"stem":"all";comparison.stop();counters.forEach(el=>{if(el)el.textContent="…";});message("연도별 유사도와 분할 결과를 불러오는 중입니다.");},setError(text){message(text||"자료를 불러오지 못했습니다.");},destroy(){fullscreenMaps.forEach(release => release());members.destroy();cancelDraw();comparison.stop();scopeLabel.remove();ro.disconnect();root.replaceChildren();}};
 }

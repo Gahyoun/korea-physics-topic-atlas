@@ -1,13 +1,13 @@
+import {enableMapFullscreen} from "./stemm-fullscreen.js";
+import {categoryColors as PALETTE} from "./stemm-palette.js";
 import {departmentKey, springLayout} from "./stemm-springs.js";
 // The coordinates arrange each year's observed communities. Edge weights and
 // memberships always come from that year's projected department network.
-const PALETTE = [
-  "#436ab6", "#9371ac", "#348d86", "#c18657", "#7582b6", "#c26d8a",
-  "#5897ad", "#79904c", "#8165ab", "#b2974a", "#568e76", "#bf786a",
-];
 const MIN_ZOOM = 0.7;
 const MAX_ZOOM = 14;
 const TABLE_PAGE = 20;
+const STRONG_COSINE = .7;
+const EDGE_STYLES = [["#90a3ba22",.55],["#91a6b85f",.65],["#8499b983",.85],["#284674c9",1.8]];
 const fmt = new Intl.NumberFormat("ko-KR");
 const decimal = new Intl.NumberFormat("ko-KR",{maximumFractionDigits:2});
 const valid = n => typeof n==="number" && Number.isFinite(n) && n>=0;
@@ -64,8 +64,8 @@ function localPositions(members, adjacency) {
 
 function prepare(frame) {
   const nodes = frame.nodes.map(n => ({
-    ...n, search: norm([n.school,n.dept,n.schoolEn,n.deptEn,n.branch].filter(Boolean).join(" ")),
-    title: n.school + " – " + n.dept,
+    ...n, search: norm([n.school,n.dept,n.schoolEn,n.deptEn,n.branch,n.schoolCode].filter(Boolean).join(" ")),
+    title: n.school + " – " + n.dept + (n.schoolOrigin?" (경과공시 "+n.schoolCode+")":""),
   }));
   const adjacency = Array.from({length:nodes.length}, () => []);
   for (const [a,b,weight] of frame.edges) {
@@ -142,6 +142,7 @@ export function createStemmNetwork(host) {
         <output class="sg-zoom" aria-label="확대율">100%</output>
         <button type="button" data-act="in" aria-label="네트워크 확대" title="확대">+</button>
         <button type="button" data-act="reset">전체 맞춤</button>
+        <button type="button" data-act="full">전체화면</button>
       </div>
     </div>
     <div class="sg-measure">
@@ -162,15 +163,28 @@ export function createStemmNetwork(host) {
       <div class="sg-message" role="status" hidden></div>
       <div class="sg-tip" role="tooltip" hidden></div>
     </div>
-    <div class="sg-under">
-      <div class="sg-scale"><i class="sg-hex-key" aria-hidden="true"></i>학과 <i class="sg-edge-key" aria-hidden="true"></i>서로 선택한 유사 학과</div>
+    <section class="sg-under" aria-labelledby="${uid}-legend-title">
+      <h3 id="${uid}-legend-title">연결선 읽는 법</h3>
+      <ul class="sg-scale" aria-label="네트워크 기호">
+        <li><i class="sg-hex-key" aria-hidden="true"></i>학과·단과대학</li>
+        <li><i class="sg-edge-key" style="--line:${EDGE_STYLES[1][0]}" aria-hidden="true"></i>코사인 ${STRONG_COSINE} 미만</li>
+        <li><i class="sg-edge-key sg-strong-line" style="--line:${EDGE_STYLES[2][0]}" aria-hidden="true"></i>코사인 ${STRONG_COSINE} 이상</li>
+        <li><i class="sg-edge-key sg-focus-line" style="--line:${EDGE_STYLES[3][0]}" aria-hidden="true"></i>선택한 학과의 연결</li>
+      </ul>
+      <p id="${uid}-edge-meaning">선 하나는 그해 연구축별 논문 편수의 구성이 비슷해 서로를 전국 상위 10개 이웃으로 고른 두 학과·단과대학을 연결합니다.</p>
+      <p>일반선은 코사인 ${STRONG_COSINE} 이상에서 더 진합니다. 학과를 가리키거나 선택하면 직접 연결된 선이 강조되고, 선택하면 가까운 이웃의 코사인 값을 볼 수 있습니다.</p>
+      <details><summary>계산 기준과 필터 적용 방식</summary>
+        <p>선택한 연도·연구축 모형·학술대회 조건에서 연구축에 배정된 고유 논문이 10편 이상인 단위를 비교합니다. 자기 자신을 빼고 연구축별 편수 벡터의 코사인이 양수인 상대를 큰 값부터 고릅니다. 10위와 동점인 상대를 모두 포함하고, 양쪽이 서로를 고른 쌍에 방향 없는 선 하나를 그립니다.</p>
+        <p>학교를 검색하거나 의대·계열을 골라도 전국 이웃 순위를 유지합니다. 선은 연구 주제 구성의 유사도를 나타내며, 공동저술 여부나 두 학과 사이의 직접 인용은 별도의 서지 지표입니다. <a href="methods/#network">자료와 방법의 네트워크 계산식</a></p>
+      </details>
       <span class="sg-help">노드를 끌었다 놓으면 이웃 학과가 함께 움직입니다. 빈 곳을 끌어 이동하고, 확대해 학과 이름을 확인하세요.</span>
-    </div>
+    </section>
     <div class="sg-selection" aria-live="polite" hidden></div>
     <details class="sg-list"><summary>학과·커뮤니티 목록</summary>
       <div class="sg-list-body"></div>
     </details>`;
   const find = query => host.querySelector(query);
+  const releaseFullscreen = enableMapFullscreen(host.closest("main") || host, find('[data-act="full"]'), "유사 연구 네트워크");
   const meta=find(".sg-meta"), plot=find(".sg-plot"), canvas=find("canvas"), ctx=canvas.getContext("2d");
   const tip=find(".sg-tip"), notice=find(".sg-message"), zoomRead=find(".sg-zoom"), detail=find(".sg-selection");
   const sizeLegend=find(".sg-size-legend");
@@ -180,7 +194,7 @@ export function createStemmNetwork(host) {
   metricButtons.forEach(r=>r.name=uid+"-size");
   const listing=find(".sg-list"), listBody=find(".sg-list-body"), help=find(".sg-help");
   help.id=uid+"-help";
-  canvas.setAttribute("aria-describedby",help.id);
+  canvas.setAttribute("aria-describedby",uid+"-edge-meaning "+help.id);
   let metric="linked", sizeMax={linked:931,perAuthor:null}, aspectX=1, aspectY=1;
   let graph=null, options={}, query="", school="", zoom=1, tx=0, ty=0, scale=1, width=0,height=0;
   let selected=null, hovered=null, page=0, groupFilter=null, matches=new Set(), redraw=0;
@@ -223,7 +237,7 @@ export function createStemmNetwork(host) {
     if (!graph) return;
     const total=graph.nodes.length;
     const groupCount=graph.groups.length;
-    meta.textContent=(options.year||graph.frame.year)+"년 · 학과 "+fmtN(total)+"개 · 커뮤니티 "+fmtN(groupCount)+"개"+
+    meta.textContent=(options.year||graph.frame.year)+"년 · 소속 단위 "+fmtN(total)+"개 · 커뮤니티 "+fmtN(groupCount)+"개"+
       (filtering() ? " · 검색 결과 "+fmtN(matches.size)+"개" : "");
     canvas.setAttribute("aria-label",meta.textContent+" 유사도 네트워크. 학과와 이웃은 아래 목록에서도 확인할 수 있습니다.");
     if (!total || filtering()&&!matches.size) {
@@ -301,11 +315,13 @@ export function createStemmNetwork(host) {
       if (!n.schoolEn) schoolName.lang="ko";if (!n.deptEn) deptName.lang="ko";
       english.append(schoolName,document.createTextNode(" – "),deptName);
     } else {english.lang="ko";english.textContent="학교·학과 영문명 미공시";}
-    const branch=[n.branch,n.field].filter(Boolean).join(" · ");
+    const branch=[n.branch,n.field,n.schoolOrigin].filter(Boolean).join(" · ");
     const metric=element("span","sg-node-meta",graph.frame.year+"년"+(branch?" · "+branch:"")+" · 배정 "+fmtN(n.assigned)+"편 / 소속 "+fmtN(n.linked)+"편");
     const authors=element("span","sg-node-meta",
       "계산에 사용한 논문 "+(valid(n.attributedPapers)?fmtN(n.attributedPapers)+"편":"미확인")+" · 활동 저자 "+(valid(n.activeAuthors)?fmtN(n.activeAuthors)+"명":"미확인")+" · 1인당 "+(valid(n.perAuthor)?decimal.format(n.perAuthor)+"편":"산출 불가"));
-    return [title,english,metric,authors];
+    const taxonomy=(n.fieldPaths||[]).map(path=>path.map(name=>name||"미공시").join(" › ")).join(" / ");
+    const info=element("span","sg-node-meta",[n.medicalCollege?"의과대학 소속":"",n.unitLevel==="college"?"단과대만 확인":null,taxonomy].filter(Boolean).join(" · "));
+    return [title,english,metric,authors,info];
   }
   function selectNode(id, center=false) {
     selected=id;pinnedKey=id===null?null:departmentKey(graph.nodes[id]);pinnedTitle=id===null?"":graph.nodes[id].title;hideTip();detail.replaceChildren();detail.hidden=(id===null);
@@ -318,11 +334,11 @@ export function createStemmNetwork(host) {
     const evidence=element("span","sg-node-meta",group+" · 직접 연결 "+fmtN(edges.length)+"개");
     body.append(evidence);
     if (edges.length) {
-      const near=element("div","sg-near"), lead=element("span","","가까운 이웃");
+      const near=element("div","sg-near"), lead=element("span","","가까운 이웃 "+Math.min(3,edges.length)+"곳");
       near.append(lead);
       for (const e of edges.slice(0,3)) {
         const neighbor=graph.nodes[e.id];
-        const btn=element("button","sg-text-button",neighbor.title+" ("+e.weight.toFixed(2)+")");
+        const btn=element("button","sg-text-button",neighbor.title+" (코사인 "+e.weight+")");
         btn.type="button";btn.addEventListener("click",()=>selectNode(neighbor.id,true));near.append(btn);
       }
       body.append(near);
@@ -381,11 +397,10 @@ export function createStemmNetwork(host) {
       if ((p.x<0&&q.x<0)||(p.x>width&&q.x>width)||(p.y<0&&q.y<0)||(p.y>height&&q.y>height)) continue;
       const emph=focused===a||focused===b;
       const dim=focused!==null||isFilter&&!eligible(nodes[a])&&!eligible(nodes[b]);
-      buckets[emph?3:dim?0:w>=.7?2:1].push([p,q]);
+      buckets[emph?3:dim?0:w>=STRONG_COSINE?2:1].push([p,q]);
     }
-    const edgeStyles=[["#90a3ba22",.55],["#91a6b85f",.65],["#8499b983",.85],["#284674c9",1.8]];
     buckets.forEach((bucket,i)=>{
-      ctx.beginPath();ctx.strokeStyle=edgeStyles[i][0];ctx.lineWidth=edgeStyles[i][1];
+      ctx.beginPath();ctx.strokeStyle=EDGE_STYLES[i][0];ctx.lineWidth=EDGE_STYLES[i][1];
       for(const [p,q] of bucket) edgeLine(p,q);ctx.stroke();
     });
     for (const n of nodes) {
@@ -641,13 +656,13 @@ export function createStemmNetwork(host) {
       if(!prior || previousZoom===1) fit(graph.nodes,true);
       const pinned=graph.nodes.find(n=>departmentKey(n)===pinnedKey);
       if(pinned)selectNode(pinned.id,previousZoom>1);
-      else if(pinnedKey){detail.hidden=false;detail.textContent=pinnedTitle+" · 이 연도의 표시 기준을 충족하는 노드가 없습니다.";}
+      else if(pinnedKey){detail.hidden=false;detail.textContent=pinnedTitle+" · 선택한 연도와 범위에 이 소속 단위가 없습니다.";}
       springs.start();
     },
     setQuery(value) {query=String(value??"");groupFilter=null;updateMatches();},
     setSchool(value){school=String(value??"");groupFilter=null;updateMatches();},
     setLoading(){notice.textContent="연도별 네트워크를 불러오는 중입니다.";notice.hidden=false;host.setAttribute("aria-busy","true");},
     setError(message){springs?.stop();stateMessage(message||"네트워크를 불러오지 못했습니다.",true);},
-    destroy(){springs?.stop();events.abort();observer.disconnect();if(redraw)cancelAnimationFrame(redraw);host.replaceChildren();},
+    destroy(){releaseFullscreen();springs?.stop();events.abort();observer.disconnect();if(redraw)cancelAnimationFrame(redraw);host.replaceChildren();},
   };
 }

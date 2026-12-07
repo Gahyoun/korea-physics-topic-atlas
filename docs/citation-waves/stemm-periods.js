@@ -1,0 +1,150 @@
+import {axisColor} from './stemm-palette.js';
+import {paperListURL,yearPaperLink} from './stemm-paper-links.js';
+
+const format = new Intl.NumberFormat("ko-KR",{maximumFractionDigits:1});
+const num = n => Number.isFinite(n) ? format.format(n) : "—";
+const prob = n => Number.isFinite(n) ? Number(n.toPrecision(3)).toString() : "—";
+const key = str => String(str??"").normalize("NFKC").toLocaleLowerCase().replace(/\s/g,"");
+const windowLabel = end => (end-2)+"–"+end;
+const labels = {school:"대학",department:"학과"};
+const PAGE_SIZE=16;
+
+function el(tag,value,cls){
+  const n=document.createElement(tag);
+  if(value!=null)n.textContent=value;
+  if(cls)n.className=cls;
+  return n;
+}
+function selectField(form,caption,options){
+  const label=el("label",caption),sel=el("select");
+  options.forEach(([v,t])=>sel.add(new Option(t,v)));
+  label.append(sel);form.append(label);return sel;
+}
+function table(headers, rows){
+  const t=el("table"),r=t.createTHead().insertRow();
+  for(const header of headers){const cell=el("th",header);cell.scope="col";r.append(cell);}
+  const body=t.createTBody();
+  for(const values of rows){
+    const row=body.insertRow();
+    values.forEach((v,j)=>{const cell=el(j===0?"th":"td");if(v instanceof Node)cell.append(v);else cell.textContent=v;if(!j)cell.scope="row";row.append(cell);});
+  }
+  const wrap=el("div",null,"sp-scroll");wrap.append(t);return wrap;
+}
+function sparkline(years,annual,windows,maximum){
+  const ns="http://www.w3.org/2000/svg",make=(tag,props)=>{
+    const s=document.createElementNS(ns,tag);
+    for(const [k,v] of Object.entries(props))s.setAttribute(k,v);return s;
+  };
+  const plot=make("svg",{viewBox:"0 0 220 47",class:"sp-spark","aria-hidden":"true",preserveAspectRatio:"none"});
+  const x=i=>4+i*212/Math.max(1,years.length-1),y=v=>42-38*v/maximum;
+  const relevant=new Set(windows.flatMap(w=>[w.end-2,w.end-1,w.end]));
+  for(const [i,year] of years.entries())if(relevant.has(year))plot.append(make("rect",{x:x(i)-6,y:1,width:12,height:42,class:"sp-shade"}));
+  plot.append(make("path",{d:"M4 42 H216",class:"sp-base"}));
+  let line="";
+  annual.forEach((n,i)=>{
+    if(n==null)return;
+    line+=(!i||annual[i-1]==null?"M":"L")+x(i)+" "+y(n)+" ";
+  });
+  plot.append(make("path",{d:line,class:"sp-line"}));
+  for(const [i,n] of annual.entries())if(n!=null)plot.append(make("circle",{cx:x(i),cy:y(n),r:1.9,class:"sp-point"}));
+  return plot;
+}
+
+export function createPeriods(root){
+  root.classList.add("sp-view");
+  const heading=el("h2","보정 후 관측된 특화 시기"),summary=el("p",null,"sp-summary");
+  const form=el("div",null,"sp-controls");
+  const level=selectField(form,"집계 단위",[["all","대학·학과 전체"],["school","대학"],["department","학과"]]);
+  const span=selectField(form,"종료 연도",[["all","전체 기간"],["year","선택한 연도에 끝나는 창"]]);
+  const unitField=el("label","대학·학과 검색"),unit=el("input");unit.type="search";unit.placeholder="대학명, 학과명, 공시 코드";unitField.append(unit);form.append(unitField);
+  const axis=selectField(form,"연구축",[["","모든 연구축"]]);
+  const order=selectField(form,"정렬",[["excess","초과 편수순"],["q","보정 q값순"],["time","최근 구간순"]]);
+  const state=el("p",null,"sp-count");state.setAttribute("role","status");
+  const note=el("p",null,"sp-note");
+  const list=el("div",null,"sp-list");
+  const controls=el("div",null,"sp-pager"),prev=el("button","이전"),next=el("button","다음"),position=el("span");
+  for(const b of [prev,next])b.type="button";controls.append(prev,position,next);
+  const download=el("a","선택한 모형의 전체 특화 구간 JSON");download.download="";
+  const info=el("details"),caption=el("summary","특화 시기의 기준과 검정 수");info.append(caption);
+  const explanation=el("p","각 대학 또는 학과의 한 연구축에서 직전 3년과 다음 3년의 논문 수를 비교합니다. 해당 단위가 여섯 해 모두 공시되고 다른 소속의 같은 연구축 논문이 두 기간에 관측된 경우를 검사합니다. 같은 모형 안에서 모든 집계 단위·연구축·비교 창에 BY 다중비교 보정을 적용합니다. 보정 q ≤ 0.05, 편수 증가, 양의 초과 편수를 모두 충족한 창을 이웃한 종료 연도끼리 묶었습니다.");
+  const tests=el("div");info.append(explanation,tests,download);
+  root.replaceChildren(heading,summary,form,state,note,list,controls,info);
+  let data, year, max=1, page=0, years=[], previousModel='';
+  const schoolLabels=new Map();
+  const expanded=new Set();
+  const detailID = a => [a.level,a.code,a.dept,a.axis,a.startEnd].join("|");
+  const description = a => [a.school,a.dept].filter(Boolean).join(" · ");
+  const getPeak=(a)=>span.value==="year"?a.windows.find(w=>w.end===year):a.peak;
+
+  function render(){
+    if(!data)return;
+    const term=key(unit.value);
+    const matches=data.periods.filter(a=>(level.value==="all"||a.level===level.value)&&
+      (!axis.value||String(a.axis)===axis.value)&&(!term||schoolLabels.get(a).includes(term))&&
+      (span.value!=="year"||a.windows.some(w=>w.end===year)));
+    matches.sort((a,b)=>{
+      const x=getPeak(a),y=getPeak(b);
+      if(order.value==="q")return x.q-y.q||y.excess-x.excess;
+      if(order.value==="time")return b.endEnd-a.endEnd||y.excess-x.excess;
+      return y.excess-x.excess||x.q-y.q;
+    });
+    const pages=Math.max(1,Math.ceil(matches.length/PAGE_SIZE));
+    page=Math.min(page,pages-1);prev.disabled=page===0;next.disabled=page===pages-1;
+    controls.hidden=pages<2;position.textContent=(page+1)+" / "+pages;
+    state.textContent=span.value==="year"?year+"년 종료 창을 포함한 "+num(matches.length)+"개 구간":"2014–2025년 "+num(matches.length)+"개 구간";
+    const rows=document.createDocumentFragment();
+    if(!matches.length)rows.append(el("p","이 조건에서 기준을 충족한 특화 구간이 없습니다.","sp-empty"));
+    for(const a of matches.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE)){
+      const w=getPeak(a),id=detailID(a),details=el("details"),item=el("summary",null,"sp-item");
+      details.open=expanded.has(id);
+      const name=el("span",null,"sp-name");name.append(el("strong",description(a)),el("small",a.axisLabel+" · 연구축 "+a.axis));
+      const time=el("span",null,"sp-time");time.append(el("strong",a.startEnd===a.endEnd?String(a.startEnd):a.startEnd+"–"+a.endEnd),el("small","종료 연도 · "+a.windows.length+"개 창"));
+      const delta=el("span",null,"sp-value");delta.append(el("strong","+"+num(w.excess)+"편"),el("small","BY q "+prob(w.q)));
+      const series=sparkline(years,a.annual,a.windows,max);
+      series.style.setProperty('--sp-axis',axisColor(a.axis,a.axisLabel));
+      item.append(name,series,time,delta,el("span","⌄","sp-chevron"));details.append(item);
+      function addDetail(){
+        if(details.childElementCount>1)return;
+        const body=el("div",null,"sp-detail");
+        body.append(el("p",labels[a.level]+" · "+[a.school,a.branch,a.code,a.dept].filter(Boolean).join(" · ")));
+        body.append(table(["직전 3년","현재 3년","직전 (편)","관측 (편)","기대 (편)","초과 (편)","BY q"],a.windows.map(w=>[windowLabel(w.end-3),windowLabel(w.end),num(w.prior),num(w.observed),num(w.expected),num(w.excess),prob(w.q)])));
+        body.append(table(["연도",...years],[[a.axisLabel+" (편)",...a.annual.map((v,i)=>v>0?
+          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,a.dept,/^\d{7}$/.test(a.code)?a.code:'')):num(v))]]));
+        details.append(body);
+      }
+      if(details.open)addDetail();
+      details.ontoggle=()=>{if(!details.isConnected)return;if(details.open){expanded.add(id);addDetail();}else expanded.delete(id);};
+      rows.append(details);
+    }
+    list.replaceChildren(rows);
+  }
+  function reset(){page=0;expanded.clear();render();}
+  unit.oninput=reset;for(const s of [level,span,axis,order])s.onchange=reset;
+  prev.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};
+  return {
+    update({report,year:chosen,url}){
+      const model=report.method+"-"+report.sample;
+      if(year!=null && chosen!==year)span.value="year";
+      year=chosen;data=report;years=report.years;
+      span.options[1].textContent=year+"년 종료 창";
+      if(model!==previousModel){
+        const chosenAxis=axis.value;axis.replaceChildren(new Option("모든 연구축",""));
+        const axes=new Map();schoolLabels.clear();max=1;
+        for(const a of data.periods){
+          axes.set(a.axis,a.axisLabel);
+          schoolLabels.set(a,key([a.school,a.branch,a.code,a.dept].filter(Boolean).join(" ")));
+          for(const v of a.annual)if(v>max)max=v;
+        }
+        [...axes].sort((a,b)=>a[1].localeCompare(b[1],'ko')).forEach(([id,name])=>axis.add(new Option(name+" · "+id,String(id))));
+        if([...axis.options].some(o=>o.value===chosenAxis)&&model.split("-")[0]===previousModel.split("-")[0])axis.value=chosenAxis;
+        previousModel=model;
+      }
+      const a=data.byLevel.school,b=data.byLevel.department;
+      summary.textContent="대학 "+num(a.units)+"곳과 학과 "+num(b.units)+"개의 적격 비교 "+num(data.eligibleTests)+"건에서 대학 "+num(a.periods)+"개, 학과 "+num(b.periods)+"개 특화 구간을 찾았습니다.";
+      note.textContent="곡선은 연도별 논문 편수입니다. 같은 모형에서 세로 눈금은 0–"+num(max)+"편으로 고정했습니다. 배경색은 유의한 현재 3년 창에 속한 연도입니다. 행을 펼치면 관측·기대 편수와 연도별 수치를 볼 수 있습니다.";
+      tests.replaceChildren(table(["단위","대상 수","적격 검정 수","유의한 창","연속 구간"],Object.entries(data.byLevel).map(([k,v])=>[labels[k],num(v.units),num(v.eligibleTests),num(v.significantWindows),num(v.periods)])));
+      download.href=url;root.hidden=false;reset();
+    },
+    hide(){root.hidden=true;}
+  };
+}

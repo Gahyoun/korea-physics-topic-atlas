@@ -1,0 +1,56 @@
+.method-notes {
+  --note-border:var(--krds-light-color-border-secondary-light);
+  --note-background:var(--krds-light-color-surface-secondary-subtler);
+  --note-accent:var(--krds-light-color-text-secondary);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"body toc";
+  gap:clamp(24px,4vw,64px);
+  padding-block:28px;
+  font-size:1rem;
+  line-height:1.65;
+}
+[data-krds-mode="high-contrast"] .method-notes {
+  --note-border:var(--krds-high-contrast-color-border-secondary-light);
+  --note-background:var(--krds-high-contrast-color-surface-secondary-subtler);
+  --note-accent:var(--krds-high-contrast-color-text-secondary);
+}
+.method-index {grid-area:toc;align-self:start;position:sticky;top:20px;border-inline-start:1px solid var(--note-border);padding-inline-start:18px}
+.method-index ul {list-style:none;padding:0;margin:8px 0}
+.method-index a {display:block;padding:10px 8px;color:var(--note-accent);text-decoration:none;border-inline-start:3px solid transparent}
+.method-index a:hover,.method-index a:focus-visible {text-decoration:underline}
+.method-index a[aria-current] {font-weight:700;border-color:currentColor;background:var(--note-background)}
+.method-body {grid-area:body;min-width:0}
+.method-scope {background:var(--note-background);padding:16px 22px;border-inline-start:3px solid var(--note-accent)}
+.method-body ul {padding-inline-start:1.3em}
+.method-body li::marker {color:var(--note-accent)}
+.method-body section {scroll-margin-top:20px;padding-block-end:24px;margin-block:24px;border-block-end:1px solid var(--note-border)}
+.method-body section:focus-visible,.method-notes summary:focus-visible {outline:3px solid var(--note-accent);outline-offset:3px}
+.method-body header {display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.method-body header h2 {margin:0}
+.method-body header>a,.method-source,.method-scope p {font-size:.9375rem}
+.method-body details {margin-top:12px}
+.method-body summary {width:fit-content;cursor:pointer;padding-block:10px;font-weight:700;color:var(--note-accent)}
+.method-body .atlas-formula {display:flex;gap:8px 24px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.method-body .atlas-formula span {min-width:0;overflow-wrap:anywhere}
+@media(max-width:850px){
+  .method-notes {grid-template-columns:minmax(0,1fr);grid-template-areas:"toc" "body";gap:20px}
+  .method-index {position:static;border-inline-start:0;padding:0}
+  .method-index ul {display:flex;gap:0 8px;flex-wrap:wrap}
+  .method-index a {min-height:44px}
+  .method-scope {padding-inline:16px}
+}
+.method-cite{font:600 .77em/1 system-ui;vertical-align:super;margin-inline-start:.18em}
+.method-cite a{color:#284d98;text-decoration:none;padding:2px 1px}
+.method-cite a:hover,.method-cite a:focus-visible,.method-cite a[aria-expanded=true]{background:#e8eeff;text-decoration:underline}
+.method-ref-list{padding-inline-start:1.7em}
+.method-ref-list li{margin-block:1.1em;scroll-margin-top:1rem;overflow-wrap:anywhere}
+.method-ref-list li:target{outline:2px solid #bacbf2;outline-offset:5px}
+.ref-biblio{margin:0 0 .4rem}.ref-biblio cite{font-style:italic}
+.method-ref-list dl,.method-tooltip dl{display:grid;grid-template-columns:max-content 1fr;gap:.24em .6em;margin:0;font-size:.925em}
+.method-ref-list dt,.method-tooltip dt{font-weight:700}.method-ref-list dd,.method-tooltip dd{margin:0}
+.method-tooltip{position:fixed;z-index:20;width:min(31rem,calc(100vw - 24px));max-height:65vh;overflow:auto;border:1px solid #b8c6df;border-radius:8px;background:#fff;color:#25344f;box-shadow:0 8px 30px #172d5429;padding:15px;font-size:.94rem;line-height:1.55;overflow-wrap:anywhere}
+.method-tooltip[hidden]{display:none}.method-tooltip header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.method-tooltip button{border:0;background:#f2f5fa;color:#243a5d;border-radius:4px;padding:5px 9px;cursor:pointer}
+.method-tooltip .tip-back{display:inline-block;margin-top:8px}
+.method-cite a:target{outline:2px solid #4769b6;outline-offset:2px}

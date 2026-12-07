@@ -1,31 +1,210 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>자료와 방법 · 이공의약 연구 흐름</title><meta name="description" content="분석 대상, 연구축을 구한 방법, 학과 사이의 유사도와 커뮤니티 판정 기준을 설명합니다.">
+<title>자료와 방법 · STEMM research wave</title><meta name="description" content="각 분석 화면에서 무엇을 세고 어떻게 비교했는지 항목별로 정리했습니다.">
 <link rel="icon" href="../../assets/waves-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/krds_tokens.css">
-<link rel="stylesheet" href="../stemm-site.css"><script type="module" src="../stemm-site.js"></script></head>
+<link rel="stylesheet" href="../stemm-site.css"><link rel="stylesheet" href="../stemm-methods.css"><script type="module" src="../stemm-methods.js"></script><script type="module" src="../stemm-site.js"></script></head>
 <body data-page="methods"><a class="atlas-skip" href="#main">본문 바로가기</a>
-<header class="atlas-header"><div class="atlas-wrap"><a class="atlas-brand" data-atlas-nav href=".././"><img src="../../assets/waves-mark.svg" alt="" width="34" height="34">이공의약 연구 흐름</a><nav aria-label="주 메뉴"><a data-atlas-nav href=".././">유사 연구 네트워크</a><a data-atlas-nav href="../galaxy/">인용 은하 지도</a><a data-atlas-nav href="../landscape/">학과 유사도·안정점</a><a data-atlas-nav href="../trends/">연구축별 추이</a><a data-atlas-nav href="../methods/" aria-current="page">자료와 방법</a></nav></div></header>
-<main id="main" class="atlas-wrap"><div class="atlas-intro"><div><p class="atlas-period">전국 STEMM 학과 <span>·</span> 2014–2025</p><h1>자료와 방법</h1><p class="atlas-desc">분석 대상, 연구축을 구한 방법, 학과 사이의 유사도와 커뮤니티 판정 기준을 설명합니다.</p></div></div>
-<article class="atlas-methods">
-<section><h2>소속 학과와 논문을 어떻게 연결했나</h2><p>OpenAlex의 논문 주소를 2014–2025년 대학알리미 학부 공시와 연결했다. 공학, 자연과학, 의학·보건을 포함한다. 같은 해 같은 캠퍼스의 국문 학과명이 같으면 하나의 노드로 묶었다. 소속 주소만으로 학과를 확인하기 어려운 논문은 빠질 수 있다. 특히 병원이나 임상 진료과만 기재한 논문은 의학과의 실적에 일괄 귀속하지 않았다.</p>
-<p>전국 논문은 OpenAlex ID당 한 번 센다. 공동논문을 각 학과에서 한 번씩 셀 수 있으므로 학과의 편수를 모두 더하면 전국 고유 편수와 달라질 수 있다. 국문·영문 학교명과 학과명은 선택한 연도의 공시를 따른다. 영문명이 비어 있으면 미공시로 표시한다.</p></section>
-<section><h2>두 방법은 서로 다른 정보를 읽는다</h2><h3>인용 기반</h3><p>같은 참고문헌을 여러 편 공유하면 두 논문을 연결했다. 1990–2025년 자료에서 3–100편의 논문이 사용한 참고문헌을 남기고, 드물게 인용된 문헌에 높은 가중치를 주었다. 사용할 수 있는 문헌이 3개 이상인 논문에서, 공유 문헌이 2개 이상이고 가중 코사인 유사도가 0.05 이상인 이웃 최대 12개를 연결했다. 가중 Leiden으로 논문 군집을 구한 뒤 대표 OpenAlex 토픽으로 이름을 붙였다.</p>
-<h3>제목·초록 키워드 기반</h3><p>논문별로 제목과 초록에서 중요한 단어·어구를 최대 8개 뽑았다. 두 키워드가 함께 나온 논문이 3편 이상이면 그 편수로 연결을 가중하고 Louvain으로 키워드 커뮤니티를 찾았다. 초록이 없으면 제목만 썼다. You·Yoon·Kwon·Jung의 키워드 동시출현 접근을 전국 STEMM에 적용하면서 시작어를 사전 지정하는 단계는 생략했다.</p>
-<p>화면의 연구축은 1990–2025년 전체에서 해상도 γ=2로 학습한 회고적 분류다. 학술대회 포함·제외 표본에서 각각 다시 학습했다. 각 표본 안에서 연구축은 연도에 걸쳐 고정되며, 학과끼리의 연결과 학과 커뮤니티는 매년 새로 계산한다.</p></section>
-<section><h2>육각형과 연결선은 무엇을 뜻하나</h2><p>한 육각형은 한 해의 학교·학과다. 학과 <var>d</var>가 연구축 <var>k</var>에서 발표한 고유 논문 편수를 <var>B<sub>dk</sub></var>라 두었다. 두 학과의 절대 투영값은 같은 연구축에 속하는 논문 쌍 수다.</p>
-<p class="atlas-formula">P<sub>de</sub> = ∑<sub>k</sub> B<sub>dk</sub> B<sub>ek</sub> &emsp; S<sub>de</sub> = P<sub>de</sub> / √(P<sub>dd</sub> P<sub>ee</sub>)</p>
-<p>연구축에 배정된 논문이 연간 10편 이상인 학과끼리 비교한다. 코사인 유사도 <var>S</var>가 양수이고 양쪽 모두 상대를 전국 상위 10개 이웃으로 선택하면 선을 그린다. 경계의 동점은 모두 포함한다. 각 연도에서 이 유사도를 가중치로 Leiden 커뮤니티(γ=1)를 구했다. 연결이 없는 학과에는 커뮤니티를 부여하지 않았다.</p>
-<p>축소 화면에서 커뮤니티 이름은 구성 학과의 공시 국문명을 한 학과당 한 표로 세어 붙였다. 공동 최다는 같은 득표수를 갖는다. 서로 다른 해의 커뮤니티 번호와 색을 같은 집단의 연속으로 읽을 수는 없다. 연결은 연구 주제 구성의 유사성이며 공동연구나 연구자 이동을 직접 측정하지 않는다.</p>
-<p>육각형의 면적은 전체 소속 논문 수 또는 식별 표본의 출판 연구자 1인당 논문 수에 비례한다. 1인당 지표의 분자는 해당 학과 소속으로 확인한 저자 전원의 동일인을 연결한 고유 논문 수, 분모는 그 논문에 등장한 해당 학과의 고유 연구자 수다. 동일 학과 공저 논문도 한 편으로 센다. 미식별 논문이 많은 학과에서는 1인당 값이 전체 연구자를 대표하지 않을 수 있다. 점선은 분모가 없는 경우다. 같은 확대율에서 같은 값은 모든 연도에서 같은 면적이다.</p></section>
-<section><h2>은하 지도와 학과 네트워크를 읽는 법</h2><p>은하 지도에서는 점 하나가 논문 한 편이다. 같은 참고문헌을 공유한 논문을 연결한 다음, 1990–2025년 가중망에서 γ=8 세부 군집 간 연결 강도를 정규화해 거리로 변환하고 최단경로 거리를 구했다. 이 거리를 고전적 다차원척도법(MDS)으로 2차원에 놓고, 가중 이웃 평균과 원 군집 좌표를 24회 결합해 개별 논문의 좌표를 얻었다. 연도는 이 공통 지도에서 출판 연도가 같은 논문을 고르는 필터다. 색은 γ=2 연구축이며 학회 포함판과 제외판은 별도로 적합했다. 가장 큰 연결성분 밖이거나 좌표 근거가 부족한 논문도 목록에서 검색할 수 있다. 이웃 목록은 같은 해의 실제 직접 연결 중 가중치가 큰 세 편까지 보여준다.</p><p>학과 네트워크에서는 육각형 하나가 학교의 학과 하나다. 학과 사이의 스프링은 가중 코사인 유사도를 쓰며 가까운 노드끼리 밀어내고 속도를 감쇠한다. 노드를 끌거나 연도를 넘기면 배치가 다시 안정된다. 두 연도에 같은 캠퍼스·같은 국문 학과명이 등장하면 이전 좌표에서 출발한다. 화면의 거리와 좌표는 탐색용이며 정확한 유사도는 히트맵에서 읽는다. 은하 지도 탐색 방식은 <a href="https://blog.opensyllabus.org/galaxy-v2">Open Syllabus Galaxy</a>를 참고했다.</p></section>
-<section><h2>해상도에 따라 재현되는 학과 집단</h2><p>히트맵은 연간 배정 논문 10편 이상인 모든 학과 쌍의 연구축 편수 벡터로 코사인을 계산한다. 커뮤니티 분석은 이 중 상호 최근접 이웃 가중망에서 수행한다. γ=0은 연결성분 기준선이다. γ=0.1부터 3.0까지 0.1 간격으로 각 100회의 독립 가중 Louvain을 실행했다. 고립 학과는 안정성 계산에서 제외하고 그림에 따로 표시한다.</p>
-<p class="atlas-formula">S(A,B) = (1/N) ∑ᵢ |Aᵢ ∩ Bᵢ| / max(|Aᵢ|, |Bᵢ|) &emsp; Ω(γ) = 1 / mean<sub>a,b</sub> S(Aₐ,Aᵦ)</p><p>Aᵢ는 분할 A에서 학과 i가 속한 집단이다. Ω가 1에 가까울수록 같은 해상도에서 반복한 분할이 일치한다. 여기서는 양옆 격자와의 차이가 각각 결합 잭나이프 표준오차 이상이고, 두 개의 50회 하위 표본에서도 한 격자 이내에 국소 최솟값이 나타나는 내부 지점을 후보로 남겼다. 가장 두드러진 후보를 최대 세 개 표시한다. 대표 분할은 다른 반복과의 평균 유사도가 가장 높은 실행이다. 후보는 이 격자·표본·탐색 알고리즘의 재현성을 뜻한다.</p><p>각 연도 그림에서 띠의 폭은 인접한 두 해상도의 집단에 공통인 학과 수다. γ=0, 0.5, 1, 2의 공통 해상도 도표도 볼 수 있다. 교육과정 비교 연구는 과목의 학점 가중 자카드 유사도를 썼고, 이 지도는 논문의 연구축 편수로 학과를 비교한다. <a href="https://doi.org/10.1103/PhysRevE.103.052306">Lee 외 (2021), 분할 비일관성</a> · <a href="https://doi.org/10.1140/epjds/s13688-025-00566-6">Gim·Yun·Lee (2025), 그림 3 및 부록 C</a></p></section>
-<section><h2>의과대학 논문을 따로 보는 방법</h2><p><a href="../galaxy/medicine/">의과대학 지도</a>는 해당 연도의 공시 단과대학과 학과에 연결된 소속 저자 주소를 기준으로 논문을 고른다. 의대와 공대 소속 연구자가 함께 쓴 논문은 의대 보기에서 한 편으로 센다. 병원만 적혀 있어 어느 공시 학과의 소속인지 확인하기 어려운 논문은 포함 범위 밖이다. 소속 주소에 대학과 의과대학만 확인되면 ‘단과대만 확인’으로 구분한다. 전체 은하 지도에 들어온 논문과 이 소속 조건의 교집합이므로 국내 의대의 모든 임상 연구를 포괄하지는 않는다.</p><p>OpenAlex의 원 표본에서 정식 학회 논문으로 확인했거나 일차 게재처가 학술대회이면 ‘학술대회’로 분류한다. 그 밖에 일차 게재처가 저널로 확인된 논문은 ‘저널’로 센다. 이 순서로 분류해 저널에 실린 학회 논문을 한 번만 센다. 두 유형을 합친 보기, 기타 게재처, 유형 미상도 제공한다. 연도별 표는 매년 학술대회 포함 모형의 고유 편수를 사용한다. 연구축과 좌표는 같은 표본의 전국 지도와 공유하고, 이웃은 의대 표본의 해당 연도 실측 연결에서 현재 범위 안의 최대 세 편을 고른다.</p></section>
-<section><h2>학술대회 논문의 범위</h2><p>학술대회 포함 표본은 OpenAlex가 정식 학회 논문으로 분류했거나 일차 게재처에서 학회 논문 근거가 확인된 기록을 포함한다. 학회 초록은 양쪽에서 제외했다. 학회 제외 시 논문 수, 연구축의 경계, 학과의 가까운 이웃이 함께 달라질 수 있다.</p></section>
-<section><h2>자료와 참고문헌</h2><ul>
-<li><a href="https://academyinfo.go.kr/index.do?lang=en">대학알리미 학과 공시</a> · <a href="https://help.openalex.org/data/work-types/">OpenAlex 문헌 유형</a></li>
-<li><a href="https://doi.org/10.1002/asi.5090140103">Kessler (1963), 서지결합</a></li>
-<li><a href="https://doi.org/10.1007/s40042-020-00051-5">You, Yoon, Kwon &amp; Jung (2021), 물리학 키워드 동시출현 네트워크</a></li>
-<li><a href="https://doi.org/10.1088/1742-5468/2008/10/P10008">Blondel 외 (2008), Louvain</a> · <a href="https://doi.org/10.1038/s41598-019-41695-z">Traag 외 (2019), Leiden</a></li>
-<li><a href="../stemm-data/manifest.json" download>전국 연도별 집계 JSON</a> · <a href="../physics.html">이전 물리학 연구 흐름과 내려받기 자료</a></li>
-</ul></section></article></main><footer class="atlas-footer"><div class="atlas-wrap"><a data-atlas-nav href=".././">이공의약 연구 흐름</a><div><a href="../methods/">자료 출처</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></div></footer></body></html>
+<header class="atlas-header"><div class="atlas-wrap"><a class="atlas-brand" data-atlas-nav href=".././"><img src="../../assets/waves-mark.svg" alt="" width="34" height="34">STEMM research wave</a><nav aria-label="주 메뉴"><a data-atlas-nav href="../waves/">연구 흐름</a><a data-atlas-nav href="../periods/">대학·학과별 특화 시기</a><a data-atlas-nav href=".././">유사 연구 네트워크</a><a data-atlas-nav href="../galaxy/">인용 은하 지도</a><a data-atlas-nav href="../landscape/">학과 유사도·안정점</a><a data-atlas-nav href="../methods/" aria-current="page">자료와 방법</a></nav></div></header>
+<main id="main" class="atlas-wrap"><div class="atlas-intro"><div><p class="atlas-period">전국 STEMM 학과 <span>·</span> 2014–2025</p><h1>자료와 방법</h1><p class="atlas-desc">각 분석 화면에서 무엇을 세고 어떻게 비교했는지 항목별로 정리했습니다.</p></div></div>
+<div class="method-notes krds-in-page-navigation-type">
+<nav class="method-index krds-in-page-navigation-area" aria-label="자료와 방법 목차">
+  <strong class="in-page-navigation-header">이 페이지의 목차</strong>
+  <ul class="in-page-navigation-list">
+    <li><a href="#network">유사 연구 네트워크</a></li>
+    <li><a href="#galaxy">인용 은하 지도</a></li>
+    <li><a href="#landscape">학과 유사도·안정점</a></li>
+    <li><a href="#trends">연구 흐름</a></li>
+    <li><a href="#periods">대학·학과별 특화 시기</a></li>
+    <li><a href="#references">참고문헌</a></li>
+  </ul>
+</nav>
+<article class="atlas-methods method-body">
+  <aside class="method-scope" aria-label="공통 표본">
+    <strong>분석 화면의 공통 표본</strong>
+    <ul>
+      <li>2014–2025년 대학알리미 학부 공시와 같은 해 OpenAlex 출판 소속을 연결했다.<sup class="method-cite"><a id="cite-academy-1" href="#ref-academy" data-ref="academy" data-place="공시 표본" aria-label="참고문헌 1, 공시 표본">[1]</a></sup><sup class="method-cite"><a id="cite-openalex-1" href="#ref-openalex" data-ref="openalex" data-place="서지 표본" aria-label="참고문헌 2, 서지 표본">[2]</a></sup> 연도별 논문 군집의 관측 기간은 1990–2025년이고, 공시 명칭으로 학교·학과를 비교하는 기간은 2014–2025년이다. 학과의 단위는 캠퍼스와 당시 국문 학과명의 조합이다. 영문명은 공시에 있는 표기를 쓴다. 네트워크에서는 의과대학까지만 확인한 논문도 캠퍼스별 단과대 노드에서 살펴볼 수 있다.</li>
+      <li>연구 흐름의 학교 검색은 선택 연도에 공시된 교명을 사용한다. 경남과학기술대는 경상국립대 출범 연도인 2021년부터 독립 학교 선택지에서 제외한다. 2021년 경상국립대 학교 전체 편수는 새 코드와 경과 공시 코드에서 고유 논문을 합친다. 학술대회 포함판에서 423편과 49편 중 1편이 중복되어 471편이다. 강릉원주대의 통합 시행일은 2026년 3월 1일이어서 2025년까지 독립 학교로 표시한다. <a href="https://www.gnu.ac.kr/archives/cm/cntnts/cntntsView.do?cntntsId=3998&amp;mi=7470">경상국립대 통합 연혁</a> · <a href="https://info.gwnu.ac.kr/sites/iphak/index.do">강원대 통합 안내</a></li>
+      <li>전국에서는 논문 ID당 한 편, 각 학과에서는 해당 학과가 참여한 논문당 한 편을 센다. 병원이나 연구소만 적은 주소에서는 학과를 확인하기 어려워 포착률이 다를 수 있다.</li>
+      <li>학술대회 포함과 제외는 독립적으로 학습한 두 표본이다. 정식 학술대회 논문은 포함판에서 세고 학회 초록은 양쪽에서 제외한다. 두 표본의 같은 연구축 번호가 서로 다른 분야를 가리킬 수 있다.</li>
+    </ul>
+    <p><a href="https://academyinfo.go.kr/index.do?lang=en">대학알리미</a> · <a href="https://help.openalex.org/data/work-types/">OpenAlex 문헌 유형</a> · <a href="../stemm-data/manifest.json" download>전국 집계 JSON</a></p>
+  </aside>
+  <section id="network" tabindex="-1" aria-labelledby="network-title">
+    <header><h2 id="network-title">유사 연구 네트워크</h2><a data-atlas-nav href="../">네트워크 열기</a></header>
+    <p>학교가 달라도 같은 분야의 연구를 많이 하는 학과는 어디인가?</p>
+    <ul class="method-items">
+      <li><strong>육각형 하나</strong>는 한 해의 학교·학과 또는 의과대학까지만 확인한 소속 단위다. 의대 필터는 의약·보건 대계열과 별도로 적용한다. 같은 캠퍼스에서 의대 학과가 확인된 논문은 단과대 잔여 노드에서 제외했다. 면적은 소속 논문 총편수 또는 식별된 출판 연구자 1인당 고유 논문 수를 나타낸다.</li>
+      <li id="network-edges"><strong>학과 사이의 연결선</strong>은 해당 연도에 두 학과가 비슷한 연구축에 논문을 냈다는 뜻이다. 선택한 연구축 모형과 학술대회 범위에서 배정 논문이 10편 이상인 전국 소속 단위를 비교한다. 학과마다 연구축별 고유 논문 수를 벡터로 만들고 두 벡터의 코사인 유사도를 구한다.<sup class="method-cite"><a id="cite-cos-1" href="#ref-cos" data-ref="cos" data-place="학과 사이 연결선의 가중치" aria-label="참고문헌 3, 학과 사이 연결선의 가중치">[3]</a></sup> 자기 자신을 제외하고, 유사도가 양수이며 서로가 상대의 상위 10위 안에 들 때 방향 없는 선을 하나 그린다. 10위 동점은 모두 포함해 이웃이 10곳을 넘을 수 있다.</li>
+      <li><strong>선의 굵기와 수치</strong>에서 일반 연결은 유사도 0.70 이상이면 조금 더 진하고 굵다. 학과를 가리키거나 선택하면 그 학과의 연결을 강조한다. 이웃 목록의 숫자는 코사인 유사도다. 학교나 계열로 표시를 좁혀도 이웃 순위는 전국 기준이다.</li>
+      <li><strong>색과 이름</strong>은 해당 연도의 가중 Leiden 군집(γ=1)과 구성 학과의 최빈 공시 명칭이다.<sup class="method-cite"><a id="cite-leiden-1" href="#ref-leiden" data-ref="leiden" data-place="학과 기본 네트워크" aria-label="참고문헌 4, 학과 기본 네트워크">[4]</a></sup> 축소하면 군집 이름이 보인다. 서로 다른 연도에는 같은 색과 번호가 다른 학과 집단을 가리킬 수 있다.</li>
+      <li><strong>읽는 법</strong>은 노드를 끌어 주변을 보거나 학교·학과명을 검색하는 것이다. 스프링 배치가 움직여도 편수와 유사도는 같다. 정확한 값은 학과 유사도 행렬에서 확인할 수 있다.</li>
+    </ul>
+    <details id="network-projection"><summary>학과 투영 수식과 1인당 편수의 분모</summary>
+      <p><var>B<sub>dk</sub></var>는 학과 <var>d</var>의 연구축 <var>k</var> 배정 편수다. <var>P</var>는 같은 연구축에 속한 두 학과 논문의 조합 수, <var>S</var>는 규모 차이를 조정한 코사인 유사도다. 두 학과가 함께 쓴 논문은 각 학과 벡터에 한 번씩 들어간다. 공동 논문이 한 편도 없는 두 학과도 비슷한 분야에 출판하면 연결될 수 있다. 서로를 직접 인용해야 한다는 조건도 없다.</p>
+      <div class="atlas-formula"><span>P<sub>de</sub> = ∑<sub>k</sub> B<sub>dk</sub>B<sub>ek</sub></span><span>S<sub>de</sub> = P<sub>de</sub> / √(P<sub>dd</sub>P<sub>ee</sub>)</span></div>
+      <p>예를 들어 세 연구축에서 A학과가 (12, 6, 0)편, B학과가 (24, 12, 0)편을 냈다면 코사인은 1이다. 두 학과의 연구 분야별 구성이 같은 방향이기 때문이다. 선이 없는 학과 쌍도 양의 유사도를 가질 수 있으며, 히트맵에서 값을 확인할 수 있다.</p>
+      <p>학과 유사도·안정점 분석에는 해당 연도 공시 학과로 연결된 노드를 사용한다. 유사 연구 네트워크 화면은 의과대학까지만 확인된 소속도 포함해 이웃을 다시 구한다.</p>
+      <p>1인당 지표의 분자는 해당 학과의 참여 저자를 모두 식별한 논문의 고유 편수다. 분모는 그 논문들에 적힌 해당 학과의 고유 연구자 수다. 공동논문도 한 번 센다. 분모가 없으면 점선으로 표시한다.</p>
+    </details>
+  </section>
+  <section id="galaxy" tabindex="-1" aria-labelledby="galaxy-title">
+    <header><h2 id="galaxy-title">인용 은하 지도</h2><a data-atlas-nav href="../galaxy/">은하 지도 열기</a></header>
+    <p>어떤 논문들이 같은 선행연구를 바탕으로 쓰였는가?</p>
+    <ul class="method-items">
+      <li><strong>점 하나</strong>는 논문 한 편이다. 참고문헌을 공유하는 정도로 논문 사이의 거리를 추정한다.<sup class="method-cite"><a id="cite-couple-1" href="#ref-couple" data-ref="couple" data-place="논문 간 연결" aria-label="참고문헌 5, 논문 간 연결">[5]</a></sup> 색은 인용 연구축을 나타낸다.</li>
+      <li><strong>연도 선택</strong>은 1990–2025년 논문으로 만든 공통 지도에서 해당 출판연도의 점을 표시한다. 점을 누르면 제목·게재처·DOI와 같은 해의 가까운 이웃을 확인할 수 있다.</li>
+      <li><strong>빈 좌표</strong>는 지도에 놓을 연결 근거가 부족한 경우다. 좌표가 없는 논문도 논문 목록에서는 검색할 수 있다.</li>
+      <li><strong>의과대학 보기</strong>는 같은 좌표에서 의대 소속 논문을 고른다. 의대만 모아 다시 군집을 찾은 결과는 교실·진료과 비교에서 볼 수 있다. <a href="../galaxy/medicine/">의대 지도</a> · <a href="../galaxy/medicine/clusters/">교실·진료과 비교</a></li>
+    </ul>
+    <details><summary>연도별 전체 인용논문으로 계산한 참고문헌 가중치</summary>
+      <p>연도별 논문 군집에서 <var>N<sub>y</sub></var>는 그해에 참고문헌 ID가 하나 이상 확인된 한국 STEMM 소속 고유 논문 수다. 학술대회 논문을 포함한다. <var>df<sub>r,y</sub></var>는 이 중 문헌 <var>r</var>을 인용한 논문 수다. 한 논문의 참고문헌 목록에 같은 ID가 반복되어도 TF는 1이다.<sup class="method-cite"><a id="cite-idf-1" href="#ref-idf" data-ref="idf" data-place="연도별 정보 가중치" aria-label="참고문헌 6, 연도별 정보 가중치">[6]</a></sup><sup class="method-cite"><a id="cite-cos-2" href="#ref-cos" data-ref="cos" data-place="TF–IDF 코사인" aria-label="참고문헌 3, TF–IDF 코사인">[3]</a></sup></p>
+      <div class="atlas-formula"><span>P̂(r 인용 | 연도 y, 한국 STEMM 인용논문) = df<sub>r,y</sub> / N<sub>y</sub></span><span>IDF<sub>r,y</sub> = 1 − ln[(df<sub>r,y</sub> + 1) / (N<sub>y</sub> + 1)]</span></div>
+      <p>논문 <var>p, q</var>가 각각 인용한 문헌 집합을 <var>R<sub>p</sub>, R<sub>q</sub></var>, 해당 해의 문헌 가중치를 <var>wᵣ</var>라 하면 코사인은 다음과 같다.<sup class="method-cite"><a id="cite-cos-3" href="#ref-cos" data-ref="cos" data-place="두 논문의 공유 인용 유사도" aria-label="참고문헌 3, 두 논문의 공유 인용 유사도">[3]</a></sup></p>
+      <div class="atlas-formula"><span>S<sub>pq</sub> = (∑<sub>r∈R<sub>p</sub>∩R<sub>q</sub></sub> wᵣ²) / [√(∑<sub>r∈R<sub>p</sub></sub> wᵣ²) √(∑<sub>r∈R<sub>q</sub></sub> wᵣ²)]</span></div>
+      <p>같은 연도의 학술대회 포함·제외판에 동일한 IDF를 쓴다. 해당 해에 관측된 모든 참고문헌을 벡터의 길이에 반영한다. 두 논문에서 공유한 문헌은 코사인의 분자에 IDF²만큼 기여한다. 한 논문에서만 보인 문헌은 다른 논문과의 연결을 만들지 않는다.</p>
+      <p>각 논문에 참고문헌이 3개 이상이고 서로 2개 이상 공유한 쌍에서 코사인 0.05 이상인 상위 이웃 최대 12개를 고른다. 가중 Louvain을 γ=0.5–5.0에서 0.5 간격으로 32회씩 실행한다.<sup class="method-cite"><a id="cite-louvain-1" href="#ref-louvain" data-ref="louvain" data-place="연도별 논문 분할" aria-label="참고문헌 7, 연도별 논문 분할">[7]</a></sup> 연도별 Ω의 내부 최솟값 중 양옆과의 차이가 결합 잭나이프 표준오차 이상이고 두 반쪽 표본에서도 재현되는 후보를 추린다. 후보 중 Ω가 최소인 해상도를 선택하고, 후보가 없는 해에는 γ=1의 결과를 제공한다.<sup class="method-cite"><a id="cite-omega-1" href="#ref-omega" data-ref="omega" data-place="연도별 해상도 판정" aria-label="참고문헌 8, 연도별 해상도 판정">[8]</a></sup> 기준 γ=1에서도 희소한 연결과 작은 군집을 걸러 낸다. 인용 기반 배정은 이웃이 둘 이상이고 군집에 논문이 30편 이상일 때 유지한다. 따라서 안정점이 발견돼도 논문 배정 수가 0일 수 있다. 두 분할의 ARI는 양쪽에서 배정된 고유 논문에 대해 계산한다.<sup class="method-cite"><a id="cite-ari-1" href="#ref-ari" data-ref="ari" data-place="연도별 논문 분할의 일치도" aria-label="참고문헌 9, 연도별 논문 분할의 일치도">[9]</a></sup> <a href="../paper-communities/">연도별 논문 군집과 강건성</a></p>
+      <p>고정 연구축은 전체 기간을 사용하고 연도별 군집은 한 해의 인용 관계로 다시 구한다. 키워드 연도모형은 전체 기간의 어휘와 논문별 키워드 선택을 고정하고 그해의 키워드 동시출현망에서 다시 분할한다. 서로 다른 해의 연도별 군집 번호에는 공통된 주제 정체성이 보장되지 않는다.</p>
+    </details>
+    <details><summary>전체 기간 고정 인용망의 문헌 가중치와 지도 좌표</summary>
+      <p>표본에서 3–100편의 논문이 사용한 참고문헌을 남긴다. <var>N</var>은 학습 논문 수, <var>df<sub>r</sub></var>은 문헌 <var>r</var>을 인용한 논문 수다. 각 논문의 인용 벡터에 문헌별 가중치를 곱하고 길이를 1로 맞춘다.</p>
+      <div class="atlas-formula"><span>w<sub>r</sub> = 1 + log((N + 1) / (df<sub>r</sub> + 1))</span></div>
+      <p>남은 참고문헌이 3개 이상인 논문 쌍에서 공유 문헌 2개 이상, 코사인 0.05 이상인 이웃을 논문당 최대 12편 고른다. 어느 한쪽이 고른 연결을 합쳐 가중 Leiden 군집을 구한다.<sup class="method-cite"><a id="cite-leiden-2" href="#ref-leiden" data-ref="leiden" data-place="고정 인용축 분할" aria-label="참고문헌 4, 고정 인용축 분할">[4]</a></sup> 대표 OpenAlex 토픽은 분할을 마친 뒤 이름을 붙일 때 쓴다.</p>
+      <p>세부 군집(γ=8) 사이의 연결 가중치 합을 <var>Wₐᵦ</var>, 각 군집이 다른 군집에 보내는 가중치의 합을 <var>sₐ</var>라 한다. 가장 큰 연결성분에서 군집 간 선의 길이를 −ln(Wₐᵦ/√(sₐsᵦ))로 두고 최단경로 거리 행렬 <var>D</var>를 구했다. 고전적 다차원척도법(MDS)으로 거리 행렬을 좌표로 바꿨다.<sup class="method-cite"><a id="cite-mds-1" href="#ref-mds" data-ref="mds" data-place="최단경로 거리에서 지도 좌표로" aria-label="참고문헌 10, 최단경로 거리에서 지도 좌표로">[10]</a></sup></p>
+      <div class="atlas-formula"><span>J = I − <b>1</b><b>1</b><sup>⊤</sup>/n</span><span>B = −½ J(D ∘ D)J</span></div>
+      <p><var>n</var>은 군집 수, <var>D ∘ D</var>는 원소별 제곱이다. <var>B</var>의 상위 두 고유벡터에 해당 고유값의 양수 부분의 제곱근을 곱했다. 각 논문 좌표는 이웃의 가중 평균 91%와 초기 군집 좌표 9%를 24회 결합해 구했다. 점의 색은 더 넓은 분할(γ=2)이다.</p>
+    </details>
+    <details><summary>의대 교실·진료과와 인용 군집의 일치도</summary>
+      <p>의대 소속 논문만 모아 만든 인용 군집에서 서로 다른 두 논문을 골랐을 때 같은 교실·진료과에 속할 확률을 추정했다. 여러 소속 단위가 확인된 논문은 각 단위에 같은 가중치를 나눴다. 출판연도·캠퍼스 조합·게재 유형이 같은 층 안에서 군집 표지를 999회 섞었다. 게재처까지 같은 경우도 별도로 비교했다.</p>
+      <div class="atlas-formula"><span>p = (1 + ∑<sub>b=1,…,999</sub> 𝟙[Tᵦ ≥ T관측]) / 1,000</span></div>
+      <p>순열 통계량 <var>Tᵦ</var>가 관측 일치율 이상인 횟수에 관측 결과 한 번을 더해 단측 확률을 구했다.<sup class="method-cite"><a id="cite-permutation-1" href="#ref-permutation" data-ref="permutation" data-place="의대 소속 일치도의 순열 검정" aria-label="참고문헌 11, 의대 소속 일치도의 순열 검정">[11]</a></sup> 군집 표지를 섞어도 통계량이 달라지지 않는 층 구성에서는 p값을 비워 둔다.</p>
+    </details>
+  </section>
+  <section id="landscape" tabindex="-1" aria-labelledby="landscape-title">
+    <header><h2 id="landscape-title">학과 유사도·안정점</h2><a data-atlas-nav href="../landscape/">행렬과 군집 흐름 열기</a></header>
+    <p>서로 비슷한 학과들 사이에서 어떤 집단이 반복해서 관측되는가?</p>
+    <ul class="method-items">
+      <li><strong>히트맵 한 칸</strong>은 행과 열에 해당하는 두 학과의 연구축 편수 코사인이다. 1에 가까우면 분야별 구성이 비슷하다. 네트워크에서 선이 생기지 않은 학과 쌍도 비교할 수 있다.</li>
+      <li><strong>해상도 γ</strong>를 0에서 5까지 높이며 집단이 세분되는 모습을 본다. 그림의 γ=0 열은 선택한 범위 전체를 한 묶음으로 표시한다. Ω 계산의 γ=0 기준에는 실제 연결성분을 사용한다. 양의 해상도에서는 가중 Louvain을 200회씩 실행한다.<sup class="method-cite"><a id="cite-louvain-2" href="#ref-louvain" data-ref="louvain" data-place="학과 해상도 탐색" aria-label="참고문헌 7, 학과 해상도 탐색">[7]</a></sup> 양의 γ에서 고립 학과는 회색으로 묶는다. 군집 블록을 가리키거나 누르면 공시 학교·캠퍼스와 학과 명단을 볼 수 있다.</li>
+      <li><strong>안정 후보</strong>는 같은 γ에서 분할을 반복했을 때 이웃한 γ보다 결과가 잘 일치하는 구간의 대표값이다. 표본과 비교 기준에 따라 후보가 없는 해도 있다.</li>
+      <li><strong>띠의 폭</strong>은 한 해 안에서 두 해상도의 집단에 공통으로 든 학과 수다. 교육과정 논문의 그림 3과 비교할 때는 원문의 γ=0.56, 1.12, 1.77을 선택할 수 있다.</li>
+    </ul>
+    <details><summary>반복 분할의 일치도와 교육과정 비교 기준</summary>
+      <p>가중 모듈러리티의 해상도 γ는 관측된 군집 내부 연결과 각 노드의 연결 강도에서 기대하는 내부 연결의 상대적 비중을 조절한다.<sup class="method-cite"><a id="cite-resolution-1" href="#ref-resolution" data-ref="resolution" data-place="해상도가 있는 모듈러리티" aria-label="참고문헌 12, 해상도가 있는 모듈러리티">[12]</a></sup></p>
+      <div class="atlas-formula"><span>Q(γ) = (1/2m) ∑ᵢⱼ [Aᵢⱼ − γ kᵢkⱼ/(2m)] 𝟙[cᵢ = cⱼ]</span></div>
+      <p><var>Aᵢⱼ</var>는 학과 쌍의 연결 가중치, <var>kᵢ</var>는 학과 <var>i</var>의 연결 가중치 합, <var>2m</var>은 전체 학과 연결 강도의 합이다. 각 실행에서 위 값을 높이는 분할 <var>c</var>를 찾고 같은 γ에서 실행 간 일치도를 구했다.</p>
+      <p><var>Aᵢ</var>와 <var>Bᵢ</var>는 두 분할에서 학과 <var>i</var>가 속한 집단이다. 연결된 <var>N</var>개 학과에서 두 집단이 얼마나 겹치는지 평균한다. <var>R</var>회 실행에서 나온 분할로 자기 자신과의 비교(S=1)까지 포함한 <var>R²</var>개 조합을 만든다.<sup class="method-cite"><a id="cite-ecs-1" href="#ref-ecs" data-ref="ecs" data-place="분할 사이의 원소 중심 유사도" aria-label="참고문헌 13, 분할 사이의 원소 중심 유사도">[13]</a></sup><sup class="method-cite"><a id="cite-omega-2" href="#ref-omega" data-ref="omega" data-place="분할 앙상블의 비일관성" aria-label="참고문헌 8, 분할 앙상블의 비일관성">[8]</a></sup></p>
+      <div class="atlas-formula"><span>S(A,B) = (1/N) ∑ᵢ |Aᵢ ∩ Bᵢ| / max(|Aᵢ|, |Bᵢ|)</span><span>Ω(γ) = R² / ∑ₐ∑ᵦ S(Aₐ,Aᵦ)</span></div>
+      <p>γ=0에서 5까지 0.01 간격으로 501개 지점을 비교한다. 양의 γ마다 200개의 분할을 얻는다. Ω가 작을수록 분할이 일치한다. 내부 최솟값과 양옆의 차이가 결합 잭나이프 표준오차 이상이고 두 개의 100회 묶음에서도 γ 차이 0.01 이내로 재현된 후보를 남긴다. 굴곡이 뚜렷한 후보를 최대 3개 표시한다. 선택 해상도는 통과한 전체 후보 중 Ω가 가장 낮은 값이며, 동률이면 작은 γ를 쓴다. 대표 분할은 다른 반복과의 평균 일치도가 가장 높은 실행이다.</p>
+      <p>자연과학·공학만 볼 때는 해당 학과끼리 이웃 순위를 다시 구한다. 연구 지도는 논문 연구축의 편수로, 교육과정 논문은 교과목 학점의 가중 자카드 유사도로 학과를 연결했다.<sup class="method-cite"><a id="cite-curricula-1" href="#ref-curricula" data-ref="curricula" data-place="교육과정 분할과 비교" aria-label="참고문헌 14, 교육과정 분할과 비교">[14]</a></sup> 학과를 양쪽에 모두 연결한 표본에서 조정 랜드 지수(ARI)로 일치도를 구했다.<sup class="method-cite"><a id="cite-ari-2" href="#ref-ari" data-ref="ari" data-place="교육과정과 학과 분할의 일치도" aria-label="참고문헌 9, 교육과정과 학과 분할의 일치도">[9]</a></sup></p>
+    </details>
+  </section>
+  <section id="trends" tabindex="-1" aria-labelledby="trends-title">
+    <header><h2 id="trends-title">연구 흐름</h2><a data-atlas-nav href="../waves/">연구축별 추이 열기</a></header>
+    <p>한 연구 분야에서 매년 몇 편이 나왔고, 전년보다 얼마나 늘거나 줄었는가?</p>
+    <ul class="method-items">
+      <li><strong>선의 높이</strong>는 해당 분야에 배정된 실제 논문 편수다. 같은 모형과 범위에서는 모든 연구축이 공통 세로 눈금을 써서 전국끼리, 학교끼리, 학과끼리 절대량을 비교할 수 있다.</li>
+      <li><strong>오른쪽 수치</strong>는 선택한 연도의 편수와 전년 대비 증감이다. 행을 펼치면 연도별로 연구축 편수, 배정 논문, 전체 소속 논문을 함께 볼 수 있다.</li>
+      <li><strong>0과 빈칸</strong>을 구분한다. 해당 해 다른 축에 배정된 논문이 있지만 이 축에는 없으면 0편이다. 해당 연도 공시나 배정 근거가 없으면 선을 끊는다.</li>
+      <li><strong>연구축 선택</strong>에서 인용 기반과 제목·초록 키워드 기반을 비교한다. 둘 다 1990–2025년 전체에서 구한 축을 고정해 읽는 회고적 추이다. 연도별로 바뀌는 학과 커뮤니티와는 단위가 다르다.</li>
+    </ul>
+    <details><summary>제목·초록 키워드로 연구축을 구하는 방법</summary>
+      <p>1·2단어 표현을 추출하고 제목에 두 배의 빈도 가중치를 준다. 초록이 없으면 제목을 쓴다. 논문마다 TF–IDF가 높은 표현을 최대 8개 남긴다. 함께 나온 논문이 3편 이상인 표현 쌍을 연결한다.</p>
+      <div class="atlas-formula"><span>C<sub>ab</sub> = ∑ᵢ K<sub>ia</sub>K<sub>ib</sub> (a ≠ b)</span></div>
+      <p><var>K<sub>ia</sub></var>는 논문 <var>i</var>에 표현 <var>a</var>가 선택되면 1이다. 동시출현 편수로 가중한 Louvain 분할에서 표현이 4개 이상인 집단을 사용한다. 한 논문에서 표현 2개 이상이 지지하고 가중치 합이 단독 1위인 집단에 배정한다.<sup class="method-cite"><a id="cite-louvain-3" href="#ref-louvain" data-ref="louvain" data-place="키워드 공출현 군집" aria-label="참고문헌 7, 키워드 공출현 군집">[7]</a></sup> 동점이나 근거가 부족한 논문은 미배정으로 둔다.</p>
+      <p>You·Yoon·Kwon·Jung의 키워드 동시출현 접근을 적용했다. 여기서는 사전에 시작어를 정하는 단계를 생략했다.<sup class="method-cite"><a id="cite-keywords-1" href="#ref-keywords" data-ref="keywords" data-place="텍스트 연구축의 출처" aria-label="참고문헌 15, 텍스트 연구축의 출처">[15]</a></sup></p>
+    </details>
+  </section>
+  <section id="periods" tabindex="-1" aria-labelledby="periods-title">
+    <header><h2 id="periods-title">대학·학과별 특화 시기</h2><a data-atlas-nav href="../periods/">특화 시기 열기</a></header>
+    <p>한 분야의 논문이 늘었을 때, 그 대학이나 학과에서 증가한 편수가 같은 분야의 전국 추세를 얼마나 웃돌았는가?</p>
+    <ul class="method-items">
+      <li><strong>비교 단위</strong>는 공시 캠퍼스 또는 캠퍼스 안의 국문 학과명이다. 영산대학교는 대학 단위에서 과거 코드를 통합해 논문을 중복 제거하고, 학과 단위에서는 양산·해운대 캠퍼스를 구별했다.</li>
+      <li><strong>시간 창</strong>은 직전 3년과 이후 3년이다. 2019년으로 표시한 검정은 2014–2016년과 2017–2019년을 비교한다. 여섯 해 모두 공시에 등장한 단위만 검정한다. 학과명이 바뀌면 각 명칭의 연속 관측기간을 따로 센다.</li>
+      <li><strong>전국 기준</strong>은 매 기간 같은 연구축의 전국 고유 논문에서 해당 단위가 참여한 논문을 모두 뺀 편수다. 학과를 검정할 때는 같은 대학의 다른 학과가 단독으로 참여한 논문도 전국 기준에 포함된다.</li>
+      <li><strong>표시 기준</strong>은 실제 편수 증가, 양의 초과 편수, BY 보정 q ≤ 0.05를 모두 만족하는 경우다. 연속해 통과한 종료연도는 한 구간으로 묶고 초과 편수가 가장 큰 창을 정점으로 표시한다. 종료연도끼리는 관측 기간을 공유한다.</li>
+    </ul>
+    <details><summary>초과 편수와 다중비교 검정</summary>
+      <p>직전·현재 3년의 해당 단위 편수를 각각 k₀, k, 그 단위 밖의 편수를 o₀, o로 둔다. o₀와 o가 모두 양수일 때 검정한다.</p>
+      <div class="atlas-formula"><span>기대 편수 E = k₀ × o / o₀</span><span>초과 편수 = k − E</span></div>
+      <p>단측 Fisher 정확검정은 현재의 표본 안팎 편수 (k, o)와 직전 편수 (k₀, o₀)를 비교한다.<sup class="method-cite"><a id="cite-exact-1" href="#ref-exact" data-ref="exact" data-place="특화 시기의 편수 검정" aria-label="참고문헌 16, 특화 시기의 편수 검정">[16]</a></sup> 인용·키워드와 학술대회 포함·제외의 조합별로 전국의 두 분석 단위, 모든 축과 종료연도를 한 검정군에 넣고 Benjamini–Yekutieli 방식으로 보정했다.<sup class="method-cite"><a id="cite-by-1" href="#ref-by" data-ref="by" data-place="다중비교 보정" aria-label="참고문헌 17, 다중비교 보정">[17]</a></sup> 현재 편수가 0인 적격 창도 검정 수에 포함했다.</p>
+      <div class="atlas-formula"><span>H<sub>M</sub> = ∑<sub>h=1,…,M</sub> 1/h</span><span>q<sub>(i)</sub> = min{1, min<sub>j≥i</sub> [M H<sub>M</sub> p<sub>(j)</sub>/j]}</span></div>
+      <p><var>M</var>은 한 검정군의 전체 적격 검정 수이고, <var>p<sub>(j)</sub></var>는 작은 값부터 정렬한 j번째 단측 확률이다. 대학·학과 단위의 검정은 당시 공시 단위의 연속 관측을 사용한다. 통합 경과 연도의 학교 전체 탐색 화면과 분석 단위가 다를 수 있다.</p>
+      <p>공시된 학과가 해당 해에 낸 것으로 연결된 논문이 없으면 관측 편수를 0으로 센다. 소속 표기의 누락, 개편, 공동연구 규모의 변화는 관측 편수에 영향을 준다. 증가 구간만으로 연구자 채용이나 학과 개명의 효과를 식별할 수는 없다.</p>
+    </details>
+  </section>
+  <section id="references" aria-labelledby="references-title" tabindex="-1">
+    <h2 id="references-title">참고문헌</h2>
+    <p>본문의 인용 번호를 가리키거나 누르면 서지정보와 인용 이유가 열린다. 각 항목의 인용 위치를 선택하면 해당 수식이나 방법 설명으로 돌아간다. 분석에서 정한 표본·임계값·반복 횟수는 각 방법의 본문에 적었다.</p>
+    <ol class="method-ref-list"><li id="ref-academy" tabindex="-1">
+            <p class="ref-biblio">한국대학교육협의회 대학정보공시센터. <cite>대학알리미 학교별 학부 학과·전공 편제 공시</cite>. 2014–2025년 연도별 공시 자료 (2014–2025). <a href="https://academyinfo.go.kr/index.do?lang=en">자료 원문</a></p>
+            <dl><dt>참고한 점</dt><dd>출판연도마다 학교·캠퍼스·단과대·학과명과 계열을 확인할 수 있다.</dd><dt>인용 이유</dt><dd>학교명이 같아도 당시의 캠퍼스와 학과 공시 여부가 달라질 수 있어, 논문 소속을 연결하는 기준 연도를 정하는 데 사용했다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-academy-1">공시 표본</a></dd></dl></li>
+<li id="ref-openalex" tabindex="-1">
+            <p class="ref-biblio">J. Priem, H. Piwowar, R. Orr. <cite>OpenAlex: A fully-open index of scholarly works, authors, venues, institutions, and concepts</cite>. arXiv, 2205.01833 (2022). <a href="https://doi.org/10.48550/arXiv.2205.01833">DOI 10.48550/arXiv.2205.01833</a></p>
+            <dl><dt>참고한 점</dt><dd>논문·저자·기관·게재처를 식별자로 연결하는 서지 데이터의 구조를 설명한다.</dd><dt>인용 이유</dt><dd>논문 ID를 중복 제거의 단위로 삼고, 서지와 인용의 관측 범위를 해석하는 근거다. 학과명 대조와 의대 소속 복원은 이 연구의 절차다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-openalex-1">서지 표본</a></dd></dl></li>
+<li id="ref-cos" tabindex="-1">
+            <p class="ref-biblio">G. Salton, C. Buckley. <cite>Term-weighting approaches in automatic text retrieval</cite>. Information Processing &amp; Management 24(5), 513–523 (1988). <a href="https://doi.org/10.1016/0306-4573(88)90021-0">DOI 10.1016/0306-4573(88)90021-0</a></p>
+            <dl><dt>참고한 점</dt><dd>문서 내 빈도, 문서집합 빈도, 벡터 길이 정규화를 결합한 가중 방식과 내적 유사도를 다룬다.</dd><dt>인용 이유</dt><dd>논문을 참고문헌 벡터로 나타내 가중 코사인을 구하고, 학과별 연구축 편수 벡터의 방향을 비교하는 수식의 배경이다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-cos-1">학과 사이 연결선의 가중치</a> · <a href="#cite-cos-2">TF–IDF 코사인</a> · <a href="#cite-cos-3">두 논문의 공유 인용 유사도</a></dd></dl></li>
+<li id="ref-leiden" tabindex="-1">
+            <p class="ref-biblio">V. A. Traag, L. Waltman, N. J. van Eck. <cite>From Louvain to Leiden: guaranteeing well-connected communities</cite>. Scientific Reports 9, 5233 (2019). <a href="https://doi.org/10.1038/s41598-019-41695-z">DOI 10.1038/s41598-019-41695-z</a></p>
+            <dl><dt>참고한 점</dt><dd>Leiden의 군집 정제 단계와 연결성 성질을 제시한다.</dd><dt>인용 이유</dt><dd>고정 인용축과 학과 기본 네트워크의 가중 군집 알고리즘을 특정한다. 이 연구의 최소 군집 크기와 해상도 값은 별도로 정했다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-leiden-1">학과 기본 네트워크</a> · <a href="#cite-leiden-2">고정 인용축 분할</a></dd></dl></li>
+<li id="ref-couple" tabindex="-1">
+            <p class="ref-biblio">M. M. Kessler. <cite>Bibliographic coupling between scientific papers</cite>. American Documentation 14(1), 10–25 (1963). <a href="https://doi.org/10.1002/asi.5090140103">DOI 10.1002/asi.5090140103</a></p>
+            <dl><dt>참고한 점</dt><dd>두 논문이 같은 참고문헌을 인용할 때 서지결합이 생긴다고 정의한다.</dd><dt>인용 이유</dt><dd>이 지도에서 논문 사이에 선이 생기는 근거다. 연도별 IDF와 상위 이웃 제한은 여기에 추가한 절차다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-couple-1">논문 간 연결</a></dd></dl></li>
+<li id="ref-idf" tabindex="-1">
+            <p class="ref-biblio">K. Spärck Jones. <cite>A statistical interpretation of term specificity and its application in retrieval</cite>. Journal of Documentation 28(1), 11–21 (1972). <a href="https://doi.org/10.1108/eb026526">DOI 10.1108/eb026526</a></p>
+            <dl><dt>참고한 점</dt><dd>문서집합에서 드물게 등장하는 표현의 일치에 더 높은 정보 가중치를 두는 근거를 제시한다.</dd><dt>인용 이유</dt><dd>표현을 참고문헌 ID로 대응시켜 드문 공유 인용의 기여를 높였다. 연도별 한국 STEMM 인용논문을 분모로 고정한 것과 +1 평활은 이 분석의 정의다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-idf-1">연도별 정보 가중치</a></dd></dl></li>
+<li id="ref-louvain" tabindex="-1">
+            <p class="ref-biblio">V. D. Blondel, J.-L. Guillaume, R. Lambiotte, E. Lefebvre. <cite>Fast unfolding of communities in large networks</cite>. Journal of Statistical Mechanics: Theory and Experiment 2008(10), P10008 (2008). <a href="https://doi.org/10.1088/1742-5468/2008/10/P10008">DOI 10.1088/1742-5468/2008/10/P10008</a></p>
+            <dl><dt>참고한 점</dt><dd>가중 네트워크에서 노드를 이동하고 군집을 압축해 모듈러리티를 최적화하는 다단계 절차를 제안한다.</dd><dt>인용 이유</dt><dd>키워드망·연도별 논문망·학과의 해상도 탐색에서 사용한 Louvain 분할의 출처다. 반복 횟수와 후보 선택 규칙은 이 분석에서 정했다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-louvain-1">연도별 논문 분할</a> · <a href="#cite-louvain-2">학과 해상도 탐색</a> · <a href="#cite-louvain-3">키워드 공출현 군집</a></dd></dl></li>
+<li id="ref-omega" tabindex="-1">
+            <p class="ref-biblio">D. Lee, S. H. Lee, B. J. Kim, H. Kim. <cite>Consistency landscape of network communities</cite>. Physical Review E 103(5), 052306 (2021). <a href="https://doi.org/10.1103/PhysRevE.103.052306">DOI 10.1103/PhysRevE.103.052306</a></p>
+            <dl><dt>참고한 점</dt><dd>제II.B절의 식 (1)–(2)는 같은 해상도에서 반복한 분할의 원소 중심 유사도를 평균하여 군집 비일관성 Ω를 정의한다.</dd><dt>인용 이유</dt><dd>γ에 따른 Ω의 국소 최솟값으로 재현되는 해상도를 찾는 근거다. 절반 표본 검산, 표준오차 기준, 동률 처리와 대표 분할 선택은 이 연구의 판정 규칙이다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-omega-1">연도별 해상도 판정</a> · <a href="#cite-omega-2">분할 앙상블의 비일관성</a></dd></dl></li>
+<li id="ref-ari" tabindex="-1">
+            <p class="ref-biblio">L. Hubert, P. Arabie. <cite>Comparing partitions</cite>. Journal of Classification 2, 193–218 (1985). <a href="https://doi.org/10.1007/BF01908075">DOI 10.1007/BF01908075</a></p>
+            <dl><dt>참고한 점</dt><dd>두 분할에 속한 원소쌍의 일치를 우연히 기대되는 일치 수준에 대해 보정한다.</dd><dt>인용 이유</dt><dd>학술대회 포함 여부나 시드가 달라질 때 같은 논문들의 분할을 비교하고, 교육과정과 연구 분할의 일치도를 읽는 데 사용했다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-ari-1">연도별 논문 분할의 일치도</a> · <a href="#cite-ari-2">교육과정과 학과 분할의 일치도</a></dd></dl></li>
+<li id="ref-mds" tabindex="-1">
+            <p class="ref-biblio">W. S. Torgerson. <cite>Multidimensional Scaling: I. Theory and Method</cite>. Psychometrika 17(4), 401–419 (1952). <a href="https://doi.org/10.1007/BF02288916">DOI 10.1007/BF02288916</a></p>
+            <dl><dt>참고한 점</dt><dd>대상 간 거리에서 좌표를 복원하는 고전적 다차원척도법을 제시한다.</dd><dt>인용 이유</dt><dd>은하 지도에서 군집 간 거리의 제곱을 이중 중심화해 2차원 좌표를 얻는 단계에 사용했다. 거리 변환과 24회 이웃 평활은 이 지도의 구현이다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-mds-1">최단경로 거리에서 지도 좌표로</a></dd></dl></li>
+<li id="ref-permutation" tabindex="-1">
+            <p class="ref-biblio">B. Phipson, G. K. Smyth. <cite>Permutation P-values Should Never Be Zero: Calculating Exact P-values When Permutations Are Randomly Drawn</cite>. Statistical Applications in Genetics and Molecular Biology 9(1) (2010). <a href="https://doi.org/10.2202/1544-6115.1585">DOI 10.2202/1544-6115.1585</a></p>
+            <dl><dt>참고한 점</dt><dd>무작위로 뽑은 순열과 관측값을 함께 사용해 몬테카를로 순열 검정의 꼬리확률을 계산한다.</dd><dt>인용 이유</dt><dd>교실·진료과의 관측 일치율과 999회 무작위 순열의 일치율을 비교하는 단측 p값에 사용했다. 어떤 소속·연도끼리 섞을지는 이 연구에서 정했다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-permutation-1">의대 소속 일치도의 순열 검정</a></dd></dl></li>
+<li id="ref-resolution" tabindex="-1">
+            <p class="ref-biblio">J. Reichardt, S. Bornholdt. <cite>Statistical mechanics of community detection</cite>. Physical Review E 74, 016110 (2006). <a href="https://doi.org/10.1103/PhysRevE.74.016110">DOI 10.1103/PhysRevE.74.016110</a></p>
+            <dl><dt>참고한 점</dt><dd>관측한 네트워크 연결과 기준 모형의 기대 연결을 해상도 매개변수 γ로 비교하는 군집 목적함수를 제시했다.</dd><dt>인용 이유</dt><dd>여기서는 노드 연결 강도를 보존하는 기준 모형을 썼다. γ의 역할과 분할을 실제로 찾는 알고리즘의 출처를 각각 밝힌다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-resolution-1">해상도가 있는 모듈러리티</a></dd></dl></li>
+<li id="ref-ecs" tabindex="-1">
+            <p class="ref-biblio">A. J. Gates, I. B. Wood, W. P. Hetrick, Y.-Y. Ahn. <cite>Element-centric clustering comparison unifies overlaps and hierarchy</cite>. Scientific Reports 9, 8574 (2019). <a href="https://doi.org/10.1038/s41598-019-44892-y">DOI 10.1038/s41598-019-44892-y</a></p>
+            <dl><dt>참고한 점</dt><dd>각 원소가 다른 원소들과 맺는 군집 소속 관계로 두 분할을 비교한다.</dd><dt>인용 이유</dt><dd>군집 번호가 달라도 같은 논문·학과의 이웃 소속이 유지되는지 평가하는 ECS의 근거다. 여기서는 서로 겹치지 않는 평면 분할로 단순화한 식을 쓴다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-ecs-1">분할 사이의 원소 중심 유사도</a></dd></dl></li>
+<li id="ref-curricula" tabindex="-1">
+            <p class="ref-biblio">G. Gim, J. Yun, S. H. Lee. <cite>Quantifying interdisciplinary synergy in higher STEM education</cite>. EPJ Data Science 14, 56 (2025). <a href="https://doi.org/10.1140/epjds/s13688-025-00566-6">DOI 10.1140/epjds/s13688-025-00566-6</a></p>
+            <dl><dt>참고한 점</dt><dd>제3절·그림 3과 부록 C는 교육과정 유사도로 학과를 연결하고 해상도에 따른 분할을 비교한다.</dd><dt>인용 이유</dt><dd>공개된 2024년 교과목 자료로 분할을 재구성해 연구 유사도 군집과 비교했다. γ=0.56, 1.12, 1.77은 원문 그림과의 공통 비교점이다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-curricula-1">교육과정 분할과 비교</a></dd></dl></li>
+<li id="ref-keywords" tabindex="-1">
+            <p class="ref-biblio">T. You, J. Yoon, O.-H. Kwon, W.-S. Jung. <cite>Tracing the evolution of physics with a keyword co-occurrence network</cite>. Journal of the Korean Physical Society 78(3), 236–243 (2021). <a href="https://doi.org/10.1007/s40042-020-00051-5">DOI 10.1007/s40042-020-00051-5</a></p>
+            <dl><dt>참고한 점</dt><dd>물리학 문헌의 키워드 동시출현망, 전문가가 지정한 시작어, 시기별 분석을 결합해 분야 변화를 추적했다.</dd><dt>인용 이유</dt><dd>한 논문 안에서 함께 등장하는 키워드를 연결하는 방법을 참고했다. 이 연구는 제목·초록의 TF–IDF 표현을 골라 사전 시작어 없이 분할한다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-keywords-1">텍스트 연구축의 출처</a></dd></dl></li>
+<li id="ref-exact" tabindex="-1">
+            <p class="ref-biblio">A. Agresti. <cite>A Survey of Exact Inference for Contingency Tables</cite>. Statistical Science 7(1), 131–153 (1992). <a href="https://doi.org/10.1214/ss/1177011454">DOI 10.1214/ss/1177011454</a></p>
+            <dl><dt>참고한 점</dt><dd>주변합을 고정한 분할표에서 초기하분포로 정확 확률을 계산하는 조건부 추론을 설명한다.</dd><dt>인용 이유</dt><dd>단위 안팎의 직전·현재 3년 편수로 단측 Fisher 정확검정을 계산하는 근거다. 비교 창의 길이와 효과량의 정의는 이 연구의 선택이다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-exact-1">특화 시기의 편수 검정</a></dd></dl></li>
+<li id="ref-by" tabindex="-1">
+            <p class="ref-biblio">Y. Benjamini, D. Yekutieli. <cite>The control of the false discovery rate in multiple testing under dependency</cite>. The Annals of Statistics 29(4), 1165–1188 (2001). <a href="https://doi.org/10.1214/aos/1013699998">DOI 10.1214/aos/1013699998</a></p>
+            <dl><dt>참고한 점</dt><dd>임의의 의존 구조에서 조화합을 사용해 거짓발견율을 제어하는 다중검정 절차를 제시한다.</dd><dt>인용 이유</dt><dd>겹치는 기간과 같은 논문을 공유하는 학교·학과 검정을 함께 보정할 때 사용했다. 검정군은 분석 모형과 학술대회 포함 여부별로 구성했다.</dd>
+            <dt>인용 위치</dt><dd class="ref-context"><a href="#cite-by-1">다중비교 보정</a></dd></dl></li></ol>
+  </section>
+  <footer class="method-source"><a href="https://www.pantone.com/color-of-the-year-2023-countdown-archived">그래프 색상 참고 · Pantone</a> · <a href="../physics.html">이전 물리학 분석 자료</a> · <a href="https://www.krds.go.kr/html/site/component/component_03_05.html">디자인 출처 · 대한민국 디자인시스템(KRDS)</a></footer>
+</article>
+</div>
+</main><footer class="atlas-footer"><div class="atlas-wrap"><a data-atlas-nav href=".././">STEMM research wave</a><div><a href="../methods/">자료 출처</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></div></footer></body></html>

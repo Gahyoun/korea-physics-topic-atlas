@@ -1,0 +1,78 @@
+.med-finding {
+  padding: 14px 18px;
+  border-left: 3px solid #6579ab;
+  background: linear-gradient(105deg, #edf2fa, #f6f3fa);
+}
+
+.med-table-wrap { margin: 12px 0; overflow-x: auto; }
+.med-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .94rem;
+  font-variant-numeric: tabular-nums;
+}
+.med-table-wrap caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.med-table-wrap th, .med-table-wrap td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+}
+.med-table-wrap thead { background: #f3f5fa; color: #42536e; }
+.med-table-wrap th:first-child, .med-table-wrap td:first-child,
+.med-table-wrap .med-specialties { text-align: left; }
+.med-specialties { color: #41516b; }
+.med-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+.med-section-head h2 { margin: 0; }
+.med-section-head label { color: var(--muted); font-size: .9rem; }
+.med-section-head select, .med-unit-controls :is(select,input), #status button {
+  margin-left: 6px;
+  padding: 7px 9px;
+  background: white;
+  color: var(--ink);
+  border: 1px solid #9daac0;
+  border-radius: 5px;
+}
+#status:empty { display: none; }
+.med-download, .med-unit-controls { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.med-download { margin: 24px 0; }
+#more-examples summary, #heat-numbers summary, #annual summary { cursor: pointer; color: var(--indigo); }
+.med-heat-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 16px 0 4px; font-size: .85rem; color: var(--muted); }
+.med-heat-scale i { height: 9px; width: 95px; border: 1px solid var(--rule); border-radius: 5px; background: linear-gradient(to right,#f5f7fb,#0f4c81); }
+.med-heat-scale span:last-child { padding-left: 5px; }
+#heat-matrix table { width: max-content; min-width: 76%; border-collapse: separate; border-spacing: 2px; }
+#heat-matrix th, #heat-matrix td { border: 0; padding: 0; text-align: center; }
+#heat-matrix th { padding: 4px; }
+#heat-matrix thead th { font-size: .81rem; }
+#heat-matrix tbody th, #heat-matrix thead th:first-child { text-align: left; }
+#heat-matrix tbody th { font-size: .87rem; padding-right: 10px; }
+#heat-matrix button { cursor: pointer; width: 100%; min-width: 47px; padding: 5px 9px; border: 0; border-radius: 3px; font-variant-numeric: tabular-nums; font-size: .86rem; }
+#heat-matrix button:is(:focus-visible,:hover),#heat-matrix button[aria-pressed="true"] { outline: 2px solid #38476d; outline-offset: -2px; }
+.med-heat-read { min-height: 1.6em; color: #34476b; font-weight: bold; }
+.med-unit-controls { color: var(--muted); font-size: .9rem; margin-top: 12px; }
+.med-specialties small { display: block; margin-top: 4px; color: var(--muted); }
+.med-probability {
+  display: block; position: relative; min-width: 65px; max-width: 190px;
+  height: 2px; background: #d5dce7; margin: 0 auto;
+}
+.med-key, .med-probability i {
+  display: inline-block; width: 9px; height: 9px; border: 2px solid #55679a;
+}
+.med-probability i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.med-key.observed, .med-probability .observed { background: #55679a; border-radius: 50%; }
+.med-key.expected, .med-probability .expected { background: white; border-color: #9b2344; rotate: 45deg; }
+.med-probability .expected { rotate: none; transform: translate(-50%, -50%) rotate(45deg); }
+@media (max-width: 650px) {
+  .med-table-wrap th, .med-table-wrap td { padding: 8px 6px; }
+  .med-table-wrap table { font-size: .85rem; }
+  .med-table-wrap th { min-width: 3.8rem; }
+}
