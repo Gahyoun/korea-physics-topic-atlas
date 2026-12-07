@@ -115,7 +115,7 @@ def main(source, dest):
     refs = [('Kessler (1963), 서지결합', 'https://doi.org/10.1002/asi.5090140103'),
             ('Traag 외 (2019), Leiden', 'https://www.nature.com/articles/s41598-019-41695-z')]
     build_subpages(source, dest, methods, refs, labels_head, labels_rows)
-    (dest/'index.html').write_text(template, encoding='utf-8')
+    (dest/'physics.html').write_text(template, encoding='utf-8')
     report = ['# 한국 물리학 연구 흐름', '',
               '2014–2025년 논문 27,053편의 참고문헌으로 58개 연구 군집을 찾았다. 국내 물리학계열 학과에서 관측된 전국 연구 주제의 분포와 대학별 분야 논문의 편수 변화를 비교했다.',
               '', '[대학별 연도별 그래프](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/) · [전국 그림](national-waves.pdf) · [58개 대학 그림](schools.zip)',
@@ -135,7 +135,7 @@ def main(source, dest):
     for k,v in methods:
         report.extend([f'### {k}', '', v, ''])
     report += [' · '.join(f'[{title}]({url})' for title,url in refs), '',
-               '[서지결합·Leiden 식과 원 논문](methods/#citation-model) · [학교·연도별 집계](annual.csv) · [군집별 해석 근거](labels.json) · [모형 민감도](stability.csv) · [학교별 편수 증가 구간](periods/) · [전체 적격 비교](period-tests.csv.gz)', '']
+               '[서지결합·Leiden 식과 원 논문](physics-methods/#citation-model) · [학교·연도별 집계](annual.csv) · [군집별 해석 근거](labels.json) · [모형 민감도](stability.csv) · [학교별 편수 증가 구간](periods/) · [전체 적격 비교](period-tests.csv.gz)', '']
     (dest/'report.md').write_text('\n'.join(report), encoding='utf-8')
 
 

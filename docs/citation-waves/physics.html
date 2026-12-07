@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="국내 물리학계열 학과의 논문이 공유한 참고문헌을 분석해 대학별 연구 분야와 그 변화 시기를 비교합니다.">
+<title>한국 물리학 연구 흐름</title>
+<link rel="icon" href="../assets/waves-mark.svg?v=circle" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/krds_tokens.css"><link rel="stylesheet" href="waves.css?v=fields-2">
+<link rel="stylesheet" href="school-search.css"><link rel="stylesheet" href="sections.css">
+<script>if(location.hash==="#findings" || ["#method","#methods"].includes(location.hash)){location.replace((location.hash==="#findings"?"periods/":"physics-methods/")+location.search);}</script>
+<script src="school-search.js?v=fields-2" defer></script>
+<link rel="stylesheet" href="paper-list.css?v=fields-2">
+<script src="paper-list.js?v=fields-2" defer></script>
+<script src="waves.js?v=fields-2" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">본문 바로가기</a>
+<header><div class="wrap top"><a class="brand" href="physics.html"><img src="../assets/waves-mark.svg?v=circle" alt="" width="32" height="32">한국 물리학 연구 흐름</a><nav aria-label="이 화면의 메뉴"><a href="physics.html" aria-current="page">연구 흐름</a><a href="periods/">대학별 특화 시기</a><a href="physics-methods/">자료와 방법</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="intro"><div><p class="eyebrow">물리학계열 학부 · 2014–2026</p><h1>한국 물리학 연구 흐름</h1><p class="lede">같은 문헌을 인용한 논문은 어떤 연구 분야로 모일까? 논문들의 참고문헌에서 분야를 찾고, 대학마다 어느 시기에 어떤 분야를 많이 연구했는지 비교했다.</p></div>
+<dl id="scope" class="scope"><div><dt>물리학계열 대학</dt><dd>58곳</dd></div><div><dt>고유 논문</dt><dd>29,113편</dd></div><div><dt>참고문헌 군집</dt><dd>58개</dd></div></dl></div>
+<section id="waves" class="wave-section" aria-labelledby="waves-title">
+<div class="section-head"><h2 id="waves-title">분야별 연구 흐름</h2><a href="national-waves.pdf" download>전국 그림 PDF ↓</a></div>
+<p class="lead-note">연도에 마우스를 올리면 당시 교명·학과명을, 그래프를 누르면 그해의 논문 제목·학술지·DOI를 볼 수 있다.</p>
+<div id="loading" role="status">학교별 집계를 불러오는 중입니다.</div>
+<div id="interactive" hidden>
+<div class="filters"><fieldset id="modeGroup"><legend>비교 방향</legend><div class="switch"><label><input type="radio" name="mode" value="school" checked><span>대학에서 분야 보기</span></label><label><input type="radio" name="mode" value="field"><span>분야에서 대학 보기</span></label></div></fieldset>
+<div id="schoolLabel" class="school-picker">
+<label id="schoolCaption" for="school">대학 검색</label><select id="school"></select>
+<div id="schoolSearchUI" hidden>
+<div class="school-query"><input id="schoolSearch" role="combobox" type="text" autocomplete="off" spellcheck="false" placeholder="대학명·학과명 (예: 2024 반도체물리학과)" aria-autocomplete="list" aria-expanded="false" aria-controls="schoolMatches"><button type="button" id="schoolToggle" aria-label="대학 목록 열기" aria-controls="schoolMatches" aria-expanded="false" tabindex="-1"><span aria-hidden="true"></span></button></div>
+<div id="schoolPopup" class="school-popup" hidden><ul id="schoolMatches" role="listbox" aria-label="대학 검색 결과"></ul><p id="schoolEmpty" hidden>일치하는 대학이 없습니다.</p></div>
+<span id="schoolSearchStatus" class="school-sr" role="status" aria-live="polite" aria-atomic="true"></span>
+</div></div><label>물리학회 분야<select id="division"></select></label><label class="check" id="secondaryLabel" hidden><input type="checkbox" id="secondary" checked>겸분야 포함</label><label id="topicLabel" hidden>세부 인용 군집<select id="topic"></select></label>
+<label class="check"><input type="checkbox" id="partial">2026년 부분 자료</label></div>
+<figure class="wave-card"><figcaption><h3 id="chart-title"></h3><p id="chart-summary"></p></figcaption>
+<div class="chart-controls"><label>읽을 연도 <select id="year"></select></label><button id="showAll" aria-pressed="false">전체 보기</button><div class="sort-controls"><label>오른쪽 값 정렬 <select id="sortBy"><option value="period">기본 순서</option><option value="share">전국 분야 기여율 (%)</option><option value="excess">특화 초과 편수 (편)</option><option value="count">논문 수 (편)</option></select></label><button id="sortDirection" type="button" data-direction="desc">↓ 큰 값부터</button></div></div>
+<div id="schoolYearNames" class="year-names" hidden></div>
+<div id="chart" role="group" aria-label="연구 분야와 학교의 연도별 연구 흐름"></div><p id="chart-note" class="caption"></p><div class="downloads"><a href="physics-methods/#journals">저널별 군집과 OpenAlex 주제</a></div>
+</figure>
+<details id="tableSection"><summary>현재 그래프의 연도별 수치 표</summary><div tabindex="0" class="table-scroll" role="region" aria-label="선택한 시계열 표"><table id="chartTable"></table></div></details>
+</div><noscript><p>전국 그림과 학교·연도별 집계는 아래에서 내려받을 수 있습니다.</p><img class="fallback" src="national-waves.png" alt="인용 군집별 전국 논문 편수의 연도별 변화"></noscript>
+</section>
+<section aria-labelledby="nat-title"><h2 id="nat-title">전국 인용 군집별 논문 수와 비중</h2><p class="lead-note">비중의 분모는 해당 3년간 전국 물리학계열에서 관측한 고유 논문 수다. 논문 한 편은 최대 한 군집에 배정되지만, 같은 주제를 연구한 논문은 여러 군집에 걸쳐 있다.</p><div class="table-scroll" tabindex="0" role="region" aria-label="전국 두 시기 비교"><table><thead><tr><th scope="col">인용 군집</th><th scope="col">2014–2016</th><th scope="col">2023–2025</th><th scope="col">비중 변화</th></tr></thead><tbody><tr><td>C01 · 단층 전이금속 칼코게나이드·2차원 반도체</td><td>147/6,282 (2.3%)</td><td>396/7,246 (5.5%)</td><td>+3.13%p</td></tr><tr><td>C05 · 은하 분광 탐사·관측 우주론</td><td>134/6,282 (2.1%)</td><td>362/7,246 (5.0%)</td><td>+2.86%p</td></tr><tr><td>C02 · 그래핀 소재·소자와 다층 전자구조</td><td>400/6,282 (6.4%)</td><td>211/7,246 (2.9%)</td><td>-3.46%p</td></tr><tr><td>C14 · 통계물리 · 복잡망의 퍼콜레이션과 임계현상</td><td>169/6,282 (2.7%)</td><td>217/7,246 (3.0%)</td><td>+0.30%p</td></tr></tbody></table></div></section>
+<div class="downloads"><a href="annual.csv" download>학교·연도별 집계 CSV ↓</a><a href="national-waves.png" download>전국 그림 PNG ↓</a><a href="schools.zip" download>대학별 그림 ZIP ↓</a></div>
+</main>
+<dialog id="paperDialog" aria-labelledby="paperTitle" aria-describedby="paperSelection">
+  <div class="paper-panel">
+    <div class="paper-head">
+      <div><h2 id="paperTitle">논문 목록</h2><p id="paperSelection"></p></div>
+      <button type="button" id="paperClose" autofocus>닫기</button>
+    </div>
+    <div class="paper-info">
+      <p id="paperDepartments" hidden></p>
+      <p id="paperStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+      <button type="button" id="paperRetry" hidden>다시 불러오기</button>
+    </div>
+    <div id="paperScroll" class="paper-scroll" tabindex="0" role="region" aria-label="논문 제목·학술지·DOI" hidden>
+      <ol id="paperItems"></ol>
+    </div>
+    <nav id="paperPager" class="paper-pager" aria-label="논문 목록 페이지" hidden>
+      <button type="button" id="paperPrev">이전</button>
+      <span id="paperPage"></span>
+      <button type="button" id="paperNext">다음</button>
+    </nav>
+  </div>
+</dialog>
+<div id="nameTip" class="name-tip" role="tooltip" hidden></div><footer><div class="wrap"><a href="physics.html">한국 물리학 연구 흐름</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></footer>
+</body></html>

@@ -20,13 +20,13 @@ def probability(value):
 
 
 def shell(key,title,intro,body,script=''):
-    nav=[('waves','../','연구 흐름'),('periods','../periods/','대학별 특화 시기'),('methods','../methods/','자료와 방법')]
+    nav=[('waves','../physics.html','연구 흐름'),('periods','../periods/','대학별 특화 시기'),('methods','../physics-methods/','자료와 방법')]
     links=''.join('<a href="'+url+'"'+(' aria-current="page"' if page==key else '')+'>'+lab+'</a>' for page,url,lab in nav)
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{txt(title)} · 한국 물리학 연구 흐름</title><meta name="description" content="{txt(intro)}">
 <link rel="icon" href="../../assets/waves-mark.svg?v=circle" type="image/svg+xml"><link rel="stylesheet" href="../../assets/krds_tokens.css">
 <link rel="stylesheet" href="../waves.css"><link rel="stylesheet" href="../sections.css">{script}</head>
-<body class="subpage {key}-page"><a href="#main" class="skip">본문 바로가기</a><header><div class="wrap top"><a class="brand" href="../"><img src="../../assets/waves-mark.svg?v=circle" width="32" height="32" alt="">한국 물리학 연구 흐름</a><nav aria-label="연구 지도 메뉴">{links}</nav></div></header>
+<body class="subpage {key}-page"><a href="#main" class="skip">본문 바로가기</a><header><div class="wrap top"><a class="brand" href="../physics.html"><img src="../../assets/waves-mark.svg?v=circle" width="32" height="32" alt="">한국 물리학 연구 흐름</a><nav aria-label="연구 지도 메뉴">{links}</nav></div></header>
 <main class="wrap" id="main"><div class="sub-intro"><h1>{txt(title)}</h1><p>{txt(intro)}</p></div>{body}</main>
 <footer><div class="wrap"><a href="../">연구 흐름</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></footer></body></html>'''
 
@@ -149,7 +149,7 @@ def period_page(sig,labels,fields,palette,all_schools):
     for z in ordered:parts.append(episode(z,series[(z['school'],z['cluster'])],names[z['cluster']],which[z['cluster']],palette[z['cluster']]))
     parts.append(f'''</div><p id="periodEmpty" hidden>선택한 범위에서 보정 기준을 통과한 구간이 없습니다.</p>
 <nav id="periodPager" aria-label="특화 구간 목록 페이지" hidden><button id="periodPrev" type="button">이전</button><span id="periodPage"></span><button id="periodNext" type="button">다음</button></nav>
-<p class="ep-hint">학교별·군집별 6년 비교 {m["eligible_tests"]:,}건에 단측 Fisher 검정과 BY 보정을 적용했다. 논문 편수의 변화는 연구 주제에 새로 들어온 연구자, 협업 규모, 기존 구성원의 출판 활동을 함께 반영할 수 있다. <a href="../methods/#testing">비교 기간과 검정 방법</a></p></section>''')
+<p class="ep-hint">학교별·군집별 6년 비교 {m["eligible_tests"]:,}건에 단측 Fisher 검정과 BY 보정을 적용했다. 논문 편수의 변화는 연구 주제에 새로 들어온 연구자, 협업 규모, 기존 구성원의 출판 활동을 함께 반영할 수 있다. <a href="../physics-methods/#testing">비교 기간과 검정 방법</a></p></section>''')
     return ''.join(parts)
 
 
@@ -161,7 +161,7 @@ def build_subpages(source,dest,methods,refs,label_heads,label_rows):
         return load(dest/name)
     f=publish('kps-fields.json');sig=publish('significant-periods.json')
     w=load(source/'school_waves.json');labels=load(source/'labels.json');palette=load(source/'palette.json')
-    for sub in ['periods','methods','waves']:(dest/sub).mkdir(exist_ok=True)
+    for sub in ['periods','physics-methods','waves']:(dest/sub).mkdir(exist_ok=True)
     body=period_page(sig,labels,f,palette,sorted(s['school'] for s in w['schools']))
     template=Path(__file__).with_name('index.template.html').read_text()
     dialog_start=template.index('<dialog id="paperDialog"')
@@ -169,7 +169,7 @@ def build_subpages(source,dest,methods,refs,label_heads,label_rows):
     assets='<link rel="stylesheet" href="../paper-list.css"><script src="../paper-list.js" defer></script><script src="../periods.js" defer></script>'
     (dest/'periods/index.html').write_text(shell('periods','대학별 특화 시기','같은 분야에서 다른 대학의 변화보다 더 많은 논문이 나온 시기를 편수로 비교했다.',body,assets))
     body=methodology(f,methods,refs,label_heads,label_rows,sig['meta'],load(source/'model_audit.json'))
-    (dest/'methods/index.html').write_text(shell('methods','자료와 방법','물리학과 소속 논문을 연결한 기준과 참고문헌 군집, 학교 간 비교 방법을 정리했다.',body,'<script src="../journals.js" defer></script>'))
+    (dest/'physics-methods/index.html').write_text(shell('methods','자료와 방법','물리학과 소속 논문을 연결한 기준과 참고문헌 군집, 학교 간 비교 방법을 정리했다.',body,'<script src="../journals.js" defer></script>'))
     (dest/'waves/index.html').write_text('''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>연구 흐름</title>
 <link rel="canonical" href="https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/">
 <script>location.replace('../'+location.search+location.hash);</script><meta http-equiv="refresh" content="0; url=../"></head><body><a href="../">연구 흐름 열기</a></body></html>''')

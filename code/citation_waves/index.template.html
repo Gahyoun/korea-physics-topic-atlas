@@ -7,7 +7,7 @@
 <link rel="icon" href="../assets/waves-mark.svg?v=circle" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/krds_tokens.css"><link rel="stylesheet" href="waves.css?v=fields-2">
 <link rel="stylesheet" href="school-search.css"><link rel="stylesheet" href="sections.css">
-<script>if(location.hash==="#findings" || ["#method","#methods"].includes(location.hash)){location.replace((location.hash==="#findings"?"periods/":"methods/")+location.search);}</script>
+<script>if(location.hash==="#findings" || ["#method","#methods"].includes(location.hash)){location.replace((location.hash==="#findings"?"periods/":"physics-methods/")+location.search);}</script>
 <script src="school-search.js?v=fields-2" defer></script>
 <link rel="stylesheet" href="paper-list.css?v=fields-2">
 <script src="paper-list.js?v=fields-2" defer></script>
@@ -15,7 +15,7 @@
 </head>
 <body>
 <a href="#main" class="skip">본문 바로가기</a>
-<header><div class="wrap top"><a class="brand" href="./"><img src="../assets/waves-mark.svg?v=circle" alt="" width="32" height="32">한국 물리학 연구 흐름</a><nav aria-label="이 화면의 메뉴"><a href="./" aria-current="page">연구 흐름</a><a href="periods/">대학별 특화 시기</a><a href="methods/">자료와 방법</a></nav></div></header>
+<header><div class="wrap top"><a class="brand" href="physics.html"><img src="../assets/waves-mark.svg?v=circle" alt="" width="32" height="32">한국 물리학 연구 흐름</a><nav aria-label="이 화면의 메뉴"><a href="physics.html" aria-current="page">연구 흐름</a><a href="periods/">대학별 특화 시기</a><a href="physics-methods/">자료와 방법</a></nav></div></header>
 <main id="main" class="wrap">
 <div class="intro"><div><p class="eyebrow">물리학계열 학부 · 2014–2026</p><h1>한국 물리학 연구 흐름</h1><p class="lede">같은 문헌을 인용한 논문은 어떤 연구 분야로 모일까? 논문들의 참고문헌에서 분야를 찾고, 대학마다 어느 시기에 어떤 분야를 많이 연구했는지 비교했다.</p></div>
 <dl id="scope" class="scope"></dl></div>
@@ -36,7 +36,7 @@
 <figure class="wave-card"><figcaption><h3 id="chart-title"></h3><p id="chart-summary"></p></figcaption>
 <div class="chart-controls"><label>읽을 연도 <select id="year"></select></label><button id="showAll" aria-pressed="false">전체 보기</button><div class="sort-controls"><label>오른쪽 값 정렬 <select id="sortBy"><option value="period">기본 순서</option><option value="share">전국 분야 기여율 (%)</option><option value="excess">특화 초과 편수 (편)</option><option value="count">논문 수 (편)</option></select></label><button id="sortDirection" type="button" data-direction="desc">↓ 큰 값부터</button></div></div>
 <div id="schoolYearNames" class="year-names" hidden></div>
-<div id="chart" role="group" aria-label="연구 분야와 학교의 연도별 연구 흐름"></div><p id="chart-note" class="caption"></p><div class="downloads"><a href="methods/#journals">저널별 군집과 OpenAlex 주제</a></div>
+<div id="chart" role="group" aria-label="연구 분야와 학교의 연도별 연구 흐름"></div><p id="chart-note" class="caption"></p><div class="downloads"><a href="physics-methods/#journals">저널별 군집과 OpenAlex 주제</a></div>
 </figure>
 <details id="tableSection"><summary>현재 그래프의 연도별 수치 표</summary><div tabindex="0" class="table-scroll" role="region" aria-label="선택한 시계열 표"><table id="chartTable"></table></div></details>
 </div><noscript><p>전국 그림과 학교·연도별 집계는 아래에서 내려받을 수 있습니다.</p><img class="fallback" src="national-waves.png" alt="인용 군집별 전국 논문 편수의 연도별 변화"></noscript>
@@ -65,5 +65,5 @@
     </nav>
   </div>
 </dialog>
-<div id="nameTip" class="name-tip" role="tooltip" hidden></div><footer><div class="wrap"><a href="./">한국 물리학 연구 흐름</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></footer>
+<div id="nameTip" class="name-tip" role="tooltip" hidden></div><footer><div class="wrap"><a href="physics.html">한국 물리학 연구 흐름</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></footer>
 </body></html>

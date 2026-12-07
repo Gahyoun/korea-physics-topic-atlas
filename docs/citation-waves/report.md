@@ -49,4 +49,4 @@
 
 [Kessler (1963), 서지결합](https://doi.org/10.1002/asi.5090140103) · [Traag 외 (2019), Leiden](https://www.nature.com/articles/s41598-019-41695-z)
 
-[서지결합·Leiden 식과 원 논문](methods/#citation-model) · [학교·연도별 집계](annual.csv) · [군집별 해석 근거](labels.json) · [모형 민감도](stability.csv) · [학교별 편수 증가 구간](periods/) · [전체 적격 비교](period-tests.csv.gz)
+[서지결합·Leiden 식과 원 논문](physics-methods/#citation-model) · [학교·연도별 집계](annual.csv) · [군집별 해석 근거](labels.json) · [모형 민감도](stability.csv) · [학교별 편수 증가 구간](periods/) · [전체 적격 비교](period-tests.csv.gz)

@@ -1,0 +1,416 @@
+const DATA_URL = new URL("./stemm-data/", import.meta.url);
+const DISPLAY_ROWS = 12;
+const FORMAT = new Intl.NumberFormat("ko-KR");
+const PALETTE = ["#6488ba", "#9181ba", "#728bbc", "#9280ab", "#598f9e", "#9c829d"];
+const number = value => FORMAT.format(value);
+const papers = value => value == null ? "—" : number(value) + "편";
+const textKey = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\s/g, "");
+
+function element(type, className, text) {
+  const node = document.createElement(type);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function option(value, label) {
+  return new Option(label, value);
+}
+
+function field(caption, control) {
+  const label = element("label", "st-field");
+  control.setAttribute("aria-label", caption);
+  label.append(element("span", "st-field-label", caption), control);
+  return label;
+}
+
+function svgElement(tag, attrs) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+}
+
+function annualSeries(annual, years) {
+  const map = new Map(annual.map(observation => [observation.year, observation]));
+  return years.map(year => {
+    const observation = map.get(year);
+    if (!observation) return null;
+    return { ...observation, values: new Map(observation.counts.map(([id, count]) => [Number(id), count])) };
+  });
+}
+
+function unavailable(observation) {
+  if (!observation) return "공시 없음";
+  if (!observation.papers) return "소속 논문 미관측";
+  return "연구축 배정 없음";
+}
+
+function schoolName(school, year) {
+  return school?.yearNames?.find(entry => entry.year === year)?.school || school?.school;
+}
+
+function readSchoolName(school, year) {
+  return [schoolName(school, year), school.branch, school.code].filter(Boolean).join(" · ");
+}
+
+function colorFor(axis) {
+  if (/statistical physics|statistical mechanics|percolation|통계물리/iu.test(axis.label)) return "#36876c";
+  return PALETTE[(Number(axis.id) - 1) % PALETTE.length];
+}
+
+function niceCeiling(max) {
+  if (!(max > 0)) return 1;
+  const unit = 10 ** Math.floor(Math.log10(max));
+  return Math.ceil(max / unit * 2) / 2 * unit;
+}
+
+function sparkline(points, selected, maximum, color) {
+  const width = 440, height = 42, top = 3, bottom = height - 3;
+  const x = index => 3 + index / Math.max(1, points.length - 1) * (width - 6);
+  const y = value => bottom - (bottom - top) * value / maximum;
+  const svg = svgElement("svg", {
+    viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", "aria-hidden": "true",
+    class: "st-spark", focusable: "false"
+  });
+  svg.style.setProperty("--st-line", color);
+  for (let i = 0; i < points.length; i++) {
+    svg.append(svgElement("line", { x1:x(i), x2:x(i), y1:0, y2:height, class:i === selected ? "st-grid-selected" : "st-grid" }));
+  }
+  svg.append(svgElement("line", { x1:3, x2:width-3, y1:bottom, y2:bottom, class:"st-baseline" }));
+  let run = [];
+  function finish() {
+    if (!run.length) return;
+    const path = run.map(([i, count], j) => (j ? "L" : "M") + x(i).toFixed(2) + "," + y(count).toFixed(2)).join(" ");
+    svg.append(svgElement("path", { d:`${path} L${x(run.at(-1)[0])},${bottom} L${x(run[0][0])},${bottom} Z`, class:"st-area" }));
+    svg.append(svgElement("path", { d:path, class:"st-line", "vector-effect":"non-scaling-stroke" }));
+    if (run.length === 1) svg.append(svgElement("circle",{cx:x(run[0][0]),cy:y(run[0][1]),r:2,class:"st-point"}));
+    run = [];
+  }
+  for (const [i, count] of points.entries()) {
+    if (count == null) finish();
+    else run.push([i, count]);
+  }
+  finish();
+  if (points[selected] != null) {
+    svg.append(svgElement("circle",{cx:x(selected),cy:y(points[selected]),r:3,class:"st-point"}));
+  }
+  return svg;
+}
+
+function summaryTable(years, points, observations, names, selected) {
+  const box = element("div","st-detail");
+  const scroll = element("div","st-table-scroll");
+  scroll.tabIndex=0;
+  scroll.setAttribute("role","region");
+  scroll.setAttribute("aria-label","연도별 편수 표");
+  const table = element("table","st-table");
+  const header = table.createTHead().insertRow();
+  const appendCell = (row, text, tag, scope, current = false) => {
+    const cell = element(tag, current ? "st-current-col" : "", text);
+    if (scope) cell.scope=scope;
+    row.append(cell);
+  };
+  appendCell(header,"연도","th","col");
+  for (const [i, year] of years.entries()) {
+    appendCell(header,String(year),"th","col",i===selected);
+    if (names[i]) header.lastElementChild.title=names[i];
+  }
+  const body=table.createTBody();
+  const rows = [
+    ["연구축 논문",points.map((p,i)=>p==null?unavailable(observations[i]):number(p))],
+    ["배정 논문",observations.map(o=>o?number(o.assigned):"—")],
+    ["소속 논문",observations.map(o=>o?number(o.papers):"—")]
+  ];
+  for (const [label, values] of rows) {
+    const row=body.insertRow();
+    appendCell(row,label,"th","row");
+    values.forEach((value,i)=>appendCell(row,value,"td",null,i===selected));
+  }
+  scroll.append(table);
+  box.append(scroll);
+  return box;
+}
+
+export function createTrends(root, {dataBase = DATA_URL} = {}) {
+  let manifest, model, selectedYear, method, sample;
+  let schools = [], schoolCode = "", department = "", schoolData = null;
+  let search = "", order = "year", showAll = false, request = 0, schoolError = false;
+  let graphState = null, currentLabelMap = new Map(), tooltipOwner = null;
+  const expanded = new Set();
+  const cache = new Map();
+  const folder = new URL(dataBase, document.baseURI);
+  const form = element("div","st-scopes");
+  const schoolInput = element("input","st-input");
+  schoolInput.type="search"; schoolInput.autocomplete="off";
+  schoolInput.placeholder="학교명 입력 또는 전국";
+  const datalist=element("datalist");
+  datalist.id="stemm-trend-schools";
+  schoolInput.setAttribute("list",datalist.id);
+  const deptSelect=element("select","st-input");
+  deptSelect.append(option("","캠퍼스 전체"));
+  deptSelect.disabled=true;
+  const resetScope=element("button","st-reset","전국으로");
+  resetScope.type="button"; resetScope.disabled=true;
+  const scopeMessage=element("span","st-scope-status");
+  scopeMessage.setAttribute("role","status");
+  form.append(field("대학·캠퍼스",schoolInput),datalist,field("학과",deptSelect),resetScope,scopeMessage);
+
+  const head=element("div","st-data-head");
+  const scopeTitle=element("h2","st-title","연구축별 추이");
+  const stats=element("p","st-stats");
+  head.append(scopeTitle,stats);
+  const axisInput=element("input","st-input");
+  axisInput.type="search"; axisInput.placeholder="연구축 이름 또는 번호";
+  axisInput.autocomplete="off";
+  const sortSelect=element("select","st-input");
+  sortSelect.append(option("year","선택 연도 편수순"),option("total","관측 기간 누적순"),option("delta","전년 대비 증가순"),option("name","이름순"));
+  const options=element("div","st-tools");
+  const controls=element("div","st-tool-fields");
+  controls.append(field("연구축 검색",axisInput),field("목록 정렬",sortSelect));
+  const visibleCount=element("p","st-results");
+  visibleCount.setAttribute("role","status");
+  options.append(controls,visibleCount);
+  const guide=element("p","st-scale");
+  const axisHead=element("div","st-head-row");
+  const chartBody=element("div","st-rows");
+  const chartWrap=element("div","st-chart");
+  chartWrap.append(axisHead,chartBody);
+  const more=element("button","st-more");more.type="button";
+  const clear=element("button","st-reset","검색 지우기");clear.type="button"; clear.hidden=true;
+  controls.append(clear);
+  const tooltip=element("div","st-tooltip");tooltip.hidden=true;tooltip.setAttribute("role","tooltip");
+  root.classList.add("st-view");
+  root.replaceChildren(form,head,options,guide,chartWrap,more,tooltip);
+  const closeTooltip=()=>{tooltip.hidden=true;tooltipOwner=null;};
+  function showPoint(event, chart, points) {
+    if (!graphState || event.pointerType === "touch") return;
+    const bounds=chart.getBoundingClientRect();
+    if (!bounds.width) return;
+    const fraction=Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width));
+    const index=Math.round(fraction*(graphState.years.length-1));
+    const value=points[index], obs=graphState.observations[index];
+    const line=graphState.names[index];
+    const year=graphState.years[index];
+    tooltip.replaceChildren(element("strong",null,year+"년 · "+(value==null?unavailable(obs):papers(value))));
+    if (line) tooltip.append(element("span",null,line));
+    tooltip.hidden=false;tooltipOwner=chart;
+    const tip=tooltip.getBoundingClientRect();
+    tooltip.style.left=Math.max(8,Math.min(innerWidth-tip.width-8,event.clientX+12))+"px";
+    tooltip.style.top=Math.max(8,event.clientY-tip.height-12)+"px";
+  }
+  function load(path) {
+    if (!cache.has(path)) {
+      cache.set(path,fetch(new URL(path,folder)).then(r=>{
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      }).catch(error=>{cache.delete(path);throw error;}));
+    }
+    return cache.get(path);
+  }
+  function fillSchools() {
+    currentLabelMap=new Map();
+    const items=document.createDocumentFragment();
+    for (const s of schools) {
+      const title=readSchoolName(s,selectedYear);
+      currentLabelMap.set(title,s.code);
+      const o=element("option");
+      o.value=title;
+      const alias=[s.schoolEn,...(s.yearNames||[]).map(e=>e.school)].filter(Boolean);
+      o.label=[...new Set(alias.filter(name=>name!==s.school))].join(" · ");
+      items.append(o);
+    }
+    datalist.replaceChildren(items);
+    const current=schools.find(s=>s.code===schoolCode);
+    if(current) schoolInput.value=readSchoolName(current,selectedYear);
+    if (!schoolCode && !schoolInput.matches(":focus")) schoolInput.value="";
+  }
+  function fillDepartments() {
+    const ds=schoolData?.departments || [];
+    if (!ds.some(d=>d.dept===department)) department="";
+    const fragment=document.createDocumentFragment();fragment.append(option("","캠퍼스 전체"));
+    for(const d of ds) fragment.append(option(d.dept,d.dept));
+    deptSelect.replaceChildren(fragment);
+    deptSelect.value=department;deptSelect.disabled=ds.length===0;
+  }
+  function selectTyped(submit = false) {
+    const name=schoolInput.value.trim();
+    if (!name) { if(schoolCode) chooseSchool("");else scopeMessage.textContent="";return; }
+    const exact=currentLabelMap.get(name);
+    if (exact) { if(exact!==schoolCode) chooseSchool(exact);return; }
+    const query=textKey(name);
+    const match=schools.filter(s=>
+      [s.code,s.school,s.schoolEn,...(s.yearNames||[]).flatMap(e=>[e.school,e.schoolEn])]
+        .some(a=>a&&textKey(a).includes(query)));
+    if (submit && match.length===1) {
+      schoolInput.value=readSchoolName(match[0],selectedYear);chooseSchool(match[0].code);
+    } else if (submit) {
+      scopeMessage.textContent=match.length?number(match.length)+"개 캠퍼스가 일치합니다. 목록에서 캠퍼스를 선택하세요.":"일치하는 대학이 없습니다.";
+    }
+  }
+  function chooseSchool(code) {
+    schoolCode=code;department="";schoolData=null;showAll=false;expanded.clear();
+    resetScope.disabled=!code;scopeMessage.textContent="";
+    if(!code)schoolInput.value="";
+    refresh();
+  }
+  async function refresh() {
+    const epoch=++request;
+    schoolError=false;closeTooltip();
+    if (!schoolCode) {
+      schoolData=null;fillDepartments();render();
+      return;
+    }
+    schoolData=null;deptSelect.disabled=true;
+    chartWrap.setAttribute("aria-busy","true");
+    render();
+    try {
+      const value=await load(`schools/${encodeURIComponent(schoolCode)}-${method}-${sample}.json`);
+      if(epoch!==request)return;
+      schoolData=value;fillDepartments();
+    } catch {
+      if(epoch!==request)return;
+      schoolError=true;schoolData=null;fillDepartments();
+    }
+    render();
+  }
+  function noSeries(message,retry=false) {
+    graphState=null;axisHead.replaceChildren();
+    const block=element("div","st-empty",message);
+    if(retry) {
+      const btn=element("button","st-reset","다시 불러오기");btn.type="button";btn.addEventListener("click",refresh);
+      block.append(btn);
+    }
+    chartBody.replaceChildren(block);more.hidden=true;visibleCount.textContent="";
+  }
+  function render() {
+    if (!model) return;
+    closeTooltip();
+    const school=schools.find(s=>s.code===schoolCode);
+    const scope=schoolCode?(department?"department":"school"):"national";
+    const activeDept=schoolData?.departments.find(d=>d.dept===department);
+    const series=scope==="national"?model.annual:scope==="school"?schoolData?.annual:activeDept?.annual;
+    const scopeLabel=[schoolCode?schoolName(school,selectedYear)||schoolCode:"전국",department].filter(Boolean).join(" · ");
+    scopeTitle.textContent=scopeLabel+" 연구축별 추이";
+    if(school)scopeTitle.title=[school.yearNames?.find(y=>y.year===selectedYear)?.schoolEn,activeDept?.annual.find(a=>a.year===selectedYear)?.deptEn].filter(Boolean).join(" · ");
+    else scopeTitle.removeAttribute("title");
+    if(!series) {
+      stats.textContent="";guide.textContent="";
+      chartWrap.setAttribute("aria-busy",String(!schoolError));
+      noSeries(schoolError?"선택한 학교의 집계를 불러오지 못했습니다.":"선택한 학교의 집계를 불러오는 중입니다.",schoolError);
+      return;
+    }
+    chartWrap.removeAttribute("aria-busy");
+    const years=manifest.years;
+    const selected=years.indexOf(selectedYear);
+    const observations=annualSeries(series,years);
+    const names=years.map((y,i)=>{
+      if(!school)return "";
+      const official=school.yearNames?.find(entry=>entry.year===y);
+      return [official?.school,official?.schoolEn,department,observations[i]?.deptEn].filter(Boolean).join(" · ");
+    });
+    const obs=observations[selected];
+    stats.replaceChildren(element("strong",null,selectedYear+"년"),document.createTextNode(" · "+
+      (obs?"소속 논문 "+papers(obs.papers)+" · 연구축 배정 "+papers(obs.assigned)+" · 미배정 "+papers(obs.papers-obs.assigned):"해당 연도 공시 없음")));
+    const maximum=niceCeiling(model.maxima?.[scope] || model.maxima?.national ||
+      Math.max(1,...model.annual.flatMap(x=>x.counts.map(p=>p[1]))));
+    guide.textContent=(scope==="school"?"모든 캠퍼스":scope==="department"?"모든 학과":"전국 연구축")+"에 같은 세로 눈금 0–"+number(maximum)+"편을 적용했습니다. 선을 가리키면 연도별 편수, 행을 펼치면 수치 표를 볼 수 있습니다.";
+    graphState={years,observations,names};
+    const labels=element("div","st-years");
+    for(const [i,y] of years.entries()) {
+      const tick=element("span",i===selected?"st-this-year":"",String(y));
+      if(i!==selected && i!==0 && i!==years.length-1 && i%3!==0)tick.setAttribute("data-minor","");
+      tick.style.left=((i/(years.length-1))*100)+"%";
+      labels.append(tick);
+    }
+    axisHead.replaceChildren(element("span",null,"연구축"),labels,element("span",null,selectedYear+"년"),element("span",null,"전년 대비"),element("span"));
+    if(observations.every(o=>!o||!o.assigned)) {
+      noSeries("이 범위에서는 연구축이 배정된 논문이 관측되지 않았습니다.");
+      return;
+    }
+    const q=textKey(search);
+    const rows=[];
+    for(const axis of model.axes) {
+      if(q && !textKey([axis.id,axis.label].join(" ")).includes(q) && !textKey(axis.label).includes(q))continue;
+      const points=observations.map(o=>o&&o.assigned?(o.values.get(Number(axis.id))||0):null);
+      const total=points.reduce((sum,n)=>sum+(n||0),0);
+      if(scope!=="national" && !total) continue;
+      const previous=selected>0?points[selected-1]:null, current=points[selected];
+      rows.push({axis,points,total,current,delta:current!=null&&previous!=null?current-previous:null});
+    }
+    if(order==="name") rows.sort((a,b)=>a.axis.label.localeCompare(b.axis.label)||a.axis.id-b.axis.id);
+    else {
+      const key=order==="year"?"current":order;
+      rows.sort((a,b)=>(b[key]??-Infinity)-(a[key]??-Infinity)||b.total-a.total||a.axis.id-b.axis.id);
+    }
+    const visible=showAll?rows:rows.slice(0,DISPLAY_ROWS);
+    visibleCount.textContent=number(rows.length)+"개 연구축 중 "+number(visible.length)+"개 표시";
+    clear.hidden=!search;
+    const fragment=document.createDocumentFragment();
+    if(!visible.length) fragment.append(element("div","st-empty","일치하는 연구축이 없습니다."));
+    for(const {axis,points,current,delta} of visible) {
+      const id=String(axis.id),color=colorFor(axis);
+      const details=element("details","st-row");details.open=expanded.has(id);
+      const summary=element("summary","st-summary");
+      const label=element("span","st-axis-name");
+      const title=element("span","st-axis-label",axis.label);title.title=axis.label;
+      label.append(element("span","st-axis-id","축 "+id),title);
+      const chart=sparkline(points,selected,maximum,color);
+      chart.addEventListener("pointermove",event=>showPoint(event,chart,points));
+      chart.addEventListener("pointerleave",()=>{if(tooltipOwner===chart)closeTooltip();});
+      const count=element("strong","st-count",papers(current));
+      if(current==null)count.title=unavailable(obs);
+      const deltaText=delta==null?"—":(delta>0?"+":"")+number(delta)+"편";
+      const diff=element("span","st-diff"+(delta>0?" st-up":delta<0?" st-down":""),deltaText);
+      const chevron=element("span","st-chevron");chevron.setAttribute("aria-hidden","true");
+      summary.append(label,chart,count,diff,chevron);
+      summary.setAttribute("aria-label",`축 ${id} ${axis.label}, ${selectedYear}년 ${current==null?unavailable(obs):papers(current)}, 전년 대비 ${deltaText}. 연도별 표`);
+      details.append(summary);
+      const addTable=()=>{if(details.childElementCount===1) details.append(summaryTable(years,points,observations,names,selected));};
+      if(details.open)addTable();
+      details.addEventListener("toggle",()=>{
+        if(!details.isConnected)return;
+        if(details.open){expanded.add(id);addTable();}else expanded.delete(id);
+      });
+      fragment.append(details);
+    }
+    chartBody.replaceChildren(fragment);
+    more.hidden=rows.length<=DISPLAY_ROWS;
+    more.textContent=showAll?"상위 "+DISPLAY_ROWS+"개만 보기":"연구축 "+number(rows.length)+"개 전체 보기";
+    more.setAttribute("aria-expanded",String(showAll));
+  }
+  schoolInput.addEventListener("input",()=>selectTyped());
+  schoolInput.addEventListener("change",()=>selectTyped(true));
+  schoolInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();selectTyped(true);}});
+  resetScope.addEventListener("click",()=>chooseSchool(""));
+  deptSelect.addEventListener("change",()=>{department=deptSelect.value;showAll=false;expanded.clear();render();});
+  axisInput.addEventListener("input",()=>{search=axisInput.value.trim();showAll=false;render();});
+  sortSelect.addEventListener("change",()=>{order=sortSelect.value;render();});
+  clear.addEventListener("click",()=>{axisInput.value="";search="";showAll=false;render();axisInput.focus();});
+  more.addEventListener("click",()=>{showAll=!showAll;render();});
+  root.addEventListener("keydown",event=>{if(event.key==="Escape")closeTooltip();});
+  let loadingSchools=false;
+  async function initSchools(){
+    if(loadingSchools || schools.length)return;
+    loadingSchools=true;
+    try{schools=await load("schools.json");fillSchools();}
+    catch{
+      scopeMessage.replaceChildren(document.createTextNode("학교 목록을 불러오지 못했습니다. "));
+      const retry=element("button","st-reset","다시 시도");
+      retry.type="button";retry.addEventListener("click",()=>{scopeMessage.textContent="";initSchools();});
+      scopeMessage.append(retry);
+    } finally {loadingSchools=false;}
+  }
+  return {
+    update(state) {
+      const changed=method!==state.method || sample!==state.sample || manifest!==state.manifest;
+      method=state.method;sample=state.sample;manifest=state.manifest;selectedYear=Number(state.year);
+      model=manifest.models[method+"-"+sample];
+      if(!model || !manifest.years.includes(selectedYear)) {
+        ++request;graphState=null;stats.textContent="";guide.textContent="";
+        noSeries("선택한 조건의 집계를 찾을 수 없습니다."); return;
+      }
+      initSchools();if(schools.length) fillSchools();
+      if(changed){expanded.clear();showAll=false;refresh();}else render();
+    }
+  };
+}
