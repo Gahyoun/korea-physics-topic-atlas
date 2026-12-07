@@ -38,3 +38,5 @@ OpenAlex 대표 토픽이 기록된 논문은 29,106편이다. 추가 토픽 58,
 | `low_support` | 후보 군집의 연결 가중치 점유율이 35% 미만 |
 
 원 논문 표를 저널·군집·대표 토픽·추가 토픽 조합으로 다시 집계해 저널 CSV와 웹 집계의 모든 행을 대조했다. [웹 집계](../journal-map.json) · [CSV 생성·검증 코드](https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/code/citation_waves/build_classification_csv.py)
+
+세부 주제의 교차 집계 원자료도 제공한다. [연도별 모아레 집계 CSV](moire-series.csv) · [논문별 포함·제외 판정 CSV](moire-works.csv)

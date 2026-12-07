@@ -7,5 +7,3 @@
 그래프의 연도 지점을 누르면 논문 제목·저널·DOI를 확인할 수 있습니다. 저널별 인용 군집과 OpenAlex의 논문 주제는 [저널별 분류](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/methods/#journals)에서 확인할 수 있습니다.
 
 분류 자료를 CSV로 내려받을 수 있습니다. [저널별 분류표](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/data/journal-classification.csv) · [논문별 배정 근거표](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/data/paper-classification.csv) · [열 설명과 판정 기준](docs/citation-waves/data/classification-guide.md)
-
-모아레 초격자 연구를 여러 인용 군집에 걸쳐 다시 센 결과와 포스텍 사례를 확인할 수 있습니다. [모아레 논문 교차 집계](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/#moire)
