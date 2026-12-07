@@ -40,14 +40,16 @@ python check_public.py "$P/docs"
 
 `data.json`의 papers와 focus는 각각 학과 표본과 연구자·지도교수 통합 표본이다. 한 행의 순서는 연도, 내용 군집, 통계물리 표식, 텍스트 종류, 학과 목록, 내용 키워드 목록, 인용 군집이다. 표식은 비트값 1(PRE), 2(Physica A), 4(관련 표현)를 합친다. focus에는 학과와 저자를 표시하지 않는다. `mds.json`의 각 행은 연도, 유효 논문 수, 평면 좌표 두 개, 전년 거리, 시간축 점수다. 5편 미만이면 좌표가 없다.
 
-새로 내보낸 행은 인용 군집 뒤에 저널군 비트값 1(APS 주요 저널), 2(EPJ 계열)를 둔다. 전국 학과 표본에는 개별 저널의 공개 코드도 추가한다. `venues`에는 [분류 대상 저널과 저널군](venues.py)을 담는다. 저널은 OpenAlex 대표 발행처의 ISSN, 정규화한 저널명, 저널별 DOI 규칙, 기존 PRE·Physica A 표식으로 식별한다. 코드 `0`은 확인된 분류 대상 외 저널, `null`은 저널을 확인할 수 없는 행이다. 원문 DOI나 논문 식별자는 공개 데이터에 포함하지 않는다.
+전국 학교 화면은 기존 29,914편의 익명 행 순서와 첫 일곱 필드(발행연도·군집·공개 소속·키워드 등)를 보존한다. 연구자 비교용 1,860편은 별도 표본이다. 학교 화면에는 저널군 비트, 저널 공개 코드, 기준일 SCIE 목록과 **그 논문 게재처의 ISSN이 직접 일치하는지**를 추가했다. 학회·ACS·소자 등 사전에 지정한 저널군에는 기존 짧은 코드를 유지했고, 관측 표본의 다른 저널에도 공개 코드를 부여했다.
 
-학교별 화면은 `school`(학교명, 반복 가능), `field=keyword|content|citation`, `topic`(공개 자료의 분야 ID), `journal`, `nameMode=contains|exact|combined`, `name` 조건을 URL에서 읽는다. 저널 필터는 `journal=acs-nano`, `journal=group-devices`, `journal=group-acs`처럼 지정한다. 기존 `journal=pre|physica-a|aps|epj` 주소도 지원한다. 기준 비중의 분모는 저널 미확인 행을 포함한 학교·연도 전체 논문이다.
+1. 원 분석의 비공개 `papers_index.json`, 공개본, 소속·주제 입력을 대조해 `school_trends/works.parquet`을 만든다. 익명 행 번호와 원 논문이 일대일이어야 한다. `source/references.sqlite`의 OpenAlex 대표 게재처와 원 논문을 결합한 `journal_trends/work_journals.parquet`은 원 논문마다 한 행이다. 이 두 표와 생성 코드, 원본 ISSN 목록은 연구 Drive에 보관한다.
+2. SCIE 목록의 기준일을 `metadata.json`의 `snapshot_date`에, 인쇄·전자 ISSN을 중복 제거한 값은 `issn.csv`의 `issn` 열에 둔다. 공개 화면의 판본은 안칭사범대 도서관이 배포한 **2026-11-16자** SCIE 목록이다. 구 ISSN만 있는 기록을 현행 후속 저널의 등재 여부로 채우지 않는다. 목록 미일치를 출판 당시 비등재로 분류할 수 없다. [배포 공지](https://lib.aqnu.edu.cn/info/1542/15124.htm) · [Clarivate Master Journal List](https://mjl.clarivate.com/collection-list-downloads)
+3. 3편 기준은 선택한 연도 범위의 **전국 고유 논문** 수에 적용한다. SCIE 선택 시에는 ISSN이 실제 일치한 논문으로 기준을 계산한다. 같은 학교에 여러 소속이 있으면 학교·연도에서 한 번 센다. 비중 분모는 해당 학교·연도의 학과 조건에 맞는 전체 논문이다. 게재처가 확인된 드문 저널은 공개 코드 0으로 묶고, 저장소·게재처 미상은 null로 둔다. 공개하지 않은 저널의 SCIE 상태도 null이다.
+4. 관측 저널의 출판 그룹은 OpenAlex 발행기관 계보와 기존 80종의 저널별 발행처 분류를 사용한다. OpenAlex 그룹이 없는 경우 DOI의 Crossref 예탁 출판사와 저널 ISSN을 대조하고, 발행기관을 확인할 수 없는 저널은 별도로 표시한다. EPJ 시리즈에는 공동 발행 표기를 쓴다. 발행기관·소유 학회·원문 접속 플랫폼은 다를 수 있다. 여러 발행처 기록이 잡힌 저널에는 표본 최빈 그룹을 적용한다.
 
-출판사와 개별 저널 목록에는 선택한 연도 범위의 전국 표본에서 3편 이상 확인된 저널을 표시한다. 출판사 전체 집계에도 그 기준을 적용한다. `journal=publisher-acs`는 조건을 충족한 ACS 저널을 묶는다. 출판사 표기는 카탈로그 기준이며 EPJ 시리즈는 공동 발행으로 표시한다.
+```sh
+python code/attach_journals.py docs/data.json "$D" "$D/journal_trends/scie" docs/data.json
+python code/check_public.py docs
+```
 
-SCIE 등재 여부는 사용 권한이 있는 Clarivate Master Journal List의 SCIE 목록에서 확인한다. ISSN 또는 eISSN을 한 행에 하나씩 적은 `issn` 열 CSV를 준비하고, `atlas.py`에 `--scie FILE --scie-as-of YYYY-MM-DD`를 전달한다. 날짜는 목록 기준일이며 논문의 출판 연도 당시 등재 여부를 뜻하지 않는다. 공개 자료에는 카탈로그와 대조된 저널 코드와 기준일만 포함한다. 이때 SCIE 조건이 기본으로 켜진다. `scie=0`으로 끌 수 있다.
-
-확장 저널 집계는 위의 `atlas.py` 단계에서 원자료로 재생성한다. 이 단계에는 위 명령의 입력 `D`, `M`, `F`와 `D/source/references.sqlite`가 필요하다. 공개된 7칸 배열에는 일치시킬 논문 식별자가 없으므로 기존 공개본에서 복원할 수 없다.
-
-공개 검사 코드는 자료 형태와 주요 집계를 확인한다. 개인별 색인, 원본 소속, 논문 목록과 계정 정보를 공개 폴더에 넣지 않는다.
+`school`(반복 가능), `track`, `nameMode`, `name`, `field`, `topic`, `journal`을 조합해 학교·학과·분야를 고른다. 예를 들어 `journal=publisher-acs`는 ACS 출판 그룹, `journal=acs-nano`는 ACS Nano, `journal=group-devices`는 지정한 반도체·전자소자 저널군을 고른다. `partial=1`은 2026년 부분자료를 포함하고, `scie=0`은 SCIE 조건을 해제한다.

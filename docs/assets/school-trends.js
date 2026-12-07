@@ -34,6 +34,9 @@ function startSchoolTrends(data) {
  const scie = expandedJournals ? data.venues.scie : null;
  const scieIds = new Set(scie?.journals || []);
  const eligibleJournals = new Set();
+ function matchesSnapshot(paper) {
+  return data.venues?.method === 'observed-issn-v1' ? paper[9] === 1 : scieIds.has(paper[8]);
+ }
  const requestedJournal = params.get('journal');
  let chosen = new Set(params.has('school') ? params.getAll('school').filter(school => schoolNames.includes(school)) : schoolNames);
  let display = [], details, active, pointButtons = [];
@@ -66,7 +69,7 @@ function startSchoolTrends(data) {
  function journalMatches(paper) {
   const key = paper[8], entry = venueCatalog.get(key);
   if (expandedJournals && (scieOnly.checked || journal.value)) {
-   if (!eligibleJournals.has(key)) return false;
+   if (!eligibleJournals.has(key) || (scieOnly.checked && !matchesSnapshot(paper))) return false;
    if (journal.value.startsWith('publisher-')) return entry.publisher === journal.value.slice(10);
    if (journal.value.startsWith('group-')) return entry.groups.includes(journal.value.slice(6));
    if (['aps', 'epj'].includes(journal.value)) return entry.groups.includes(journal.value);
@@ -394,11 +397,12 @@ function startSchoolTrends(data) {
    const tally = new Map();
    for (const paper of data.papers) {
     if ((!partial.checked && paper[0] > 2025) || !venueCatalog.has(paper[8])) continue;
+    if (scieOnly.checked && !matchesSnapshot(paper)) continue;
     tally.set(paper[8], (tally.get(paper[8]) || 0) + 1);
    }
    eligibleJournals.clear();
    for (const [key, count] of tally) {
-    if (count >= 3 && (!scieOnly.checked || scieIds.has(key))) eligibleJournals.add(key);
+    if (count >= 3) eligibleJournals.add(key);
    }
    const sorted = [...eligibleJournals].map(id => venueCatalog.get(id))
     .sort((a, b) => a.title.localeCompare(b.title, 'en'));
@@ -426,9 +430,12 @@ function startSchoolTrends(data) {
    ungrouped.label = '출판사 분류가 없는 저널';
    ungrouped.append(...sorted.filter(item => !publisherNames[item.publisher]).map(item => new Option(item.title, item.id)));
    journal.append(...[publishers, fields, ...publisherGroups, ungrouped].filter(group => group.children.length));
-   note.textContent = '선택한 연도 범위의 전국 표본에서 3편 이상인 저널만 출판사·저널 필터에 표시합니다. 비중의 분모는 해당 학교·연도의 전체 논문입니다.';
+   const selectedWorks = sorted.reduce((sum, item) => sum + tally.get(item.id), 0);
+   note.textContent = '전국 ' + firstYear + '–' + (partial.checked ? lastYear + '년(부분)' : '2025년') +
+    ' 표본에서 학교·학과를 선택하기 전, 현재 저널 조건으로 3편 이상 확인된 저널 ' + formatter.format(sorted.length) +
+    '종, 고유 논문 ' + formatter.format(selectedWorks) + '편입니다. 출판사·저널별 비중의 분모는 해당 학교·연도의 전체 논문입니다.';
    note.textContent += scie
-    ? ' SCIE는 ' + scie.as_of + ' 기준으로 확인합니다.'
+    ? ' SCIE는 ' + scie.as_of + ' 목록과 논문 저널의 ISSN을 대조한 결과입니다. 출판 당시 등재 여부는 별도 확인이 필요합니다.'
     : ' SCIE 확인 목록이 없어 등재 여부 조건은 적용할 수 없습니다.';
    if (scieOnly.checked && !eligibleJournals.size) note.textContent += ' 조건을 충족하는 SCIE 확인 저널이 없습니다.';
   } else if (!extendedJournals) {
