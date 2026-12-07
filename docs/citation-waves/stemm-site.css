@@ -56,6 +56,7 @@ h1{margin:0;line-height:1.18;letter-spacing:-.045em;font-size:clamp(30px,3vw,44p
 .atlas-timeline button:disabled{opacity:.45}
 @media(max-width:900px){.atlas-header>.atlas-wrap{align-items:start;flex-direction:column;gap:0;padding-top:8px}.atlas-header nav{max-width:100%;overflow-x:auto;gap:16px}.atlas-header nav a{flex-shrink:0}}
 @media(max-width:550px){.atlas-timeline{gap:6px}.atlas-timeline label{font-size:12px}}
+#atlas-controls{display:contents}
 .atlas-related{margin:-7px 0 14px;color:var(--muted);font-size:14px}
 #med-annual{margin-top:22px;padding:12px 14px;border:1px solid var(--rule);border-radius:7px;overflow:auto}
 #med-annual summary{font-weight:bold;cursor:pointer}#med-annual p{font-size:14px;color:var(--muted)}

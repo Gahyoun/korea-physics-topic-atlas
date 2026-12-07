@@ -51,13 +51,14 @@ if (page !== 'methods') {
   const periods = page === 'periods' ? (await import('./stemm-periods.js')).createPeriods(field('stemm-periods')) : null;
   const periodCache=new Map();
   const land = page === 'landscape' ? (await import('./stemm-landscape.js')).createLandscape(field('stemm-landscape')) : null;
+  const medicalYears = page === 'galaxy' ? (await import('./stemm-medical-years.js')).medicalYears : null;
   const galaxy = page === 'galaxy' ? (await import('./stemm-galaxy.js')).createGalaxy(field('stemm-galaxy')) : null;
   let manifest, active, playing=false, timer;
   let networkFrame=null,schoolRegistry;
   const fields=graph?(await import('./stemm-network-fields.js')).createNetworkFields(field('stemm-network'),next=>{
     Object.assign(state,next);stop();updateURL('push');render();
   }):null;
-  const showMedYears=galaxy ? (await import('./stemm-medical-years.js')).medicalYears(field('med-annual'),year=>selectYear(year)) : null;
+  const showMedYears=galaxy ? medicalYears(field('med-annual'),year=>selectYear(year)) : null;
   if(land)field('stemm-landscape').addEventListener('landscapefilter',event=>{
     state.scope=event.detail.scope==='stem'?'stem':'all';
     stop();updateURL('push');render();
@@ -179,5 +180,7 @@ if (page !== 'methods') {
   for (const input of [field('atlas-year'),field('atlas-method'),...sampleControls]) input?.addEventListener('change',onChange);
   field('atlas-search')?.addEventListener('input',e=>{state.q=e.target.value;graph.setQuery(state.q);updateURL('replace');});
   addEventListener('popstate',()=>{state=readState();updateURL();render();});
+  const controls=field('atlas-controls');
+  if(controls)controls.disabled=false;
   render();
 }

@@ -14,10 +14,10 @@ def filters(graph, galaxy=False):
     years = ''.join(f'<option value="{y}"{" selected" if y==2025 else ""}>{y}년</option>' for y in range(2014,2026))
     timeline = """<div class="atlas-timeline"><button type="button" id="year-prev" aria-label="이전 연도">‹</button><label for="year-slide">연도 레이어 <output id="year-label">2025</output></label><input id="year-slide" type="range" min="2014" max="2025" step="1" value="2025"><button type="button" id="year-next" aria-label="다음 연도">›</button><button type="button" id="year-play" aria-pressed="false">연도 재생</button></div>"""
     method = '<label>연구축 분류<select id="atlas-method"><option value="m1">인용 기반</option><option value="m2">제목·초록 키워드 기반</option></select></label>'
-    return f'''<div class="atlas-filters" aria-label="분석 조건">
+    return f'''<fieldset id="atlas-controls" disabled aria-label="연구 자료 탐색"><div class="atlas-filters" aria-label="분석 조건">
 <label>자료 연도<select id="atlas-year">{years}</select></label>
 {method}
-<fieldset class="atlas-sample"><legend>학술대회 논문</legend><div><label><input type="radio" name="atlas-sample" value="with_conf" checked><span>포함</span></label><label><input type="radio" name="atlas-sample" value="without_conf"><span>제외</span></label></div></fieldset>{q}</div>{timeline}'''
+<fieldset class="atlas-sample"><legend>학술대회 논문</legend><div><label><input type="radio" name="atlas-sample" value="with_conf" checked><span>포함</span></label><label><input type="radio" name="atlas-sample" value="without_conf"><span>제외</span></label></div></fieldset>{q}</div>{timeline}</fieldset>'''
 
 def render(key, manifest):
     path,title=PAGES[key]
