@@ -1,5 +1,7 @@
 # 한국 물리학 주제 지도
 
+[**참고문헌으로 본 한국 물리학 · 대학별 연구 파동**](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/) · [분석 노트와 학교별 비교](docs/citation-waves/report.md) · [58개 대학 그림](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/schools.zip)
+
 **[전국 물리학계열 논문 보기](https://gahyoun.github.io/korea-physics-topic-atlas/?track=physics) · [등록명이 ‘물리학과’인 해만 보기](https://gahyoun.github.io/korea-physics-topic-atlas/?track=physics&exact=1) · [물리교육 보기](https://gahyoun.github.io/korea-physics-topic-atlas/?track=education)**
 
 [2014–2026 연구 주제축 색상 그래프](https://gahyoun.github.io/korea-physics-topic-atlas/axes/) · [학과별 연도 행렬과 변화의 주성분](AXES.md)

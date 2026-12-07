@@ -1,0 +1,3539 @@
+[
+  {
+    "id": "C01",
+    "label": "단층 전이금속 칼코게나이드·2차원 반도체",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "MoS2",
+      "monolayer",
+      "metal dichalcogenides",
+      "field-effect transistors"
+    ],
+    "evidence": {
+      "n": 1268,
+      "n_title": 1268,
+      "n_abstract": 985,
+      "n_with_references": 1268,
+      "n_with_journal": 1268,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "mos2",
+        "monolayer",
+        "dichalcogenides",
+        "transistors"
+      ],
+      "top_bigrams": [
+        "transition metal",
+        "metal dichalcogenides",
+        "der waals",
+        "van der"
+      ],
+      "journals": [
+        {
+          "title": "ACS Nano",
+          "count": 71
+        },
+        {
+          "title": "ACS Applied Materials & Interfaces",
+          "count": 64
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 58
+        }
+      ],
+      "reference_omission_jaccard": 0.8139,
+      "seed_jaccard_min": 0.8954,
+      "resolution_jaccard_min": 0.3983,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 93,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C02",
+    "label": "그래핀 다층 구조·모아레 전자띠",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "graphene",
+      "bilayer graphene",
+      "boron nitride",
+      "flat bands"
+    ],
+    "evidence": {
+      "n": 1159,
+      "n_title": 1159,
+      "n_abstract": 831,
+      "n_with_references": 1159,
+      "n_with_journal": 1159,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "graphene",
+        "bilayer",
+        "carbon",
+        "boron"
+      ],
+      "top_bigrams": [
+        "bilayer graphene",
+        "graphene oxide",
+        "boron nitride",
+        "hexagonal boron"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 80
+        },
+        {
+          "title": "Carbon",
+          "count": 60
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 58
+        }
+      ],
+      "reference_omission_jaccard": 0.7296,
+      "seed_jaccard_min": 0.7868,
+      "resolution_jaccard_min": 0.3705,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 57,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C03",
+    "label": "암흑물질·표준모형 너머의 입자",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "dark matter",
+      "axion",
+      "haloscope",
+      "neutrino mass"
+    ],
+    "evidence": {
+      "n": 1060,
+      "n_title": 1060,
+      "n_abstract": 993,
+      "n_with_references": 1060,
+      "n_with_journal": 1056,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "dark",
+        "standard",
+        "matter",
+        "mass"
+      ],
+      "top_bigrams": [
+        "dark matter",
+        "standard model",
+        "matter dm",
+        "neutrino mass"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review D",
+          "count": 305
+        },
+        {
+          "title": "Journal of High Energy Physics",
+          "count": 222
+        },
+        {
+          "title": "Physics Letters B",
+          "count": 98
+        }
+      ],
+      "reference_omission_jaccard": 0.8845,
+      "seed_jaccard_min": 0.8722,
+      "resolution_jaccard_min": 0.8898,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 71,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C04",
+    "label": "페로브스카이트·유기 태양전지",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "perovskite solar",
+      "solar cells",
+      "organic",
+      "power conversion"
+    ],
+    "evidence": {
+      "n": 972,
+      "n_title": 972,
+      "n_abstract": 667,
+      "n_with_references": 972,
+      "n_with_journal": 972,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "perovskite",
+        "solar",
+        "cells",
+        "organic"
+      ],
+      "top_bigrams": [
+        "solar cells",
+        "power conversion",
+        "conversion efficiency",
+        "solar cell"
+      ],
+      "journals": [
+        {
+          "title": "ACS Applied Materials & Interfaces",
+          "count": 53
+        },
+        {
+          "title": "Applied Science and Convergence Technology",
+          "count": 32
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 29
+        }
+      ],
+      "reference_omission_jaccard": 0.7592,
+      "seed_jaccard_min": 0.8141,
+      "resolution_jaccard_min": 0.4747,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 66,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C05",
+    "label": "은하 분광 탐사·관측 우주론",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "galaxy",
+      "spectroscopic",
+      "dark energy",
+      "star formation"
+    ],
+    "evidence": {
+      "n": 919,
+      "n_title": 919,
+      "n_abstract": 893,
+      "n_with_references": 919,
+      "n_with_journal": 917,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "galaxy",
+        "survey",
+        "galaxies",
+        "spectroscopic"
+      ],
+      "top_bigrams": [
+        "active galactic",
+        "star formation",
+        "dark energy",
+        "galactic nuclei"
+      ],
+      "journals": [
+        {
+          "title": "The Astrophysical Journal",
+          "count": 392
+        },
+        {
+          "title": "Monthly Notices of the Royal Astronomical Society",
+          "count": 163
+        },
+        {
+          "title": "Journal of Cosmology and Astroparticle Physics",
+          "count": 55
+        }
+      ],
+      "reference_omission_jaccard": 0.9404,
+      "seed_jaccard_min": 0.9611,
+      "resolution_jaccard_min": 0.6485,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 112,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C06",
+    "label": "자구벽·스핀트로닉스",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "magnetic anisotropy",
+      "domain wall",
+      "spin orbit",
+      "magnetization"
+    ],
+    "evidence": {
+      "n": 908,
+      "n_title": 908,
+      "n_abstract": 698,
+      "n_with_references": 908,
+      "n_with_journal": 908,
+      "n_pre": 3,
+      "n_physica_a": 0,
+      "n_stat_venue": 3,
+      "stat_share": 0.003303964757709251,
+      "stat_lift": 0.2322646932416461,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "magnetic",
+        "spin",
+        "magnetization",
+        "ferromagnetic"
+      ],
+      "top_bigrams": [
+        "magnetic anisotropy",
+        "domain wall",
+        "perpendicular magnetic",
+        "spintronic devices"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 107
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 61
+        },
+        {
+          "title": "Applied Physics Letters",
+          "count": 51
+        }
+      ],
+      "reference_omission_jaccard": 0.7752,
+      "seed_jaccard_min": 0.7027,
+      "resolution_jaccard_min": 0.5621,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 90,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C07",
+    "label": "반도체 나노구조·에너지 수확",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "ZnO",
+      "nanowires",
+      "energy harvesting",
+      "water splitting"
+    ],
+    "evidence": {
+      "n": 840,
+      "n_title": 840,
+      "n_abstract": 588,
+      "n_with_references": 840,
+      "n_with_journal": 840,
+      "n_pre": 3,
+      "n_physica_a": 0,
+      "n_stat_venue": 3,
+      "stat_share": 0.0035714285714285713,
+      "stat_lift": 0.25106707317073174,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "gan",
+        "nanowires",
+        "nanowire",
+        "zno"
+      ],
+      "top_bigrams": [
+        "water splitting",
+        "photoelectrochemical water",
+        "nanowires nws",
+        "energy harvesting"
+      ],
+      "journals": [
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 55
+        },
+        {
+          "title": "Nano Energy",
+          "count": 39
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 37
+        }
+      ],
+      "reference_omission_jaccard": 0.4975,
+      "seed_jaccard_min": 0.34,
+      "resolution_jaccard_min": 0.6171,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 23,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C08",
+    "label": "테라헤르츠 플라스모닉스·전자기장 증강",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "terahertz",
+      "surface plasmon",
+      "field enhancement",
+      "slot antennas"
+    ],
+    "evidence": {
+      "n": 840,
+      "n_title": 840,
+      "n_abstract": 708,
+      "n_with_references": 840,
+      "n_with_journal": 840,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.0011904761904761906,
+      "stat_lift": 0.08368902439024391,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "terahertz",
+        "plasmonic",
+        "thz",
+        "resonance"
+      ],
+      "top_bigrams": [
+        "surface plasmon",
+        "terahertz thz",
+        "field enhancement",
+        "refractive index"
+      ],
+      "journals": [
+        {
+          "title": "Scientific Reports",
+          "count": 71
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 45
+        },
+        {
+          "title": "Nanophotonics",
+          "count": 43
+        }
+      ],
+      "reference_omission_jaccard": 0.6966,
+      "seed_jaccard_min": 0.666,
+      "resolution_jaccard_min": 0.7064,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 60,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C09",
+    "label": "양자 자성·스핀 액체",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "quantum spin",
+      "spin liquid",
+      "antiferromagnetic",
+      "magnetic excitations"
+    ],
+    "evidence": {
+      "n": 789,
+      "n_title": 789,
+      "n_abstract": 697,
+      "n_with_references": 789,
+      "n_with_journal": 789,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "magnetic",
+        "spin",
+        "antiferromagnetic",
+        "excitations"
+      ],
+      "top_bigrams": [
+        "der waals",
+        "van der",
+        "ground state",
+        "quantum spin"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 267
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 41
+        },
+        {
+          "title": "Nature Communications",
+          "count": 38
+        }
+      ],
+      "reference_omission_jaccard": 0.5961,
+      "seed_jaccard_min": 0.4003,
+      "resolution_jaccard_min": 0.4979,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 76,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C10",
+    "label": "강유전체·압전 및 다강체 소재",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "ferroelectric polarization",
+      "piezoelectric",
+      "multiferroic",
+      "polarization switching"
+    ],
+    "evidence": {
+      "n": 779,
+      "n_title": 779,
+      "n_abstract": 476,
+      "n_with_references": 779,
+      "n_with_journal": 779,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "ferroelectric",
+        "films",
+        "piezoelectric",
+        "multiferroic"
+      ],
+      "top_bigrams": [
+        "ferroelectric polarization",
+        "structural electrical",
+        "leakage current",
+        "polarization switching"
+      ],
+      "journals": [
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 65
+        },
+        {
+          "title": "Physical Review B",
+          "count": 49
+        },
+        {
+          "title": "Journal of Alloys and Compounds",
+          "count": 40
+        }
+      ],
+      "reference_omission_jaccard": 0.4224,
+      "seed_jaccard_min": 0.5431,
+      "resolution_jaccard_min": 0.4062,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 39,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C11",
+    "label": "표면 흡착·저차원 소재의 전자구조",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "adsorption",
+      "first-principles",
+      "black phosphorus",
+      "density functional"
+    ],
+    "evidence": {
+      "n": 772,
+      "n_title": 772,
+      "n_abstract": 492,
+      "n_with_references": 772,
+      "n_with_journal": 772,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.0012953367875647669,
+      "stat_lift": 0.09106059648679389,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "batteries",
+        "adsorption",
+        "mxene",
+        "phosphorus"
+      ],
+      "top_bigrams": [
+        "black phosphorus",
+        "density functional",
+        "phosphorus bp",
+        "band gap"
+      ],
+      "journals": [
+        {
+          "title": "Applied Surface Science",
+          "count": 35
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 35
+        },
+        {
+          "title": "Current Applied Physics",
+          "count": 31
+        }
+      ],
+      "reference_omission_jaccard": 0.481,
+      "seed_jaccard_min": 0.4088,
+      "resolution_jaccard_min": 0.1349,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 46,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C12",
+    "label": "산화물 계면·저항 스위칭",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "oxide",
+      "resistive switching",
+      "oxygen vacancies",
+      "polar interface"
+    ],
+    "evidence": {
+      "n": 739,
+      "n_title": 739,
+      "n_abstract": 566,
+      "n_with_references": 739,
+      "n_with_journal": 739,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "resistive",
+        "srtio3",
+        "oxide",
+        "switching"
+      ],
+      "top_bigrams": [
+        "resistive switching",
+        "switching characteristics",
+        "pulsed laser",
+        "oxygen vacancies"
+      ],
+      "journals": [
+        {
+          "title": "Scientific Reports",
+          "count": 44
+        },
+        {
+          "title": "Physical Review B",
+          "count": 43
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 42
+        }
+      ],
+      "reference_omission_jaccard": 0.4167,
+      "seed_jaccard_min": 0.2896,
+      "resolution_jaccard_min": 0.4021,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 48,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C13",
+    "label": "강입자·조밀 핵물질과 중성자별",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "quark",
+      "QCD",
+      "heavy baryons",
+      "neutron star"
+    ],
+    "evidence": {
+      "n": 706,
+      "n_title": 706,
+      "n_abstract": 599,
+      "n_with_references": 706,
+      "n_with_journal": 703,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "quark",
+        "qcd",
+        "collisions",
+        "nucleon"
+      ],
+      "top_bigrams": [
+        "neutron star",
+        "cross sections",
+        "form factors",
+        "neutron stars"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review D",
+          "count": 187
+        },
+        {
+          "title": "Physical Review C",
+          "count": 104
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 47
+        }
+      ],
+      "reference_omission_jaccard": 0.8948,
+      "seed_jaccard_min": 0.883,
+      "resolution_jaccard_min": 0.915,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 74,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C14",
+    "label": "통계물리 · 복잡망의 퍼콜레이션과 임계현상",
+    "interpretation": "coherent",
+    "is_stat_physics": true,
+    "keywords": [
+      "percolation",
+      "critical exponents",
+      "complex networks",
+      "finite-size scaling"
+    ],
+    "evidence": {
+      "n": 691,
+      "n_title": 691,
+      "n_abstract": 516,
+      "n_with_references": 691,
+      "n_with_journal": 691,
+      "n_pre": 149,
+      "n_physica_a": 54,
+      "n_stat_venue": 203,
+      "stat_share": 0.2937771345875543,
+      "stat_lift": 20.65217429670679,
+      "fisher_q_bh": 5.018268030713846e-230,
+      "top_unigrams": [
+        "networks",
+        "network",
+        "exponents",
+        "scaling"
+      ],
+      "top_bigrams": [
+        "critical exponents",
+        "numerical simulations",
+        "critical behavior",
+        "time series"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review E",
+          "count": 149
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 91
+        },
+        {
+          "title": "Physica A: Statistical Mechanics and its Applications",
+          "count": 54
+        }
+      ],
+      "reference_omission_jaccard": 0.8309,
+      "seed_jaccard_min": 0.9185,
+      "resolution_jaccard_min": 0.935,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 57,
+        "stat_venue": 9,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.15789473684210525
+      }
+    }
+  },
+  {
+    "id": "C15",
+    "label": "위상 절연체·바일 및 디랙 전자계",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "topological insulator",
+      "Weyl",
+      "Dirac",
+      "surface states"
+    ],
+    "evidence": {
+      "n": 676,
+      "n_title": 676,
+      "n_abstract": 561,
+      "n_with_references": 676,
+      "n_with_journal": 675,
+      "n_pre": 3,
+      "n_physica_a": 0,
+      "n_stat_venue": 3,
+      "stat_share": 0.004437869822485207,
+      "stat_lift": 0.3119768364843412,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "topological",
+        "insulator",
+        "insulators",
+        "dirac"
+      ],
+      "top_bigrams": [
+        "topological insulator",
+        "surface states",
+        "topological insulators",
+        "spin-orbit coupling"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 216
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 38
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 28
+        }
+      ],
+      "reference_omission_jaccard": 0.6188,
+      "seed_jaccard_min": 0.7867,
+      "resolution_jaccard_min": 0.6585,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 34,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C16",
+    "label": "양자 얽힘·측정과 양자정보",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "quantum information",
+      "entanglement",
+      "quantum measurement",
+      "quantum communication"
+    ],
+    "evidence": {
+      "n": 641,
+      "n_title": 641,
+      "n_abstract": 526,
+      "n_with_references": 641,
+      "n_with_journal": 641,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.0015600624024961,
+      "stat_lift": 0.10967048438035083,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "quantum",
+        "entangled",
+        "photon",
+        "entanglement"
+      ],
+      "top_bigrams": [
+        "quantum information",
+        "quantum states",
+        "quantum state",
+        "information processing"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review A",
+          "count": 97
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 45
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 36
+        }
+      ],
+      "reference_omission_jaccard": 0.8844,
+      "seed_jaccard_min": 0.9711,
+      "resolution_jaccard_min": 0.9607,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 65,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C17",
+    "label": "에너지 저장 전극·전기화학 촉매",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "supercapacitor",
+      "energy storage",
+      "oxygen evolution",
+      "electrode"
+    ],
+    "evidence": {
+      "n": 576,
+      "n_title": 576,
+      "n_abstract": 216,
+      "n_with_references": 576,
+      "n_with_journal": 576,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "electrochemical",
+        "electrode",
+        "storage",
+        "supercapacitor"
+      ],
+      "top_bigrams": [
+        "energy storage",
+        "evolution reaction",
+        "oxygen evolution",
+        "energy density"
+      ],
+      "journals": [
+        {
+          "title": "Ceramics International",
+          "count": 41
+        },
+        {
+          "title": "Journal of Alloys and Compounds",
+          "count": 30
+        },
+        {
+          "title": "Applied Surface Science",
+          "count": 18
+        }
+      ],
+      "reference_omission_jaccard": 0.7348,
+      "seed_jaccard_min": 0.6184,
+      "resolution_jaccard_min": 0.7595,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 28,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C18",
+    "label": "중성미자 관측·암흑물질 직접 검출",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "neutrino",
+      "dark matter",
+      "direct detection",
+      "detector"
+    ],
+    "evidence": {
+      "n": 567,
+      "n_title": 567,
+      "n_abstract": 496,
+      "n_with_references": 567,
+      "n_with_journal": 563,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "neutrino",
+        "neutrinos",
+        "detector",
+        "search"
+      ],
+      "top_bigrams": [
+        "dark matter",
+        "direct detection",
+        "upper limits",
+        "cosmic rays"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review D",
+          "count": 93
+        },
+        {
+          "title": "The Astrophysical Journal",
+          "count": 70
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 53
+        }
+      ],
+      "reference_omission_jaccard": 0.5611,
+      "seed_jaccard_min": 0.8254,
+      "resolution_jaccard_min": 0.6261,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 20,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C19",
+    "label": "블랙홀·홀로그래피와 양자중력",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "black hole",
+      "holographic",
+      "gravity",
+      "entanglement entropy"
+    ],
+    "evidence": {
+      "n": 545,
+      "n_title": 545,
+      "n_abstract": 502,
+      "n_with_references": 545,
+      "n_with_journal": 545,
+      "n_pre": 2,
+      "n_physica_a": 0,
+      "n_stat_venue": 2,
+      "stat_share": 0.003669724770642202,
+      "stat_lift": 0.2579771761020363,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "black",
+        "holographic",
+        "gravity",
+        "hole"
+      ],
+      "top_bigrams": [
+        "black hole",
+        "black holes",
+        "scalar field",
+        "entanglement entropy"
+      ],
+      "journals": [
+        {
+          "title": "Journal of High Energy Physics",
+          "count": 124
+        },
+        {
+          "title": "Physical Review D",
+          "count": 103
+        },
+        {
+          "title": "The European Physical Journal C",
+          "count": 55
+        }
+      ],
+      "reference_omission_jaccard": 0.7196,
+      "seed_jaccard_min": 0.8364,
+      "resolution_jaccard_min": 0.7928,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 29,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C20",
+    "label": "강한 레이저장·이온화와 입자 가속",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "strong field ionization",
+      "laser pulse",
+      "electron beam",
+      "particle-in-cell simulations"
+    ],
+    "evidence": {
+      "n": 468,
+      "n_title": 468,
+      "n_abstract": 401,
+      "n_with_references": 468,
+      "n_with_journal": 468,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.002136752136752137,
+      "stat_lift": 0.15021106941838652,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "laser",
+        "pulse",
+        "pulses",
+        "electron"
+      ],
+      "top_bigrams": [
+        "laser pulse",
+        "laser pulses",
+        "electron beam",
+        "free electron"
+      ],
+      "journals": [
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 49
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 44
+        },
+        {
+          "title": "Journal of Synchrotron Radiation",
+          "count": 23
+        }
+      ],
+      "reference_omission_jaccard": 0.6176,
+      "seed_jaccard_min": 0.8839,
+      "resolution_jaccard_min": 0.7393,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 24,
+        "stat_venue": 1,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.041666666666666664
+      }
+    }
+  },
+  {
+    "id": "C21",
+    "label": "발광체·방사선 검출용 섬광 결정",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "scintillation",
+      "light yield",
+      "energy resolution",
+      "crystal growth"
+    ],
+    "evidence": {
+      "n": 450,
+      "n_title": 450,
+      "n_abstract": 126,
+      "n_with_references": 450,
+      "n_with_journal": 450,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "luminescence",
+        "doped",
+        "scintillation",
+        "glass"
+      ],
+      "top_bigrams": [
+        "decay time",
+        "beta decay",
+        "energy resolution",
+        "light yield"
+      ],
+      "journals": [
+        {
+          "title": "Radiation Physics and Chemistry",
+          "count": 100
+        },
+        {
+          "title": "Journal of Luminescence",
+          "count": 26
+        },
+        {
+          "title": "Journal of Alloys and Compounds",
+          "count": 25
+        }
+      ],
+      "reference_omission_jaccard": 0.4633,
+      "seed_jaccard_min": 0.9847,
+      "resolution_jaccard_min": 0.5442,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 50,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C22",
+    "label": "통계물리 · 비평형 열역학과 단분자 동역학",
+    "interpretation": "mixed",
+    "is_stat_physics": true,
+    "keywords": [
+      "nonequilibrium",
+      "stochastic",
+      "single-molecule",
+      "heat fluctuations"
+    ],
+    "evidence": {
+      "n": 442,
+      "n_title": 442,
+      "n_abstract": 383,
+      "n_with_references": 442,
+      "n_with_journal": 441,
+      "n_pre": 70,
+      "n_physica_a": 4,
+      "n_stat_venue": 74,
+      "stat_share": 0.167420814479638,
+      "stat_lift": 11.769479086193577,
+      "fisher_q_bh": 4.193523795560821e-56,
+      "top_unigrams": [
+        "dna",
+        "single-molecule",
+        "stochastic",
+        "dynamics"
+      ],
+      "top_bigrams": [
+        "dynamics simulations",
+        "steady state",
+        "molecular dynamics",
+        "probability density"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review E",
+          "count": 70
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 42
+        },
+        {
+          "title": "Nature Communications",
+          "count": 21
+        }
+      ],
+      "reference_omission_jaccard": 0.5078,
+      "seed_jaccard_min": 0.5491,
+      "resolution_jaccard_min": 0.5442,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 38,
+        "stat_venue": 5,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.13157894736842105
+      }
+    }
+  },
+  {
+    "id": "C23",
+    "label": "발광 다이오드·형광체",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "light-emitting diodes",
+      "phosphors",
+      "luminescence",
+      "InGaN"
+    ],
+    "evidence": {
+      "n": 401,
+      "n_title": 401,
+      "n_abstract": 192,
+      "n_with_references": 401,
+      "n_with_journal": 401,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "light-emitting",
+        "luminescence",
+        "phosphors",
+        "diodes"
+      ],
+      "top_bigrams": [
+        "light-emitting diodes",
+        "energy transfer",
+        "diodes leds",
+        "ingan gan"
+      ],
+      "journals": [
+        {
+          "title": "Journal of Alloys and Compounds",
+          "count": 36
+        },
+        {
+          "title": "Journal of Luminescence",
+          "count": 35
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 31
+        }
+      ],
+      "reference_omission_jaccard": 0.3338,
+      "seed_jaccard_min": 0.6891,
+      "resolution_jaccard_min": 0.3192,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 8,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C24",
+    "label": "정량 위상 영상·굴절률 단층촬영",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "refractive index",
+      "tomography",
+      "optical imaging",
+      "light scattering"
+    ],
+    "evidence": {
+      "n": 359,
+      "n_title": 359,
+      "n_abstract": 307,
+      "n_with_references": 359,
+      "n_with_journal": 358,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.002785515320334262,
+      "stat_lift": 0.19581833004959576,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "imaging",
+        "refractive",
+        "quantitative",
+        "tomography"
+      ],
+      "top_bigrams": [
+        "refractive index",
+        "light scattering",
+        "optical diffraction",
+        "optical imaging"
+      ],
+      "journals": [
+        {
+          "title": "Scientific Reports",
+          "count": 50
+        },
+        {
+          "title": "Optics Express",
+          "count": 25
+        },
+        {
+          "title": "Nature Communications",
+          "count": 21
+        }
+      ],
+      "reference_omission_jaccard": 0.7413,
+      "seed_jaccard_min": 0.7396,
+      "resolution_jaccard_min": 0.9061,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 17,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C25",
+    "label": "비정질 산화물 반도체·박막 트랜지스터",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "thin-film transistors",
+      "amorphous oxide",
+      "threshold voltage",
+      "zinc oxide"
+    ],
+    "evidence": {
+      "n": 356,
+      "n_title": 356,
+      "n_abstract": 225,
+      "n_with_references": 356,
+      "n_with_journal": 356,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "amorphous",
+        "transistors",
+        "thin-film",
+        "oxide"
+      ],
+      "top_bigrams": [
+        "thin-film transistors",
+        "transistors tfts",
+        "film transistors",
+        "conduction band"
+      ],
+      "journals": [
+        {
+          "title": "Current Applied Physics",
+          "count": 24
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 20
+        },
+        {
+          "title": "Applied Surface Science",
+          "count": 16
+        }
+      ],
+      "reference_omission_jaccard": 0.479,
+      "seed_jaccard_min": 0.9204,
+      "resolution_jaccard_min": 0.6421,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 18,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C26",
+    "label": "단일 스핀 공명·양자점 큐비트",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "electron spin",
+      "spin resonance",
+      "scanning tunneling",
+      "quantum dot"
+    ],
+    "evidence": {
+      "n": 351,
+      "n_title": 351,
+      "n_abstract": 307,
+      "n_with_references": 351,
+      "n_with_journal": 351,
+      "n_pre": 2,
+      "n_physica_a": 0,
+      "n_stat_venue": 2,
+      "stat_share": 0.005698005698005698,
+      "stat_lift": 0.400562851782364,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "quantum",
+        "tunneling",
+        "spins",
+        "dot"
+      ],
+      "top_bigrams": [
+        "electron spin",
+        "scanning tunneling",
+        "quantum dot",
+        "spin resonance"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 32
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 27
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 27
+        }
+      ],
+      "reference_omission_jaccard": 0.8306,
+      "seed_jaccard_min": 0.4436,
+      "resolution_jaccard_min": 0.6589,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 35,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C27",
+    "label": "대기압 플라스마·고출력 마이크로파원",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "atmospheric pressure",
+      "plasma treatment",
+      "reactive species",
+      "vircator"
+    ],
+    "evidence": {
+      "n": 348,
+      "n_title": 348,
+      "n_abstract": 245,
+      "n_with_references": 348,
+      "n_with_journal": 348,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "plasma",
+        "atmospheric",
+        "treatment",
+        "species"
+      ],
+      "top_bigrams": [
+        "atmospheric pressure",
+        "plasma treatment",
+        "cancer cells",
+        "reactive oxygen"
+      ],
+      "journals": [
+        {
+          "title": "Scientific Reports",
+          "count": 29
+        },
+        {
+          "title": "Plasma Sources Science and Technology",
+          "count": 15
+        },
+        {
+          "title": "Plasma Processes and Polymers",
+          "count": 13
+        }
+      ],
+      "reference_omission_jaccard": 0.8428,
+      "seed_jaccard_min": 0.9799,
+      "resolution_jaccard_min": 0.7533,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 11,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C28",
+    "label": "초전도체의 분광·임계 특성",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "superconductivity",
+      "critical current",
+      "transition temperature",
+      "pinning"
+    ],
+    "evidence": {
+      "n": 335,
+      "n_title": 335,
+      "n_abstract": 219,
+      "n_with_references": 335,
+      "n_with_journal": 335,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "superconducting",
+        "superconductors",
+        "superconductivity",
+        "superconductor"
+      ],
+      "top_bigrams": [
+        "critical current",
+        "superconducting transition",
+        "transition temperature",
+        "critical field"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 34
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 25
+        },
+        {
+          "title": "Ceramics International",
+          "count": 20
+        }
+      ],
+      "reference_omission_jaccard": 0.6805,
+      "seed_jaccard_min": 0.8899,
+      "resolution_jaccard_min": 0.8929,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 17,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C29",
+    "label": "열전 소재·열과 전하의 수송",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "thermoelectric",
+      "Seebeck coefficient",
+      "thermal conductivity",
+      "power factor"
+    ],
+    "evidence": {
+      "n": 334,
+      "n_title": 334,
+      "n_abstract": 204,
+      "n_with_references": 334,
+      "n_with_journal": 334,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "thermoelectric",
+        "seebeck",
+        "conductivity",
+        "merit"
+      ],
+      "top_bigrams": [
+        "thermal conductivity",
+        "seebeck coefficient",
+        "electrical conductivity",
+        "lattice thermal"
+      ],
+      "journals": [
+        {
+          "title": "Journal of Alloys and Compounds",
+          "count": 31
+        },
+        {
+          "title": "ACS Applied Materials & Interfaces",
+          "count": 17
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 15
+        }
+      ],
+      "reference_omission_jaccard": 0.259,
+      "seed_jaccard_min": 0.5621,
+      "resolution_jaccard_min": 0.2032,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 15,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C30",
+    "label": "전하밀도파·상관 전자의 표면 분광",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "charge density wave",
+      "scanning tunneling",
+      "Mott insulator",
+      "surface doping"
+    ],
+    "evidence": {
+      "n": 265,
+      "n_title": 265,
+      "n_abstract": 239,
+      "n_with_references": 265,
+      "n_with_journal": 264,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "cdw",
+        "tunneling",
+        "scanning",
+        "charge"
+      ],
+      "top_bigrams": [
+        "charge density",
+        "density wave",
+        "scanning tunneling",
+        "tunneling microscopy"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 56
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 31
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 23
+        }
+      ],
+      "reference_omission_jaccard": 0.2715,
+      "seed_jaccard_min": 0.539,
+      "resolution_jaccard_min": 0.5434,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 19,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C31",
+    "label": "칼코게나이드 박막 태양전지",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "kesterite",
+      "chalcopyrite",
+      "thin-film solar",
+      "CZTSe"
+    ],
+    "evidence": {
+      "n": 248,
+      "n_title": 248,
+      "n_abstract": 153,
+      "n_with_references": 248,
+      "n_with_journal": 248,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "cu",
+        "solar",
+        "se",
+        "cells"
+      ],
+      "top_bigrams": [
+        "solar cell",
+        "solar cells",
+        "thin-film solar",
+        "conversion efficiency"
+      ],
+      "journals": [
+        {
+          "title": "Current Applied Physics",
+          "count": 17
+        },
+        {
+          "title": "ACS Applied Materials & Interfaces",
+          "count": 14
+        },
+        {
+          "title": "Solar Energy Materials and Solar Cells",
+          "count": 13
+        }
+      ],
+      "reference_omission_jaccard": 0.6468,
+      "seed_jaccard_min": 0.6815,
+      "resolution_jaccard_min": 0.7056,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 6,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C32",
+    "label": "중성자 유도 핵분열·핵반응 수율",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "fission",
+      "neutron",
+      "mass yield",
+      "cross sections"
+    ],
+    "evidence": {
+      "n": 232,
+      "n_title": 232,
+      "n_abstract": 111,
+      "n_with_references": 232,
+      "n_with_journal": 232,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "reactions",
+        "mev",
+        "yield",
+        "fission"
+      ],
+      "top_bigrams": [
+        "energies mev",
+        "charge distribution",
+        "excitation energy",
+        "thermal neutron"
+      ],
+      "journals": [
+        {
+          "title": "Journal of Instrumentation",
+          "count": 35
+        },
+        {
+          "title": "The European Physical Journal A",
+          "count": 30
+        },
+        {
+          "title": "Nuclear Instruments and Methods in Physics Research Section B Beam Interactions with Materials and Atoms",
+          "count": 28
+        }
+      ],
+      "reference_omission_jaccard": 0.6314,
+      "seed_jaccard_min": 0.7039,
+      "resolution_jaccard_min": 0.8286,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 9,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C33",
+    "label": "초대칭 게이지 이론·끈 이론",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "supersymmetric",
+      "gauge theories",
+      "superconformal",
+      "field theories"
+    ],
+    "evidence": {
+      "n": 227,
+      "n_title": 227,
+      "n_abstract": 224,
+      "n_with_references": 227,
+      "n_with_journal": 227,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "theories",
+        "supersymmetric",
+        "gauge",
+        "superconformal"
+      ],
+      "top_bigrams": [
+        "field theories",
+        "gauge theories",
+        "partition function",
+        "black holes"
+      ],
+      "journals": [
+        {
+          "title": "Journal of High Energy Physics",
+          "count": 161
+        },
+        {
+          "title": "Physical Review D",
+          "count": 29
+        },
+        {
+          "title": "Journal of Physics A Mathematical and Theoretical",
+          "count": 4
+        }
+      ],
+      "reference_omission_jaccard": 0.9912,
+      "seed_jaccard_min": 0.9153,
+      "resolution_jaccard_min": 0.9827,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 11,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C34",
+    "label": "중력 미세렌즈 외계행성 탐사",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "microlensing",
+      "planetary",
+      "light curve",
+      "mass ratio"
+    ],
+    "evidence": {
+      "n": 224,
+      "n_title": 224,
+      "n_abstract": 224,
+      "n_with_references": 224,
+      "n_with_journal": 219,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "lens",
+        "event",
+        "planet",
+        "events"
+      ],
+      "top_bigrams": [
+        "light curve",
+        "mass ratio",
+        "light curves",
+        "report discovery"
+      ],
+      "journals": [
+        {
+          "title": "The Astronomical Journal",
+          "count": 95
+        },
+        {
+          "title": "The Astrophysical Journal",
+          "count": 51
+        },
+        {
+          "title": "Astronomy and Astrophysics",
+          "count": 45
+        }
+      ],
+      "reference_omission_jaccard": 0.9956,
+      "seed_jaccard_min": 0.9956,
+      "resolution_jaccard_min": 0.9956,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 11,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C35",
+    "label": "중성자 과잉 동위원소·원자핵 구조",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "isotopes",
+      "nuclear structure",
+      "excited states",
+      "beta decay"
+    ],
+    "evidence": {
+      "n": 212,
+      "n_title": 212,
+      "n_abstract": 169,
+      "n_with_references": 212,
+      "n_with_journal": 212,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "nuclei",
+        "isotopes",
+        "nucleus",
+        "radioactive"
+      ],
+      "top_bigrams": [
+        "excited states",
+        "cross sections",
+        "mev nucleon",
+        "ion beam"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review C",
+          "count": 63
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 29
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 23
+        }
+      ],
+      "reference_omission_jaccard": 0.8904,
+      "seed_jaccard_min": 0.8154,
+      "resolution_jaccard_min": 0.9464,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 19,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C36",
+    "label": "DNA 나노구조·모드잠금 광섬유 레이저",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "DNA",
+      "mode-locked",
+      "saturable absorber",
+      "fiber laser"
+    ],
+    "evidence": {
+      "n": 182,
+      "n_title": 182,
+      "n_abstract": 135,
+      "n_with_references": 182,
+      "n_with_journal": 182,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "dna",
+        "repetition",
+        "absorber",
+        "mode-locked"
+      ],
+      "top_bigrams": [
+        "repetition rate",
+        "single-walled carbon",
+        "output power",
+        "pulse duration"
+      ],
+      "journals": [
+        {
+          "title": "Optics Express",
+          "count": 16
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 11
+        },
+        {
+          "title": "Sensors and Actuators B Chemical",
+          "count": 11
+        }
+      ],
+      "reference_omission_jaccard": 0.3081,
+      "seed_jaccard_min": 0.3352,
+      "resolution_jaccard_min": 0.3428,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 6,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C37",
+    "label": "카고메 금속·전하질서와 초전도",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "kagome",
+      "flat bands",
+      "charge density wave",
+      "superconductivity"
+    ],
+    "evidence": {
+      "n": 181,
+      "n_title": 181,
+      "n_abstract": 162,
+      "n_with_references": 181,
+      "n_with_journal": 181,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "kagome",
+        "anionic",
+        "hove",
+        "superconductivity"
+      ],
+      "top_bigrams": [
+        "flat bands",
+        "flat band",
+        "van hove",
+        "rb cs"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review B",
+          "count": 45
+        },
+        {
+          "title": "Nature Communications",
+          "count": 12
+        },
+        {
+          "title": "Current Applied Physics",
+          "count": 7
+        }
+      ],
+      "reference_omission_jaccard": 0.8085,
+      "seed_jaccard_min": 0.5028,
+      "resolution_jaccard_min": 0.9503,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 26,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C38",
+    "label": "어린 별과 초신성 관측",
+    "interpretation": "mixed",
+    "is_stat_physics": false,
+    "keywords": [
+      "young stellar",
+      "supernova",
+      "accretion",
+      "stellar evolution"
+    ],
+    "evidence": {
+      "n": 180,
+      "n_title": 180,
+      "n_abstract": 176,
+      "n_with_references": 180,
+      "n_with_journal": 180,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "supernova",
+        "young",
+        "stellar",
+        "dust"
+      ],
+      "top_bigrams": [
+        "submillimeter array",
+        "atacama millimeter",
+        "millimeter submillimeter",
+        "young stellar"
+      ],
+      "journals": [
+        {
+          "title": "The Astrophysical Journal",
+          "count": 97
+        },
+        {
+          "title": "Astronomy and Astrophysics",
+          "count": 20
+        },
+        {
+          "title": "Monthly Notices of the Royal Astronomical Society",
+          "count": 16
+        }
+      ],
+      "reference_omission_jaccard": 0.4599,
+      "seed_jaccard_min": 0.6522,
+      "resolution_jaccard_min": 0.6716,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 30,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C39",
+    "label": "초저온 원자·응축과 원자 배열",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "Bose-Einstein condensate",
+      "Rydberg atom",
+      "optical lattice",
+      "optical tweezers"
+    ],
+    "evidence": {
+      "n": 175,
+      "n_title": 175,
+      "n_abstract": 152,
+      "n_with_references": 175,
+      "n_with_journal": 175,
+      "n_pre": 5,
+      "n_physica_a": 0,
+      "n_stat_venue": 5,
+      "stat_share": 0.02857142857142857,
+      "stat_lift": 2.008536585365854,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "condensate",
+        "bose-einstein",
+        "condensates",
+        "superfluid"
+      ],
+      "top_bigrams": [
+        "bose-einstein condensate",
+        "bose-einstein condensates",
+        "quantum computing",
+        "optical lattice"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review A",
+          "count": 49
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 21
+        },
+        {
+          "title": "Physical Review B",
+          "count": 12
+        }
+      ],
+      "reference_omission_jaccard": 0.7253,
+      "seed_jaccard_min": 0.8743,
+      "resolution_jaccard_min": 0.1584,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 13,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C40",
+    "label": "자기열량 소재의 상전이·임계 거동",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "magnetocaloric",
+      "magnetic entropy",
+      "critical behavior",
+      "phase transition"
+    ],
+    "evidence": {
+      "n": 142,
+      "n_title": 142,
+      "n_abstract": 69,
+      "n_with_references": 142,
+      "n_with_journal": 142,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "magnetocaloric",
+        "la0",
+        "second-order",
+        "tc"
+      ],
+      "top_bigrams": [
+        "critical behavior",
+        "entropy change",
+        "magnetic entropy",
+        "magnetic phase"
+      ],
+      "journals": [
+        {
+          "title": "IEEE Transactions on Magnetics",
+          "count": 22
+        },
+        {
+          "title": "Journal of Magnetism and Magnetic Materials",
+          "count": 17
+        },
+        {
+          "title": "Journal of Alloys and Compounds",
+          "count": 14
+        }
+      ],
+      "reference_omission_jaccard": 0.931,
+      "seed_jaccard_min": 0.9861,
+      "resolution_jaccard_min": 0.993,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 5,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C41",
+    "label": "변형 대수·양자역학",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "deformed",
+      "quantum mechanics",
+      "harmonic oscillator",
+      "coherent states"
+    ],
+    "evidence": {
+      "n": 129,
+      "n_title": 129,
+      "n_abstract": 71,
+      "n_with_references": 129,
+      "n_with_journal": 129,
+      "n_pre": 2,
+      "n_physica_a": 8,
+      "n_stat_venue": 10,
+      "stat_share": 0.07751937984496124,
+      "stat_lift": 5.449517867271696,
+      "fisher_q_bh": 0.00031538695169264626,
+      "top_unigrams": [
+        "algebra",
+        "deformed",
+        "oscillator",
+        "mechanics"
+      ],
+      "top_bigrams": [
+        "quantum mechanics",
+        "harmonic oscillator",
+        "coherent states",
+        "reflection symmetry"
+      ],
+      "journals": [
+        {
+          "title": "Modern Physics Letters A",
+          "count": 17
+        },
+        {
+          "title": "The European Physical Journal Plus",
+          "count": 16
+        },
+        {
+          "title": "International Journal of Theoretical Physics",
+          "count": 12
+        }
+      ],
+      "reference_omission_jaccard": 0.6173,
+      "seed_jaccard_min": 0.6754,
+      "resolution_jaccard_min": 0.6754,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 4,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C42",
+    "label": "활동은하핵의 전파 제트",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "radio",
+      "jet",
+      "active galactic",
+      "long baseline"
+    ],
+    "evidence": {
+      "n": 126,
+      "n_title": 126,
+      "n_abstract": 125,
+      "n_with_references": 126,
+      "n_with_journal": 125,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "radio",
+        "ghz",
+        "baseline",
+        "jet"
+      ],
+      "top_bigrams": [
+        "galactic nuclei",
+        "active galactic",
+        "spectral index",
+        "long baseline"
+      ],
+      "journals": [
+        {
+          "title": "The Astrophysical Journal",
+          "count": 45
+        },
+        {
+          "title": "Astronomy and Astrophysics",
+          "count": 20
+        },
+        {
+          "title": "Monthly Notices of the Royal Astronomical Society",
+          "count": 12
+        }
+      ],
+      "reference_omission_jaccard": 0.3917,
+      "seed_jaccard_min": 0.2992,
+      "resolution_jaccard_min": 0.3016,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 6,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C43",
+    "label": "네마틱 액정·표시장치",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "nematic",
+      "liquid crystal",
+      "anchoring",
+      "contrast ratio"
+    ],
+    "evidence": {
+      "n": 123,
+      "n_title": 123,
+      "n_abstract": 98,
+      "n_with_references": 123,
+      "n_with_journal": 123,
+      "n_pre": 7,
+      "n_physica_a": 0,
+      "n_stat_venue": 7,
+      "stat_share": 0.056910569105691054,
+      "stat_lift": 4.000743604997026,
+      "fisher_q_bh": 0.023485859256318284,
+      "top_unigrams": [
+        "nematic",
+        "liquid",
+        "lc",
+        "crystal"
+      ],
+      "top_bigrams": [
+        "liquid crystal",
+        "liquid crystals",
+        "nematic liquid",
+        "organic light-emitting"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review E",
+          "count": 7
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 6
+        },
+        {
+          "title": "Optics Express",
+          "count": 5
+        }
+      ],
+      "reference_omission_jaccard": 0.0789,
+      "seed_jaccard_min": 0.6715,
+      "resolution_jaccard_min": 0.6715,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 3,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C44",
+    "label": "산업 플라스마 공정·전자밀도 진단",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "plasma diagnostics",
+      "electron density",
+      "cutoff probe",
+      "etching"
+    ],
+    "evidence": {
+      "n": 108,
+      "n_title": 108,
+      "n_abstract": 98,
+      "n_with_references": 108,
+      "n_with_journal": 108,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.009259259259259259,
+      "stat_lift": 0.6509146341463414,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "plasma",
+        "plasmas",
+        "etching",
+        "cutoff"
+      ],
+      "top_bigrams": [
+        "electron density",
+        "coupled plasma",
+        "inductively coupled",
+        "plasma diagnostics"
+      ],
+      "journals": [
+        {
+          "title": "Physics of Plasmas",
+          "count": 14
+        },
+        {
+          "title": "Plasma Sources Science and Technology",
+          "count": 12
+        },
+        {
+          "title": "Sensors",
+          "count": 11
+        }
+      ],
+      "reference_omission_jaccard": 0.8704,
+      "seed_jaccard_min": 0.9815,
+      "resolution_jaccard_min": 0.2356,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 13,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C45",
+    "label": "가속기 실험의 중간자 붕괴·CP 위반",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "Belle",
+      "meson decays",
+      "CP violation",
+      "branching"
+    ],
+    "evidence": {
+      "n": 103,
+      "n_title": 103,
+      "n_abstract": 92,
+      "n_with_references": 103,
+      "n_with_journal": 101,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "fb",
+        "belle",
+        "collider",
+        "branching"
+      ],
+      "top_bigrams": [
+        "ifmmode pm",
+        "ifmmode times",
+        "times texttimes"
+      ],
+      "journals": [
+        {
+          "title": "Physical Review D",
+          "count": 52
+        },
+        {
+          "title": "Journal of High Energy Physics",
+          "count": 12
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 11
+        }
+      ],
+      "reference_omission_jaccard": 0.934,
+      "seed_jaccard_min": 0.0871,
+      "resolution_jaccard_min": 0.0868,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 2,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C46",
+    "label": "광섬유 분포 센싱·브릴루앙 산란",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "optical fiber",
+      "Brillouin scattering",
+      "distributed",
+      "spatial resolution"
+    ],
+    "evidence": {
+      "n": 103,
+      "n_title": 103,
+      "n_abstract": 92,
+      "n_with_references": 103,
+      "n_with_journal": 103,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "fiber",
+        "brillouin",
+        "vortex",
+        "distributed"
+      ],
+      "top_bigrams": [
+        "optical fiber",
+        "spatial resolution",
+        "orbital angular",
+        "brillouin scattering"
+      ],
+      "journals": [
+        {
+          "title": "Journal of Lightwave Technology",
+          "count": 20
+        },
+        {
+          "title": "Optics Express",
+          "count": 14
+        },
+        {
+          "title": "Optics Letters",
+          "count": 6
+        }
+      ],
+      "reference_omission_jaccard": 0.6377,
+      "seed_jaccard_min": 0.9126,
+      "resolution_jaccard_min": 0.9126,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 5,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C47",
+    "label": "플라스마의 파동·분산과 감쇠",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "dispersion relation",
+      "surface waves",
+      "dusty plasma",
+      "waveguide"
+    ],
+    "evidence": {
+      "n": 101,
+      "n_title": 101,
+      "n_abstract": 78,
+      "n_with_references": 101,
+      "n_with_journal": 101,
+      "n_pre": 3,
+      "n_physica_a": 0,
+      "n_stat_venue": 3,
+      "stat_share": 0.0297029702970297,
+      "stat_lift": 2.0880825887466794,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "plasmas",
+        "plasma",
+        "waves",
+        "dusty"
+      ],
+      "top_bigrams": [
+        "dispersion relation",
+        "surface wave",
+        "waves propagating",
+        "surface waves"
+      ],
+      "journals": [
+        {
+          "title": "Physics of Plasmas",
+          "count": 23
+        },
+        {
+          "title": "Physics Letters A",
+          "count": 7
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 7
+        }
+      ],
+      "reference_omission_jaccard": 0.901,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 0.9099,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 0,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": null
+      }
+    }
+  },
+  {
+    "id": "C48",
+    "label": "III–V족 반도체 양자점·태양전지",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "InAs",
+      "GaAs",
+      "quantum dots",
+      "solar cells"
+    ],
+    "evidence": {
+      "n": 94,
+      "n_title": 94,
+      "n_abstract": 58,
+      "n_with_references": 94,
+      "n_with_journal": 94,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "gaas",
+        "inas",
+        "dot",
+        "droplet"
+      ],
+      "top_bigrams": [
+        "gaas quantum",
+        "quantum dot",
+        "dot solar",
+        "electric fields"
+      ],
+      "journals": [
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 26
+        },
+        {
+          "title": "Current Applied Physics",
+          "count": 10
+        },
+        {
+          "title": "Applied Science and Convergence Technology",
+          "count": 4
+        }
+      ],
+      "reference_omission_jaccard": 0.5683,
+      "seed_jaccard_min": 0.8468,
+      "resolution_jaccard_min": 0.6286,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 2,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C49",
+    "label": "비에르미트 광학·예외점",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "non-Hermitian",
+      "exceptional points",
+      "plasmonic waveguide",
+      "gain loss"
+    ],
+    "evidence": {
+      "n": 92,
+      "n_title": 92,
+      "n_abstract": 87,
+      "n_with_references": 92,
+      "n_with_journal": 92,
+      "n_pre": 6,
+      "n_physica_a": 0,
+      "n_stat_venue": 6,
+      "stat_share": 0.06521739130434782,
+      "stat_lift": 4.584703075291623,
+      "fisher_q_bh": 0.023485859256318284,
+      "top_unigrams": [
+        "non-hermitian",
+        "exceptional",
+        "microcavity",
+        "unidirectional"
+      ],
+      "top_bigrams": [
+        "exceptional points",
+        "plasmonic waveguide",
+        "exceptional point",
+        "near-field coupling"
+      ],
+      "journals": [
+        {
+          "title": "Optics Express",
+          "count": 11
+        },
+        {
+          "title": "Scientific Reports",
+          "count": 8
+        },
+        {
+          "title": "Physical Review A",
+          "count": 7
+        }
+      ],
+      "reference_omission_jaccard": 0.86,
+      "seed_jaccard_min": 0.1102,
+      "resolution_jaccard_min": 0.0892,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 5,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C50",
+    "label": "단분자 접합·전하 수송",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "single molecule",
+      "molecular junction",
+      "charge transport",
+      "conductance"
+    ],
+    "evidence": {
+      "n": 78,
+      "n_title": 78,
+      "n_abstract": 71,
+      "n_with_references": 78,
+      "n_with_journal": 78,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "junctions",
+        "junction",
+        "conductance",
+        "molecules"
+      ],
+      "top_bigrams": [
+        "charge transport",
+        "au electrodes",
+        "molecular orbital",
+        "electronic devices"
+      ],
+      "journals": [
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 16
+        },
+        {
+          "title": "ACS Nano",
+          "count": 5
+        },
+        {
+          "title": "Crystals",
+          "count": 5
+        }
+      ],
+      "reference_omission_jaccard": 0.828,
+      "seed_jaccard_min": 0.7027,
+      "resolution_jaccard_min": 0.8125,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 2,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C51",
+    "label": "소행성의 편광·먼지 관측",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "asteroid",
+      "polarimetric",
+      "phase angle",
+      "dust"
+    ],
+    "evidence": {
+      "n": 75,
+      "n_title": 75,
+      "n_abstract": 73,
+      "n_with_references": 75,
+      "n_with_journal": 75,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "dust",
+        "polarimetric",
+        "mission",
+        "earth"
+      ],
+      "top_bigrams": [
+        "polarization degree",
+        "phase angle",
+        "linear polarization",
+        "absolute magnitude"
+      ],
+      "journals": [
+        {
+          "title": "Astronomy and Astrophysics",
+          "count": 19
+        },
+        {
+          "title": "The Astronomical Journal",
+          "count": 15
+        },
+        {
+          "title": "The Astrophysical Journal",
+          "count": 10
+        }
+      ],
+      "reference_omission_jaccard": 1.0,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 1.0,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 4,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C52",
+    "label": "초등각 대수·코셋 모형",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "superconformal algebra",
+      "coset",
+      "operator product",
+      "spin currents"
+    ],
+    "evidence": {
+      "n": 74,
+      "n_title": 74,
+      "n_abstract": 73,
+      "n_with_references": 74,
+      "n_with_journal": 74,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "algebra",
+        "coset",
+        "operator",
+        "superconformal"
+      ],
+      "top_bigrams": [
+        "operator product",
+        "spin currents",
+        "superconformal algebra",
+        "product expansions"
+      ],
+      "journals": [
+        {
+          "title": "Journal of High Energy Physics",
+          "count": 41
+        },
+        {
+          "title": "Physical Review D",
+          "count": 12
+        },
+        {
+          "title": "The European Physical Journal C",
+          "count": 8
+        }
+      ],
+      "reference_omission_jaccard": 0.8649,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 0.5827,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 5,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C53",
+    "label": "태양 채층·흑점의 파동 관측",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "chromosphere",
+      "sunspot",
+      "solar telescope",
+      "magnetic reconnection"
+    ],
+    "evidence": {
+      "n": 65,
+      "n_title": 65,
+      "n_abstract": 63,
+      "n_with_references": 65,
+      "n_with_journal": 65,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "spectrograph",
+        "observatory",
+        "atmosphere",
+        "telescope"
+      ],
+      "top_bigrams": [
+        "magnetic reconnection",
+        "solar telescope",
+        "spectral data",
+        "fast imaging"
+      ],
+      "journals": [
+        {
+          "title": "The Astrophysical Journal",
+          "count": 33
+        },
+        {
+          "title": "The Astrophysical Journal Letters",
+          "count": 12
+        },
+        {
+          "title": "Astronomy and Astrophysics",
+          "count": 10
+        }
+      ],
+      "reference_omission_jaccard": 1.0,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 1.0,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 5,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C54",
+    "label": "이중장 이론·끈 중력",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "double field",
+      "closed string",
+      "general relativity",
+      "backgrounds"
+    ],
+    "evidence": {
+      "n": 53,
+      "n_title": 53,
+      "n_abstract": 53,
+      "n_with_references": 53,
+      "n_with_journal": 53,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "string",
+        "covariant",
+        "double",
+        "backgrounds"
+      ],
+      "top_bigrams": [
+        "equations motion",
+        "general relativity",
+        "scattering amplitudes",
+        "double field"
+      ],
+      "journals": [
+        {
+          "title": "Journal of High Energy Physics",
+          "count": 30
+        },
+        {
+          "title": "Physical Review Letters",
+          "count": 5
+        },
+        {
+          "title": "The European Physical Journal C",
+          "count": 5
+        }
+      ],
+      "reference_omission_jaccard": 0.9815,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 0.1,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 0,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": null
+      }
+    }
+  },
+  {
+    "id": "C55",
+    "label": "비선형 유기 결정의 테라헤르츠 발생",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "terahertz",
+      "nonlinear optical",
+      "wave generation",
+      "organic crystals"
+    ],
+    "evidence": {
+      "n": 53,
+      "n_title": 53,
+      "n_abstract": 46,
+      "n_with_references": 53,
+      "n_with_journal": 53,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "nonlinearity",
+        "thz",
+        "znte",
+        "generators"
+      ],
+      "top_bigrams": [
+        "thz wave",
+        "nonlinear optical",
+        "optical nonlinearity",
+        "terahertz thz"
+      ],
+      "journals": [
+        {
+          "title": "Advanced Optical Materials",
+          "count": 20
+        },
+        {
+          "title": "Advanced Functional Materials",
+          "count": 5
+        },
+        {
+          "title": "CrystEngComm",
+          "count": 3
+        }
+      ],
+      "reference_omission_jaccard": 0.325,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 0.0927,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 3,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C56",
+    "label": "핵융합 플라스마의 난류·수송",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "tokamak",
+      "fusion plasmas",
+      "cyclotron",
+      "plasma turbulence"
+    ],
+    "evidence": {
+      "n": 41,
+      "n_title": 41,
+      "n_abstract": 34,
+      "n_with_references": 41,
+      "n_with_journal": 41,
+      "n_pre": 1,
+      "n_physica_a": 0,
+      "n_stat_venue": 1,
+      "stat_share": 0.024390243902439025,
+      "stat_lift": 1.7146044021415825,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "kstar",
+        "cyclotron",
+        "tokamak",
+        "plasmas"
+      ],
+      "top_bigrams": [
+        "electron cyclotron",
+        "electric potential",
+        "ion cyclotron",
+        "plasma density"
+      ],
+      "journals": [
+        {
+          "title": "Nuclear Fusion",
+          "count": 8
+        },
+        {
+          "title": "Plasma Physics and Controlled Fusion",
+          "count": 7
+        },
+        {
+          "title": "Journal of the Korean Physical Society",
+          "count": 5
+        }
+      ],
+      "reference_omission_jaccard": 0.6512,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 0.022,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 3,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C57",
+    "label": "자기 단극자·비가환 게이지장",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "magnetic monopoles",
+      "non-Abelian gauge",
+      "QCD",
+      "dyon"
+    ],
+    "evidence": {
+      "n": 41,
+      "n_title": 41,
+      "n_abstract": 40,
+      "n_with_references": 41,
+      "n_with_journal": 40,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "monopole",
+        "abelian",
+        "monopoles",
+        "qcd"
+      ],
+      "top_bigrams": [
+        "discuss implications",
+        "magnetic monopoles",
+        "field interaction",
+        "non-abelian gauge"
+      ],
+      "journals": [
+        {
+          "title": "The European Physical Journal C",
+          "count": 6
+        },
+        {
+          "title": "Physical Review D",
+          "count": 5
+        },
+        {
+          "title": "Physics Letters B",
+          "count": 4
+        }
+      ],
+      "reference_omission_jaccard": 0.0769,
+      "seed_jaccard_min": 0.0465,
+      "resolution_jaccard_min": 0.0517,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 1,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  },
+  {
+    "id": "C58",
+    "label": "후각·감각 수용체 기반 바이오전자 센서",
+    "interpretation": "coherent",
+    "is_stat_physics": false,
+    "keywords": [
+      "olfactory receptor",
+      "carbon nanotube",
+      "field-effect transistor",
+      "bioelectronic"
+    ],
+    "evidence": {
+      "n": 40,
+      "n_title": 40,
+      "n_abstract": 24,
+      "n_with_references": 40,
+      "n_with_journal": 40,
+      "n_pre": 0,
+      "n_physica_a": 0,
+      "n_stat_venue": 0,
+      "stat_share": 0.0,
+      "stat_lift": 0.0,
+      "fisher_q_bh": 1.0,
+      "top_unigrams": [
+        "receptor",
+        "nanotube",
+        "receptors",
+        "food"
+      ],
+      "top_bigrams": [
+        "carbon nanotube",
+        "field-effect transistor",
+        "versatile applications",
+        "olfactory receptor"
+      ],
+      "journals": [
+        {
+          "title": "Biosensors and Bioelectronics",
+          "count": 11
+        },
+        {
+          "title": "ACS Applied Materials & Interfaces",
+          "count": 7
+        },
+        {
+          "title": "ACS Nano",
+          "count": 4
+        }
+      ],
+      "reference_omission_jaccard": 0.234,
+      "seed_jaccard_min": 1.0,
+      "resolution_jaccard_min": 0.3103,
+      "references_with_titles_in_top_three": 3,
+      "partial_2026": {
+        "n": 1,
+        "stat_venue": 0,
+        "base_share_assigned": 0.00974025974025974,
+        "stat_share": 0.0
+      }
+    }
+  }
+]
