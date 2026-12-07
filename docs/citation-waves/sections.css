@@ -51,4 +51,7 @@
 #journalResults>.chart-controls{margin:8px 0 14px;border-bottom:0}
 @media(max-width:680px){.journal-controls label{min-width:0}.journal-controls input[type=search]{width:100%}}
 
-.methods-page main.wrap{width:100%;max-width:none}
+.model-equation{max-width:100%;overflow-x:auto;margin:10px 0 15px;padding:12px 9px;border-inline-start:3px solid var(--rule);background:var(--panel)}
+.model-equation math{font-size:1.08em}
+.model-notes{padding-inline-start:1.5em}
+.model-notes li{margin-block:.45em}

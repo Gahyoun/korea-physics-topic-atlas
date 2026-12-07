@@ -40,13 +40,16 @@ def row(vals):
     return '<tr><th scope="row">'+txt(vals[0])+'</th>'+''.join(f'<td>{txt(v)}</td>' for v in vals[1:])+'</tr>'
 
 
-def methodology(fields,methods,refs,label_heads,label_rows,meta):
+def methodology(fields,methods,refs,label_heads,label_rows,meta,model):
     names={f['id']:f['label'] for f in fields}
     refs=refs+[('대학알리미','https://www.academyinfo.go.kr/'),('OpenAlex','https://openalex.org/')]
     parts=['<section id="method"><h2>표본과 인용 군집</h2><div id="methods">']
     for k,v in methods:
         parts.append('<h3>'+txt(k.replace('¹ ',''))+'</h3><p>'+txt(v)+'</p>')
     parts+=['<p>'+ ' · '.join(f'<a href="{txt(url)}">{txt(title)}</a>' for title,url in refs)+'</p></div></section>']
+    equations = Path(__file__).with_name('graph-method.html').read_text(encoding='utf-8')
+    parts.append(equations.replace('{{edges}}', f"{model['train_graph_edges']:,}").replace(
+        '{{modularity}}', f"{model['train_modularity']:.4f}"))
     parts.append(f'''<section id="testing"><h2>동일 분야의 편수 증가와 다중비교 보정</h2>
 <p>학교별·인용 군집별로 직전 3년과 현재 3년을 비교했다. 두 기간은 서로 겹치지 않는다. 현재 기간의 종료연도는 2019년부터 2025년까지다. 대학 간 공동 논문은 해당 학교에 한 편으로 귀속하고, 그 학교가 참여한 논문을 뺀 전국 고유 논문을 비교 대상으로 삼았다.</p>
 <p>두 기간 각각에서 해당 학교의 분야 논문 편수와 다른 대학의 같은 분야 논문 편수로 2×2 분할표를 만들었다. 다른 대학의 편수가 직전 o₀편에서 현재 o편이 됐다면 학교의 기준 편수는 직전 학교 편수 k₀ × o/o₀다. 실제 학교 편수 k에서 이 값을 뺀 것이 특화 초과 편수다. 소수점은 기대 편수에서 생긴다. 학교의 실측 증가량은 k − k₀다.</p>
@@ -165,7 +168,7 @@ def build_subpages(source,dest,methods,refs,label_heads,label_rows):
     body+=template[dialog_start:template.index('</dialog>',dialog_start)+len('</dialog>')]
     assets='<link rel="stylesheet" href="../paper-list.css"><script src="../paper-list.js" defer></script><script src="../periods.js" defer></script>'
     (dest/'periods/index.html').write_text(shell('periods','대학별 특화 시기','같은 분야에서 다른 대학의 변화보다 더 많은 논문이 나온 시기를 편수로 비교했다.',body,assets))
-    body=methodology(f,methods,refs,label_heads,label_rows,sig['meta'])
+    body=methodology(f,methods,refs,label_heads,label_rows,sig['meta'],load(source/'model_audit.json'))
     (dest/'methods/index.html').write_text(shell('methods','자료와 방법','물리학과 소속 논문을 연결한 기준과 참고문헌 군집, 학교 간 비교 방법을 정리했다.',body,'<script src="../journals.js" defer></script>'))
     (dest/'waves/index.html').write_text('''<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>연구 흐름</title>
 <link rel="canonical" href="https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/">

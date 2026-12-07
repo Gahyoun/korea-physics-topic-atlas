@@ -5,6 +5,7 @@
 !/code/citation_waves/
 !/code/citation_waves/*.py
 !/code/citation_waves/index.template.html
+!/code/citation_waves/graph-method.html
 !/docs/
 !/docs/.nojekyll
 !/docs/index.html

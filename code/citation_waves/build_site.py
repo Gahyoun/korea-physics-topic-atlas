@@ -135,7 +135,7 @@ def main(source, dest):
     for k,v in methods:
         report.extend([f'### {k}', '', v, ''])
     report += [' · '.join(f'[{title}]({url})' for title,url in refs), '',
-               '[학교·연도별 집계](annual.csv) · [군집별 해석 근거](labels.json) · [모형 민감도](stability.csv) · [학교별 편수 증가 구간](periods/) · [전체 적격 비교](period-tests.csv.gz)', '']
+               '[서지결합·Leiden 식과 원 논문](methods/#citation-model) · [학교·연도별 집계](annual.csv) · [군집별 해석 근거](labels.json) · [모형 민감도](stability.csv) · [학교별 편수 증가 구간](periods/) · [전체 적격 비교](period-tests.csv.gz)', '']
     (dest/'report.md').write_text('\n'.join(report), encoding='utf-8')
 
 
