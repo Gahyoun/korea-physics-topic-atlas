@@ -24,9 +24,9 @@ def shell(key,title,intro,body,script=''):
     links=''.join('<a href="'+url+'"'+(' aria-current="page"' if page==key else '')+'>'+lab+'</a>' for page,url,lab in nav)
     return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{txt(title)} · 한국 물리학 연구 흐름</title><meta name="description" content="{txt(intro)}">
-<link rel="icon" href="../../assets/waves-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/krds_tokens.css">
+<link rel="icon" href="../../assets/waves-mark.svg?v=circle" type="image/svg+xml"><link rel="stylesheet" href="../../assets/krds_tokens.css">
 <link rel="stylesheet" href="../waves.css"><link rel="stylesheet" href="../sections.css">{script}</head>
-<body class="subpage {key}-page"><a href="#main" class="skip">본문 바로가기</a><header><div class="wrap top"><a class="brand" href="../"><img src="../../assets/waves-mark.svg" width="32" height="32" alt="">한국 물리학 연구 흐름</a><nav aria-label="연구 지도 메뉴">{links}</nav></div></header>
+<body class="subpage {key}-page"><a href="#main" class="skip">본문 바로가기</a><header><div class="wrap top"><a class="brand" href="../"><img src="../../assets/waves-mark.svg?v=circle" width="32" height="32" alt="">한국 물리학 연구 흐름</a><nav aria-label="연구 지도 메뉴">{links}</nav></div></header>
 <main class="wrap" id="main"><div class="sub-intro"><h1>{txt(title)}</h1><p>{txt(intro)}</p></div>{body}</main>
 <footer><div class="wrap"><a href="../">연구 흐름</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></footer></body></html>'''
 

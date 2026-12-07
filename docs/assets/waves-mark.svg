@@ -1,16 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <title>한국 물리학 연구 흐름</title>
   <defs>
-    <linearGradient id="flow" x1="0" y1="0" x2="1" y2=".24" gradientUnits="objectBoundingBox">
-      <stop stop-color="#287ED1"/><stop offset=".5" stop-color="#414B99"/><stop offset="1" stop-color="#8E58C2"/>
+    <linearGradient id="sky" x1="31%" y1="5%" x2="69%" y2="95%">
+      <stop stop-color="#AFC3F9" stop-opacity=".76"/>
+      <stop offset=".28" stop-color="#A2B5EF" stop-opacity=".79"/>
+      <stop offset=".52" stop-color="#838DCB" stop-opacity=".82"/>
+      <stop offset=".75" stop-color="#A59ADA" stop-opacity=".81"/>
+      <stop offset="1" stop-color="#C8A2EF" stop-opacity=".78"/>
     </linearGradient>
-    <path id="ridge" d="M1 13C3 13 4 12 5.5 8.4S8.2 1.5 10.8 2.2C14.1 3.1 12.3 10.3 15.7 10.3C18.1 10.3 17.9 5.8 20.5 5.8C23.1 5.8 22.7 13 27 13"/>
-    <g id="ripple">
-      <use href="#ridge" fill="url(#flow)" fill-opacity=".25"/>
-      <use href="#ridge" fill="none" stroke="url(#flow)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".83"/>
-    </g>
   </defs>
-  <use href="#ripple" transform="translate(.7 8) scale(.82)"/>
-  <use href="#ripple" transform="translate(23.5 6) scale(.85)"/>
-  <use href="#ripple" transform="translate(5 19) scale(1.35)"/>
+  <circle cx="48" cy="48" r="46" fill="url(#sky)" stroke="#667080" stroke-opacity=".84" stroke-width="2.6"/>
+  <g fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 34 C20 37 22 32 27 26 S35 19 39 19.5 S44 28.5 50 29 S56 26 58 24.5 C61 28 64 28.5 67.5 28"/>
+    <path d="M28 55.5 C32 56 35 57 39 53 S48 43 53 41 S60 41.5 63 44.5 S70 48 73 46 S77 42 80 43 S83 44 85.5 43.5"/>
+    <path d="M18 70.5 C18.5 65 22 62 26 65 S33 73 39 74 S46 73 51 71 S55 67 59 69.5 S64 72 67 69 S71 71 74 69.5 L77 67.5"/>
+  </g>
 </svg>
