@@ -1,0 +1,72 @@
+#paperDialog {
+  width: min(820px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88vh, 800px);
+  max-height: min(88dvh, 800px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 12px 52px #162a4740;
+  overflow: hidden;
+  font: inherit;
+}
+#paperDialog::backdrop { background: rgb(19 32 52 / 48%); }
+#paperDialog .paper-panel {
+  max-height: inherit;
+  display: flex;
+  flex-direction: column;
+}
+#paperDialog .paper-head {
+  display: flex;
+  flex: none;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--rule);
+}
+#paperTitle { font-size: 22px; }
+#paperSelection { margin: 4px 0 0; color: var(--soft); overflow-wrap: anywhere; }
+#paperClose { flex: none; }
+#paperDialog button { min-height: 40px; white-space: nowrap; }
+#paperDialog button:disabled { color: #777e88; background: #f4f5f7; cursor: default; }
+#paperDialog .paper-info { flex: none; padding: 12px 22px; font-size: 14px; }
+#paperDepartments { margin: 0 0 5px; color: var(--soft); overflow-wrap: anywhere; }
+#paperStatus { margin: 0; font-variant-numeric: tabular-nums; }
+#paperRetry { margin-top: 8px; }
+#paperDialog .paper-scroll {
+  min-height: 0;
+  padding: 0 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#paperScroll:focus-visible { outline-offset: -3px; }
+#paperItems { margin: 0; padding: 0 0 0 2.4em; }
+#paperItems li { padding: 10px 0 12px 3px; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+#paperItems li::marker { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--soft); }
+#paperItems .paper-title { font-size: 15px; line-height: 1.5; font-weight: 700; }
+#paperItems .paper-meta { margin: 3px 0 0; font-size: 13px; color: var(--soft); }
+#paperItems .paper-meta a { overflow-wrap: anywhere; }
+#paperDialog .paper-pager {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  border-top: 1px solid var(--rule);
+  background: var(--panel);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 540px) {
+  #paperDialog { width: calc(100vw - 16px); max-height: 94vh; max-height: 94dvh; }
+  #paperDialog .paper-head { padding: 13px 14px 10px; }
+  #paperDialog .paper-info { padding: 9px 14px; }
+  #paperDialog .paper-scroll { padding-inline: 14px; }
+  #paperDialog button { min-height: 44px; }
+}

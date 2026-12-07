@@ -20,10 +20,10 @@
     if (!response.ok) throw Error(path);
     return response.json();
   }
-  let d, nameHistory;
+  let d, nameHistory, groups;
   try {
-    [d, nameHistory] = await Promise.all([
-      loadJson('waves.json'), loadJson('school-names.json').catch(() => null)
+    [d, nameHistory, groups] = await Promise.all([
+      loadJson('waves.json'), loadJson('school-names.json').catch(() => null), loadJson('kps-fields.json')
     ]);
   } catch {
     $('loading').textContent = '시계열을 읽지 못했습니다. 새로고침하거나 전국 그림과 CSV를 이용해 주세요.';
@@ -33,76 +33,127 @@
   const schools = new Map(d.schools.map(s => [s.school, s]));
   const topicIndex = new Map(d.topics.map((id, i) => [id, i]));
   const national = new Map(d.national.rows.map(r => [r.year, r]));
-  const stat = d.clusters.filter(c => c.is_stat_physics);
+  const divisions = new Map(groups.map(g => [g.id, g]));
+  const statPrimary = new Set(divisions.get('stat').clusters);
+  const statColors = {C41:['#B2D4BD','#50816B'], C09:['#BADED1','#43846F'],
+    C40:['#BCDCB8','#597D47'], C56:['#B0DAD4','#427F77']};
+  const papers = window.createPaperList();
   const params = new URLSearchParams(location.search);
   const view = () => document.querySelector('input[name=mode]:checked').value;
-  let focus = params.get('focus') || '', all = false;
-  let visible = [], positions = [], years = [], activeYear = Number(params.get('year')) || 2025;
+  let focus = params.get('focus') || '', all = params.get('all') === '1';
+  let candidates = [], visible = [], lanes = new Map(), years = [], activeYear = Number(params.get('year')) || 2025;
   const setOptions = (select, options) => select.replaceChildren(...options.map(([v, t]) => new Option(t, v)));
   setOptions($('school'), [['national', '전국'], ...Array.from(schools.keys(), s => [s, s])]);
-  setOptions($('topic'), d.clusters.map(c => [c.id, c.label]));
-  if (params.get('view') === 'field') document.querySelector('[name=mode][value=field]').checked = true;
+  setOptions($('division'), [['all','전체 분야'], ...groups.map(g => [g.id,g.label])]);
+  function groupTopics() {
+    const group = divisions.get($('division').value);
+    if (!group) return d.topics;
+    if (!$('secondary').checked) return group.clusters;
+    const also = groups.flatMap(g => g.assignments.filter(a => a.secondary.includes(group.id)).map(a => a.cluster));
+    return [...new Set([...group.clusters, ...also])];
+  }
+  function setTopics(preferred) {
+    const ids = groupTopics();
+    setOptions($('topic'), [['group','분야 전체'], ...ids.map(id => [id, lookup.get(id).label])]);
+    $('topic').value = ids.includes(preferred) ? preferred : 'group';
+  }
+  const defaultFieldView = !params.has('view') && !params.has('school') && !params.has('focus');
+  const startInField = params.get('view') === 'field' || defaultFieldView;
+  const initialDivision = divisions.has(params.get('division')) || params.get('division')==='all'
+    ? params.get('division')
+    : groups.find(g => g.clusters.includes(params.get('topic')))?.id || (startInField ? groups[0].id : 'all');
+  $('secondary').checked = params.get('secondary') !== '0';
+  $('division').value = initialDivision;
+  setTopics(params.get('topic'));
+  if (startInField) document.querySelector('[name=mode][value=field]').checked = true;
   const picker = window.createSchoolSearch({
     select: $('school'), schools: Array.from(schools.keys()), history: nameHistory || {}
   });
   const queriedSchool = picker.resolve(params.get('school') || '');
   if (queriedSchool && schools.has(queriedSchool)) $('school').value = queriedSchool;
-  if (lookup.has(params.get('topic'))) $('topic').value = params.get('topic');
-  if (['lq','count','share'].includes(params.get('metric'))) $('metric').value = params.get('metric');
+  const requestedSort = params.get('sort') || params.get('metric');
+  const initialSort = requestedSort === 'lq' ? 'excess' : requestedSort;
+  if (['period','excess','count','share'].includes(initialSort)) $('sortBy').value = initialSort;
+  let direction = params.get('dir') === 'asc' ? 'asc' : 'desc';
   $('partial').checked = params.get('partial') === '1';
-  $('statShortcut').hidden = stat.length === 0;
   function syncUrl() {
     const p = new URLSearchParams();
     p.set('view', view());
     if (view() === 'field') p.set('topic', $('topic').value);
     if ($('school').value !== 'national') p.set('school', $('school').value);
-    if ($('metric').value !== 'share') p.set('metric', $('metric').value);
+    if (!$('secondary').checked) p.set('secondary','0');
+    if ($('division').value !== 'all' || fieldMode()) p.set('division', $('division').value);
+    if ($('sortBy').value !== 'period') p.set('sort', $('sortBy').value);
+    if (direction === 'asc') p.set('dir','asc');
+    if (all) p.set('all','1');
     if ($('partial').checked) p.set('partial','1');
     if (focus) p.set('focus', focus);
     p.set('year', activeYear);
     history.replaceState(null, '', '?' + p + location.hash);
   }
-  function datum(row, id, metric) {
-    if (row.total == null) return {value:null, n:null, total:null};
-    const missing = id === 'missing';
-    const k = missing ? row.missing : row.counts[topicIndex.get(id)];
-    let value = k;
-    if (metric === 'share') value = row.total ? 100 * k / row.total : null;
-    if (metric === 'lq') {
-      const n = national.get(row.year);
-      const otherCount = missing ? 0 : n.counts[topicIndex.get(id)] - k;
-      const otherBase = n.classified - row.classified;
-      value = !missing && row.classified >= 10 && otherCount > 0 && otherBase > 0
-        ? (k / row.classified) / (otherCount / otherBase) : null;
+  const fieldMode = () => view() === 'field';
+  const orderBy = () => $('sortBy').value;
+  const rightMetric = () => orderBy() === 'period' ? 'count' : orderBy();
+  const metricNames = {count:'논문 수', share:'전국 분야 기여율', excess:'초과 편수'};
+  const pretty = (v,key) => v == null ? '—' : key==='count' ? fmt(v)+'편' : key==='share' ?
+    v.toFixed(1)+'%' : (v>0?'+':'')+v.toFixed(1)+'편';
+
+  function counts(row, ids) {
+    return ids.reduce((n,id)=>n+(id==='missing'?row.missing:row.counts[topicIndex.get(id)]),0);
+  }
+  function datum(row,previous,ids) {
+    const blank={count:null,share:null,excess:null,nationalCount:null,expected:null};
+    if(row.total==null || !ids.length) return blank;
+    const count=counts(row,ids), nationalCount=counts(national.get(row.year),ids);
+    let expected=null;
+    if(previous?.total!=null && row.year<=2025) {
+      const prior=counts(previous,ids);
+      const otherNow=nationalCount-count;
+      const otherPrior=counts(national.get(previous.year),ids)-prior;
+      if(otherPrior>0) expected=prior*otherNow/otherPrior;
     }
-    return {value, n:k, total:row.total, classified:row.classified};
+    return {count,nationalCount,share:nationalCount?100*count/nationalCount:null,
+      expected,excess:expected==null?null:count-expected};
   }
-  const unit = () => ({count:'편',share:'%',lq:'배'})[$('metric').value];
-  const display = v => v == null ? '—' : ($('metric').value === 'count' ? fmt(v) : v.toFixed(1)) + unit();
   function series() {
-    const forSchool = view() === 'school';
-    const id = $('topic').value;
-    const sd = schools.get($('school').value) || d.national;
-    const metric = $('metric').value;
-    const dims = forSchool ? d.clusters.concat(metric === 'lq' ? [] : [d.unclassified]) : (schools.has(sd.school) ? [sd] : d.schools);
-    const lines = dims.map(item => {
-      const topic = forSchool ? item : lookup.get(id);
-      const source = forSchool ? sd : item;
-      const values = source.rows.slice(0,years.length).map(row => datum(row, topic.id, metric));
-      const sum = values.reduce((s,v,i) => s + (years[i]<=2025 ? (v.n || 0) : 0), 0);
-      return {key:forSchool?topic.id:item.school,label:forSchool?topic.label:item.school,color:topic.color,
-        stroke:topic.stroke,stat:topic.is_stat_physics,values,sum};
-    }).sort((a,b) => b.sum-a.sum || a.label.localeCompare(b.label,'ko'));
-    if (all) return lines;
-    const top = new Set(lines.filter(l => l.key !== 'missing').slice(0,8).map(l => l.key));
-    if (focus) top.add(focus);
-    if (forSchool) for (const c of stat) top.add(c.id);
-    return lines.filter(l => top.has(l.key));
+    const sd = schools.get($('school').value);
+    const topic = lookup.get($('topic').value);
+    const group = divisions.get($('division').value);
+    const ids = groupTopics();
+    if (!ids.length) return [];
+    const units = fieldMode() ? (sd ? [sd] : d.schools) :
+      ids.map(id => lookup.get(id)).concat(group ? [] : [d.unclassified]);
+    return units.map(unit => {
+      const source = fieldMode() ? unit : sd || d.national;
+      const clusterIds = fieldMode() ? topic ? [topic.id] : ids : [unit.id];
+      const style = fieldMode() ? topic || (group?.id === 'stat' ? lookup.get('C14') : lookup.get(ids[0])) : unit;
+      const green = (statPrimary.has(style?.id) || group?.id==='stat') && statColors[style?.id];
+      const values = source.rows.slice(0,years.length).map((row,i) => datum(row,source.rows[i-1],clusterIds));
+      const sum = values.reduce((n,v,i) => n + (years[i] <= 2025 ? v.count || 0 : 0),0);
+      return {key:fieldMode()?unit.school:unit.id, label:fieldMode()?unit.school:unit.label,
+        color:green?.[0] || style?.color || '#AEC2DA', stroke:green?.[1] || style?.stroke || '#476A91', stat:statPrimary.has(style?.id),
+        clusterIds, school:source.school || 'national', values, sum};
+    });
   }
-  function nicest(v) {
-    if (!(v>0)) return 1;
-    const scale = 10 ** Math.floor(Math.log10(v));
-    return [1,1.25,1.5,2,2.5,3,4,5,6,8,10].map(i=>i*scale).find(t=>t>=v) || 10*scale;
+  function rankedLines() {
+    const i=years.indexOf(activeYear);
+    const schoolList=fieldMode() && $('school').value === 'national';
+    const key=rightMetric();
+    const score = l => orderBy() === 'period' && !fieldMode() ? l.sum : l.values[i][key];
+    function compare(a,b,descending) {
+      const x=score(a), y=score(b);
+      if ((x==null)!==(y==null)) return x==null ? 1 : -1;
+      return (x!=null && x!==y ? (descending?y-x:x-y) : a.label.localeCompare(b.label,'ko'));
+    }
+    let items = schoolList ? candidates.filter(l => l.values[i].count>0) : candidates;
+    if (!all) {
+      const eligible = items.filter(l => l.key !== 'missing' && (!schoolList || score(l)!=null));
+      const top = [...eligible].sort((a,b)=>compare(a,b,true)).slice(0,fieldMode()?10:8);
+      const include = new Set(top.map(l=>l.key));
+      if (!fieldMode()) for (const l of eligible) if(l.stat || l.key===focus) include.add(l.key);
+      items = items.filter(l=>include.has(l.key));
+    }
+    return [...items].sort((a,b)=>compare(a,b,direction==='desc'));
   }
   function yearX(i) { return 6+(988*i/(years.length-1)); }
   function curve(run) {
@@ -113,9 +164,12 @@
     }
     return path;
   }
-  function drawLane(l, max) {
-    const graph=svg('svg',{viewBox:'0 0 1000 56',preserveAspectRatio:'none','aria-hidden':'true'});
-    const base=51,point=(i,v)=>[yearX(i),base-43*v/max];
+  function drawLane(l) {
+    const peak=Math.max(0,...l.values.map(v=>v.count || 0));
+    const height=Math.max(40,peak+11), base=height-5;
+    const graph=svg('svg',{viewBox:'0 0 1000 '+height,preserveAspectRatio:'none','aria-hidden':'true'});
+    graph.style.height=height+'px';
+    const point=(i,count)=>[yearX(i),base-count];
     graph.append(svg('line',{x1:6,x2:994,y1:base,y2:base,stroke:'#d0d9e7','vector-effect':'non-scaling-stroke'}));
     for(let j=0;j<years.length;j++) {
       const x=yearX(j);
@@ -131,26 +185,36 @@
       run=[];
     }
     l.values.forEach((v,i)=>{
-      if(v.value==null){close();return;}
-      const p=point(i,v.value);
+      if(v.count==null){close();return;}
+      const p=point(i,v.count);
       if(years[i]===2026){
         close();
-        if(i && l.values[i-1].value!=null) graph.append(svg('path',{d:curve([point(i-1,l.values[i-1].value),p]),fill:'none',stroke:l.stroke,'stroke-width':2,'stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke'}));
+        if(i && l.values[i-1].count!=null) graph.append(svg('path',{d:curve([point(i-1,l.values[i-1].count),p]),fill:'none',stroke:l.stroke,'stroke-width':2,'stroke-dasharray':'4 3','vector-effect':'non-scaling-stroke'}));
         graph.append(svg('circle',{cx:p[0],cy:p[1],r:3,fill:'white',stroke:l.stroke,'stroke-width':1.5}));
       }else run.push(p);
     });
     close();
-    const cursor=svg('line',{y1:2,y2:53,stroke:'#4c5a73','stroke-width':1,'stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'});
+    const cursor=svg('line',{y1:2,y2:base+2,stroke:'#4c5a73','stroke-width':1,'stroke-dasharray':'2 3','vector-effect':'non-scaling-stroke'});
     graph.append(cursor);
-    function read(e){
-      const b=graph.getBoundingClientRect(), ix=Math.round((1000*(e.clientX-b.left)/b.width-6)/988*(years.length-1));
-      const y=years[Math.max(0,Math.min(ix,years.length-1))];
-      if(y!==activeYear) selectYear(y);
-      const school = view() === 'field' ? l.key : $('school').value;
-      showNames(school, graph, e.clientX, e.clientY);
+    function pointerYear(e) {
+      const b=graph.getBoundingClientRect();
+      const ix=Math.round((1000*(e.clientX-b.left)/b.width-6)/988*(years.length-1));
+      return years[Math.max(0,Math.min(ix,years.length-1))];
     }
-    graph.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') read(e); });
-    graph.addEventListener('pointerdown', e => { read(e); syncUrl(); });
+    graph.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse') return;
+      const y=pointerYear(e);
+      if(y!==activeYear) selectYear(y);
+      const row=document.elementFromPoint(e.clientX,e.clientY)?.closest('.wave-row');
+      const current=lanes.get(row?.dataset.key);
+      if(current?.row.isConnected) showNames(current.line.school,current.graph,e.clientX,e.clientY);
+    });
+    graph.addEventListener('click',e=>{
+      const y=pointerYear(e);
+      if (y!==activeYear) selectYear(y);
+      syncUrl();
+      openPapers(l,y,lanes.get(l.key)?.button);
+    });
     graph.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') leaveNames(e); });
     return {graph,cursor};
   }
@@ -236,23 +300,72 @@
   window.addEventListener('resize', hideNames);
   window.addEventListener('scroll', hideNames, {capture:true, passive:true});
 
+  function openPapers(l,year,trigger) {
+    hideNames();
+    const theme = divisions.get($('division').value)?.label || '전체 분야';
+    const field = lookup.get($('topic').value)?.label || theme;
+    papers.open({year,school:l.school,clusterIds:l.clusterIds,label:fieldMode()?field:l.label,
+      expected:l.values[years.indexOf(year)].count,trigger:trigger?.isConnected ? trigger : $('year')});
+  }
+  function makeLane(l) {
+    const row=el('div',undefined,'wave-row'), label=el('div',undefined,'row-name');
+    row.dataset.key=l.key;
+    const dot=el('i');dot.style.background=l.color;label.append(dot);
+    if (!fieldMode()) label.append(document.createTextNode(l.label));
+    else {
+      const name=el('button',l.label,'school-name');name.type='button';name.dataset.school=l.key;
+      label.append(name);
+    }
+    const {graph,cursor}=drawLane(l);
+    const value=el('div',undefined,'value'), button=el('button');
+    button.type='button';button.onclick=()=>openPapers(l,activeYear,button);
+    value.append(button);row.append(label,graph,value);
+    return {line:l,row,graph,cursor,button};
+  }
   function selectYear(y) {
     activeYear=Number(y);$('year').value=String(y);
     const i=years.indexOf(activeYear);if(i<0)return;
-    $('value-heading').textContent=activeYear+'년';
+    const next=rankedLines(), key=rightMetric(), host=$('chartRows');
+    const changed=visible.length!==next.length || next.some((l,j)=>l!==visible[j]);
+    visible=next;
+    if(changed) {
+      const keep=new Set(next.map(l=>l.key));
+      for(const child of Array.from(host.children)) if(!keep.has(child.dataset.key)) child.remove();
+      next.forEach((l,j)=>{
+        if(!lanes.has(l.key)) lanes.set(l.key,makeLane(l));
+        const node=lanes.get(l.key).row;
+        if(host.children[j]!==node) host.insertBefore(node,host.children[j] || null);
+      });
+      fillTable();
+    }
+    $('value-heading').textContent=activeYear+'년 · '+metricNames[key];
+    if (!groupTopics().length && !visible.length) host.replaceChildren();
+    const isSingle=fieldMode() && $('school').value!=='national';
+    const choice = isSingle?'선택 대학':fieldMode()? (all?'논문 1편 이상인 전체 학교':'선택 연도 상위 10개교'):
+      (all?'전체 인용 군집':$('division').value==='all'?'상위 8개 군집과 통계물리 군집':'선택 분야의 주요 군집');
+    $('chart-summary').textContent='높이 1px = 논문 1편 · '+choice+' · '+visible.length+(fieldMode()?'개교':'개 시계열');
+    const noGroup=!groupTopics().length;
+    $('emptyChart').hidden=!!visible.length && !noGroup;
+    $('emptyChart').textContent=noGroup?'이 표본에는 이 분야를 대표하는 인용 군집이 없습니다.':
+      '선택한 연도와 기준에 해당하는 학교가 없습니다.';
     updateYearNames();
-    for(const [l,cursor,host] of positions){
-      const v=l.values[i], x=yearX(i);
+    for(const l of visible){
+      const {cursor,button}=lanes.get(l.key),v=l.values[i], x=yearX(i);
       cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);
-      host.replaceChildren(el('span',display(v.value)));
-      const denom=$('metric').value==='lq'?v.classified:v.total;
-      if(v.n!=null)host.append(el('span',fmt(v.n)+'/'+fmt(denom)+'편','small'));
+      const text=pretty(v[key],key);
+      button.replaceChildren(el('span',text));
+      if (v.count!=null && l.school!=='national') {
+        const detail=key==='excess' ? '관측 '+fmt(v.count)+'편'+(v.expected==null?'':' · 기대 '+v.expected.toFixed(1)+'편')
+          : fmt(v.count)+'/'+fmt(v.nationalCount)+'편';
+        button.append(el('span',detail,'small'));
+      }
+      button.setAttribute('aria-label',l.label+' '+activeYear+'년 '+text+' · 논문 목록 보기');
     }
   }
   function fillTable() {
     if (!$('tableSection').open) return;
     const table=$('chartTable');table.replaceChildren();
-    table.createCaption().textContent=$('chart-title').textContent+' · '+unit();
+    table.createCaption().textContent=$('chart-title').textContent+' · '+'논문 수 (편)';
     const head=table.createTHead().insertRow();
     for (const col of ['분야·학교',...years.map(y=>String(y)+(y===2026?'*':''))]) {
       const th=el('th',col);th.scope='col';head.append(th);
@@ -260,7 +373,7 @@
     const body=table.createTBody();
     for(const l of visible){
       const tr=body.insertRow(), th=el('th',l.label);th.scope='row';tr.append(th);
-      for(const v of l.values) tr.insertCell().textContent=display(v.value);
+      for(const v of l.values) tr.insertCell().textContent=pretty(v.count,'count');
     }
   }
   function render(save=false) {
@@ -268,15 +381,22 @@
     hideNames();
     picker.sync();
     $('topicLabel').hidden=forSchool;
-    const lq=$('metric').querySelector('[value=lq]');lq.disabled=forSchool&&nat;
-    if (lq.disabled&&$('metric').value==='lq') $('metric').value='share';
+    $('secondaryLabel').hidden=$('division').value==='all';
+    for (const key of ['share','excess']) {
+      const opt=$('sortBy').querySelector('[value='+key+']');
+      opt.disabled=forSchool && nat;
+      if(opt.disabled && orderBy()===key) $('sortBy').value='count';
+    }
+    $('sortBy').options[0].textContent=forSchool?'누적 편수 (기본)':'해당 연도 편수 (기본)';
+    $('sortDirection').dataset.direction=direction;
+    $('sortDirection').textContent=direction==='asc'?'↑ 작은 값부터':'↓ 큰 값부터';
     years=d.years.filter(y=>y<=2025||$('partial').checked);
     activeYear=years.includes(activeYear)?activeYear:years[years.length-1];
     setOptions($('year'),years.map(y=>[String(y),String(y)+(y===2026?' (부분)':'')]));
-    visible=series();positions=[];
-    const max=nicest(Math.max(0,...visible.flatMap(l=>l.values.map(v=>v.value||0))));
-    const title = forSchool ? (nat ? '전국' : $('school').value) + ' · 연구 분야별 추이'
-      : lookup.get($('topic').value).label + ' · ' + (nat ? '대학별 추이' : $('school').value);
+    candidates=series();visible=[];lanes=new Map();
+    const fieldLabel = lookup.get($('topic').value)?.label || divisions.get($('division').value)?.label || '전체 분야';
+    const title=forSchool?(nat?'전국':$('school').value)+' · 연구 분야별 추이':
+      fieldLabel+' · '+(nat?'대학별 추이':$('school').value);
     const heading = $('chart-title');
     heading.textContent = title;
     if (!nat) {
@@ -285,13 +405,11 @@
       schoolButton.type = 'button';
       schoolButton.dataset.school = school;
       if (forSchool) heading.replaceChildren(schoolButton, ' · 연구 분야별 추이');
-      else heading.replaceChildren(lookup.get($('topic').value).label + ' · ', schoolButton);
+      else heading.replaceChildren(fieldLabel + ' · ', schoolButton);
     }
-    const scopeText = !forSchool && !nat ? '선택한 대학' : all ? '전체 목록'
-      : forSchool ? '완전연도 누적 편수 상위 8개와 통계물리 군집' : '이 분야 누적 편수 상위 8개 대학';
-    $('chart-summary').textContent='공통 세로 눈금 0–'+display(max)+' · '+scopeText+' · '+visible.length+'개 시계열';
     $('showAll').hidden=!forSchool && !nat;
-    $('showAll').textContent=all?'주요 목록 보기':'목록 전체 보기';$('showAll').setAttribute('aria-pressed',String(all));
+    $('showAll').textContent=fieldMode()?(all?'상위 10개교 보기':'논문 있는 학교 전체 보기'):(all?'주요 군집 보기':'전체 군집 보기');
+    $('showAll').setAttribute('aria-pressed',String(all));
     const host=$('chart');host.replaceChildren();
     const axes=el('div',undefined,'year-line');axes.append(el('span',forSchool?'인용 군집':'대학'));
     const ticks=el('div');ticks.style.cssText='position:relative;height:22px;';
@@ -302,31 +420,21 @@
       }
     });
     const yr=el('span');yr.id='value-heading';yr.style.textAlign='right';axes.append(ticks,yr);host.append(axes);
-    for(const l of visible){
-      const row=el('div',undefined,'wave-row'),label=el('div',undefined,'row-name');
-      const dot=el('i');dot.style.background=l.color;label.append(dot);
-      if (forSchool) label.append(document.createTextNode(l.label));
-      else {
-        const button = el('button', l.label, 'school-name');
-        button.type = 'button';
-        button.dataset.school = l.key;
-        label.append(button);
-      }
-      const {graph,cursor}=drawLane(l,max), value=el('div',undefined,'value');
-      row.append(label,graph,value);host.append(row);positions.push([l,cursor,value]);
-    }
-    $('chart-note').textContent=($('metric').value==='lq'?'특화도는 분류된 논문 중 해당 분야의 비중을 같은 해 해당 학교를 제외한 전국 비중으로 나눈 값이다. 학교에서 분류된 논문이 10편 미만이거나 비교 분모가 없으면 비운다. ':'비중은 군집 논문 수를 분류 유보를 포함한 해당 학교·연도의 전체 논문 수로 나눈 값이다. ')+
-      '공란은 값이 없는 해이고, 0은 관측된 0편이다. 2026년을 선택하면 부분연도 값을 점선으로 연결한다.';
+    const rows=el('div'); rows.id='chartRows';host.append(rows);
+    const none=el('p',undefined,'caption');none.id='emptyChart';host.append(none);
+    const fieldGuide=!forSchool&&nat?' 상위 10개교는 선택 연도의 해당 분야 논문 수 또는 선택한 정렬 지표로 고른다.':'';
+    const rightGuide=orderBy()==='excess'?' 특화 초과 편수는 학교의 해당 분야 실제 편수에서 기대 편수를 뺀 값이다. 기대값은 직전 연도 같은 학교·분야 편수에 다른 대학의 해당 분야 편수 증가배율을 곱해 구한다. 다른 대학의 전년도 편수가 0이면 —, 전년도에 논문이 있었고 올해 0편이면 기대 0편이다. 첫해·부분연도·학교 미관측 값은 —로 표시한다.':
+      !forSchool||!nat?' 오른쪽 분수는 학교의 해당 분야 편수 / 전국의 같은 분야 고유 논문 수다. 대학 간 공동 논문은 각 대학에 한 번씩 포함된다.':'';
+    $('chart-note').textContent='모든 대학에서 논문 1편은 같은 높이다. 미관측 연도는 선을 끊고 2026년 부분 자료는 점선으로 표시한다.'+fieldGuide+rightGuide;
     selectYear(activeYear);fillTable();if(save)syncUrl();
   }
-  for(const c of document.querySelectorAll('input[name=mode], #school, #topic, #metric, #partial')) c.addEventListener('change',()=>{focus='';render(true)});
-  $('showAll').onclick=()=>{all=!all;render()};
-  $('year').onchange=()=>{selectYear($('year').value);syncUrl()};
-  $('statShortcut').onclick=()=>{
-    const old=view()==='field' ? stat.findIndex(c=>c.id===$('topic').value) : -1;
-    document.querySelector('[name=mode][value=field]').checked=true;
-    $('topic').value=stat[(old+1)%stat.length].id;all=false;focus='';render(true);
-  };
+  for(const c of document.querySelectorAll('input[name=mode], #school, #topic, #partial')) c.addEventListener('change',()=>{focus='';render(true)});
+  $('division').onchange=()=>{setTopics();focus='';render(true);};
+  $('secondary').onchange=()=>{setTopics($('topic').value);render(true);};
+  $('sortBy').onchange=()=>render(true);
+  $('sortDirection').onclick=()=>{direction=direction==='desc'?'asc':'desc';render(true);};
+  $('showAll').onclick=()=>{all=!all;render(true);};
+  $('year').onchange=()=>{selectYear($('year').value);syncUrl();};
   $('tableSection').addEventListener('toggle',fillTable);
   $('loading').hidden=true;$('interactive').hidden=false;
   render();

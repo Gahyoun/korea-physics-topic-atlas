@@ -1,0 +1,1232 @@
+[
+  {
+    "id": "particle",
+    "label": "입자 및 장물리",
+    "official_label": "입자 및 장물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C03",
+      "C18",
+      "C19",
+      "C33",
+      "C45",
+      "C52",
+      "C54",
+      "C57"
+    ],
+    "n_train": 2670,
+    "n_2026": 139,
+    "assignments": [
+      {
+        "cluster": "C03",
+        "label": "암흑물질·표준모형 너머의 입자",
+        "secondary": [
+          "astro"
+        ],
+        "fit": "direct",
+        "rationale": "액시온 공동 검출과 표준모형을 확장하는 입자 모형을 다룬다.",
+        "keywords": [
+          "dark matter",
+          "axion",
+          "haloscope",
+          "neutrino mass"
+        ],
+        "n_train": 1060,
+        "n_with_abstract": 993,
+        "n_2026": 71
+      },
+      {
+        "cluster": "C18",
+        "label": "중성미자 관측·암흑물질 직접 검출",
+        "secondary": [
+          "astro",
+          "nuclear"
+        ],
+        "fit": "boundary",
+        "rationale": "중성미자와 암흑물질의 직접검출·검출기 개발이 주제이며 천체 중성미자의 기원도 다룬다.",
+        "keywords": [
+          "neutrino",
+          "dark matter",
+          "direct detection",
+          "detector"
+        ],
+        "n_train": 567,
+        "n_with_abstract": 496,
+        "n_2026": 20
+      },
+      {
+        "cluster": "C19",
+        "label": "블랙홀·홀로그래피와 양자중력",
+        "secondary": [
+          "astro"
+        ],
+        "fit": "boundary",
+        "rationale": "일반화 불확정성 원리와 상대론적 양자중력, 반더시터 블랙홀의 이론을 연구한다.",
+        "keywords": [
+          "black hole",
+          "holographic",
+          "gravity",
+          "entanglement entropy"
+        ],
+        "n_train": 545,
+        "n_with_abstract": 502,
+        "n_2026": 29
+      },
+      {
+        "cluster": "C33",
+        "label": "초대칭 게이지 이론·끈 이론",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "초대칭 게이지장이론과 끈, BPS 스펙트럼을 다룬다.",
+        "keywords": [
+          "supersymmetric",
+          "gauge theories",
+          "superconformal",
+          "field theories"
+        ],
+        "n_train": 227,
+        "n_with_abstract": 224,
+        "n_2026": 11
+      },
+      {
+        "cluster": "C45",
+        "label": "가속기 실험의 중간자 붕괴·CP 위반",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "Belle 등 충돌기에서 중간자 붕괴, 섞임과 CP 위반을 측정한다.",
+        "keywords": [
+          "Belle",
+          "meson decays",
+          "CP violation",
+          "branching"
+        ],
+        "n_train": 103,
+        "n_with_abstract": 92,
+        "n_2026": 2
+      },
+      {
+        "cluster": "C52",
+        "label": "초등각 대수·코셋 모형",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "초등각 대수와 코셋 장론의 상관함수 및 대칭을 연구한다.",
+        "keywords": [
+          "superconformal algebra",
+          "coset",
+          "operator product",
+          "spin currents"
+        ],
+        "n_train": 74,
+        "n_with_abstract": 73,
+        "n_2026": 5
+      },
+      {
+        "cluster": "C54",
+        "label": "이중장 이론·끈 중력",
+        "secondary": [
+          "astro"
+        ],
+        "fit": "direct",
+        "rationale": "이중장이론으로 시공간의 기하와 중력·표준모형의 관계를 기술한다.",
+        "keywords": [
+          "double field",
+          "closed string",
+          "general relativity",
+          "backgrounds"
+        ],
+        "n_train": 53,
+        "n_with_abstract": 53,
+        "n_2026": 0
+      },
+      {
+        "cluster": "C57",
+        "label": "자기 단극자·비가환 게이지장",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "전약 자기 단극자와 비가환 게이지 대칭의 모형을 연구한다.",
+        "keywords": [
+          "magnetic monopoles",
+          "non-Abelian gauge",
+          "QCD",
+          "dyon"
+        ],
+        "n_train": 41,
+        "n_with_abstract": 40,
+        "n_2026": 1
+      }
+    ]
+  },
+  {
+    "id": "nuclear",
+    "label": "핵물리",
+    "official_label": "핵물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C13",
+      "C32",
+      "C35"
+    ],
+    "n_train": 1150,
+    "n_2026": 102,
+    "assignments": [
+      {
+        "cluster": "C13",
+        "label": "강입자·조밀 핵물질과 중성자별",
+        "secondary": [
+          "particle",
+          "astro"
+        ],
+        "fit": "boundary",
+        "rationale": "강입자·핵자의 구조인자, 핵물질 상태방정식과 중성자별을 강한 상호작용을 매개로 묶었다.",
+        "keywords": [
+          "quark",
+          "QCD",
+          "heavy baryons",
+          "neutron star"
+        ],
+        "n_train": 706,
+        "n_with_abstract": 599,
+        "n_2026": 74
+      },
+      {
+        "cluster": "C32",
+        "label": "중성자 유도 핵분열·핵반응 수율",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "중성자 조사로 유도된 핵분열의 질량 분포와 생성 수율을 측정한다.",
+        "keywords": [
+          "fission",
+          "neutron",
+          "mass yield",
+          "cross sections"
+        ],
+        "n_train": 232,
+        "n_with_abstract": 111,
+        "n_2026": 9
+      },
+      {
+        "cluster": "C35",
+        "label": "중성자 과잉 동위원소·원자핵 구조",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "중성자가 많은 동위원소를 생성·관측하고 핵 껍질과 들뜬 준위를 연구한다.",
+        "keywords": [
+          "isotopes",
+          "nuclear structure",
+          "excited states",
+          "beta decay"
+        ],
+        "n_train": 212,
+        "n_with_abstract": 169,
+        "n_2026": 19
+      }
+    ]
+  },
+  {
+    "id": "condensed",
+    "label": "응집물질물리",
+    "official_label": "응집물질물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C02",
+      "C06",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C15",
+      "C26",
+      "C28",
+      "C30",
+      "C37",
+      "C40",
+      "C50"
+    ],
+    "n_train": 7174,
+    "n_2026": 494,
+    "assignments": [
+      {
+        "cluster": "C02",
+        "label": "그래핀 다층 구조·모아레 전자띠",
+        "secondary": [
+          "semiconductor"
+        ],
+        "fit": "direct",
+        "rationale": "비틀린 다층 그래핀의 모아레 초격자와 평탄 전자띠가 중심이다.",
+        "keywords": [
+          "graphene",
+          "bilayer graphene",
+          "boron nitride",
+          "flat bands"
+        ],
+        "n_train": 1159,
+        "n_with_abstract": 831,
+        "n_2026": 57
+      },
+      {
+        "cluster": "C06",
+        "label": "자구벽·스핀트로닉스",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "자구벽의 운동과 키랄성, 자기 이방성, 스핀 궤도 상호작용을 다룬다.",
+        "keywords": [
+          "magnetic anisotropy",
+          "domain wall",
+          "spin orbit",
+          "magnetization"
+        ],
+        "n_train": 908,
+        "n_with_abstract": 698,
+        "n_2026": 90
+      },
+      {
+        "cluster": "C09",
+        "label": "양자 자성·스핀 액체",
+        "secondary": [
+          "stat"
+        ],
+        "fit": "direct",
+        "rationale": "키타예프 물질과 스핀 액체의 자기 상호작용을 다룬다.",
+        "keywords": [
+          "quantum spin",
+          "spin liquid",
+          "antiferromagnetic",
+          "magnetic excitations"
+        ],
+        "n_train": 789,
+        "n_with_abstract": 697,
+        "n_2026": 76
+      },
+      {
+        "cluster": "C10",
+        "label": "강유전체·압전 및 다강체 소재",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "강유전체·다강체 박막에서 구조상과 전기 분극 전환을 연구한다.",
+        "keywords": [
+          "ferroelectric polarization",
+          "piezoelectric",
+          "multiferroic",
+          "polarization switching"
+        ],
+        "n_train": 779,
+        "n_with_abstract": 476,
+        "n_2026": 39
+      },
+      {
+        "cluster": "C11",
+        "label": "표면 흡착·저차원 소재의 전자구조",
+        "secondary": [
+          "semiconductor"
+        ],
+        "fit": "direct",
+        "rationale": "포스포렌 등 저차원 고체의 표면 흡착과 도핑에 따른 전자·자기 구조를 다룬다.",
+        "keywords": [
+          "adsorption",
+          "first-principles",
+          "black phosphorus",
+          "density functional"
+        ],
+        "n_train": 772,
+        "n_with_abstract": 492,
+        "n_2026": 46
+      },
+      {
+        "cluster": "C12",
+        "label": "산화물 계면·저항 스위칭",
+        "secondary": [
+          "semiconductor",
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "산화물 계면의 결정구조와 산소 결함을 연구하며 소자 스위칭을 응용 대상으로 삼는다.",
+        "keywords": [
+          "oxide",
+          "resistive switching",
+          "oxygen vacancies",
+          "polar interface"
+        ],
+        "n_train": 739,
+        "n_with_abstract": 566,
+        "n_2026": 48
+      },
+      {
+        "cluster": "C15",
+        "label": "위상 절연체·바일 및 디랙 전자계",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "위상 절연체·바일 및 디랙 금속의 위상 전자상태와 수송을 다룬다.",
+        "keywords": [
+          "topological insulator",
+          "Weyl",
+          "Dirac",
+          "surface states"
+        ],
+        "n_train": 676,
+        "n_with_abstract": 561,
+        "n_2026": 34
+      },
+      {
+        "cluster": "C26",
+        "label": "단일 스핀 공명·양자점 큐비트",
+        "secondary": [
+          "atomic",
+          "semiconductor"
+        ],
+        "fit": "boundary",
+        "rationale": "고체 표면에 놓인 단일 스핀의 교환 결합과 공명 조작, 고체 양자점 큐비트가 겹친다. 고체 환경의 스핀 계를 주 분야로 삼았다.",
+        "keywords": [
+          "electron spin",
+          "spin resonance",
+          "scanning tunneling",
+          "quantum dot"
+        ],
+        "n_train": 351,
+        "n_with_abstract": 307,
+        "n_2026": 35
+      },
+      {
+        "cluster": "C28",
+        "label": "초전도체의 분광·임계 특성",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "철계 초전도체 등의 도핑, 초전도 임계값과 결합 변화를 분광법으로 연구한다.",
+        "keywords": [
+          "superconductivity",
+          "critical current",
+          "transition temperature",
+          "pinning"
+        ],
+        "n_train": 335,
+        "n_with_abstract": 219,
+        "n_2026": 17
+      },
+      {
+        "cluster": "C30",
+        "label": "전하밀도파·상관 전자의 표면 분광",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "표면 도핑과 흡착을 이용해 상관 전자계에서 모트 절연상과 전하밀도파를 구분한다.",
+        "keywords": [
+          "charge density wave",
+          "scanning tunneling",
+          "Mott insulator",
+          "surface doping"
+        ],
+        "n_train": 265,
+        "n_with_abstract": 239,
+        "n_2026": 19
+      },
+      {
+        "cluster": "C37",
+        "label": "카고메 금속·전하질서와 초전도",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "카고메 금속의 전하질서, 궤도 전류와 초전도의 관계를 연구한다.",
+        "keywords": [
+          "kagome",
+          "flat bands",
+          "charge density wave",
+          "superconductivity"
+        ],
+        "n_train": 181,
+        "n_with_abstract": 162,
+        "n_2026": 26
+      },
+      {
+        "cluster": "C40",
+        "label": "자기열량 소재의 상전이·임계 거동",
+        "secondary": [
+          "stat",
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "자성 고체의 자기열량 효과와 상전이 근방 임계거동을 연구한다.",
+        "keywords": [
+          "magnetocaloric",
+          "magnetic entropy",
+          "critical behavior",
+          "phase transition"
+        ],
+        "n_train": 142,
+        "n_with_abstract": 69,
+        "n_2026": 5
+      },
+      {
+        "cluster": "C50",
+        "label": "단분자 접합·전하 수송",
+        "secondary": [
+          "atomic",
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "분자와 금속 전극으로 만든 접합을 통한 전도·터널링·열전 수송을 연구한다.",
+        "keywords": [
+          "single molecule",
+          "molecular junction",
+          "charge transport",
+          "conductance"
+        ],
+        "n_train": 78,
+        "n_with_abstract": 71,
+        "n_2026": 2
+      }
+    ]
+  },
+  {
+    "id": "applied",
+    "label": "응용물리",
+    "official_label": "응용물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C17",
+      "C21",
+      "C29",
+      "C43"
+    ],
+    "n_train": 1483,
+    "n_2026": 96,
+    "assignments": [
+      {
+        "cluster": "C17",
+        "label": "에너지 저장 전극·전기화학 촉매",
+        "secondary": [
+          "condensed"
+        ],
+        "fit": "direct",
+        "rationale": "전극 복합재와 촉매를 바꿔 전기화학적 저장 성능을 높이는 연구다.",
+        "keywords": [
+          "supercapacitor",
+          "energy storage",
+          "oxygen evolution",
+          "electrode"
+        ],
+        "n_train": 576,
+        "n_with_abstract": 216,
+        "n_2026": 28
+      },
+      {
+        "cluster": "C21",
+        "label": "발광체·방사선 검출용 섬광 결정",
+        "secondary": [
+          "nuclear",
+          "optics"
+        ],
+        "fit": "boundary",
+        "rationale": "엑스선·감마선 검출용 섬광체의 결정 성장, 발광량과 감쇠시간이 중심이며 검출 대상은 방사선이다.",
+        "keywords": [
+          "scintillation",
+          "light yield",
+          "energy resolution",
+          "crystal growth"
+        ],
+        "n_train": 450,
+        "n_with_abstract": 126,
+        "n_2026": 50
+      },
+      {
+        "cluster": "C29",
+        "label": "열전 소재·열과 전하의 수송",
+        "secondary": [
+          "condensed",
+          "semiconductor"
+        ],
+        "fit": "boundary",
+        "rationale": "열전 소재의 도핑과 결함을 조정해 제베크 계수와 열전 성능을 바꾸는 연구가 중심이다.",
+        "keywords": [
+          "thermoelectric",
+          "Seebeck coefficient",
+          "thermal conductivity",
+          "power factor"
+        ],
+        "n_train": 334,
+        "n_with_abstract": 204,
+        "n_2026": 15
+      },
+      {
+        "cluster": "C43",
+        "label": "네마틱 액정·표시장치",
+        "secondary": [
+          "condensed",
+          "optics"
+        ],
+        "fit": "boundary",
+        "rationale": "네마틱 액정의 배향·고정 에너지를 바꿔 반사형 표시장치의 투과도와 명암을 높이는 연구다.",
+        "keywords": [
+          "nematic",
+          "liquid crystal",
+          "anchoring",
+          "contrast ratio"
+        ],
+        "n_train": 123,
+        "n_with_abstract": 98,
+        "n_2026": 3
+      }
+    ]
+  },
+  {
+    "id": "stat",
+    "label": "통계물리",
+    "official_label": "통계물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C14",
+      "C22",
+      "C41"
+    ],
+    "n_train": 1262,
+    "n_2026": 99,
+    "assignments": [
+      {
+        "cluster": "C14",
+        "label": "통계물리 · 복잡망의 퍼콜레이션과 임계현상",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "복잡망의 퍼콜레이션 전이와 임계지수·유한크기 스케일링 연구다.",
+        "keywords": [
+          "percolation",
+          "critical exponents",
+          "complex networks",
+          "finite-size scaling"
+        ],
+        "n_train": 691,
+        "n_with_abstract": 516,
+        "n_2026": 57
+      },
+      {
+        "cluster": "C22",
+        "label": "통계물리 · 비평형 열역학과 단분자 동역학",
+        "secondary": [
+          "bio"
+        ],
+        "fit": "boundary",
+        "rationale": "비평형 열역학의 불확정성 관계와 확률 동역학이 중심이다. 단분자·생체분자 측정도 같은 군집에 든다.",
+        "keywords": [
+          "nonequilibrium",
+          "stochastic",
+          "single-molecule",
+          "heat fluctuations"
+        ],
+        "n_train": 442,
+        "n_with_abstract": 383,
+        "n_2026": 38
+      },
+      {
+        "cluster": "C41",
+        "label": "변형 대수·양자역학",
+        "secondary": [
+          "particle",
+          "optics"
+        ],
+        "fit": "weak",
+        "rationale": "수리물리·변형 양자대수의 독립 분과가 없어 부분 대응했다. 129편 중 39편에서 열역학·초통계·점유수·양자통계 등의 표현을 확인했다. 형식 대수 자체까지 통계물리로 합산되므로 주의가 필요하다.",
+        "keywords": [
+          "deformed",
+          "quantum mechanics",
+          "harmonic oscillator",
+          "coherent states"
+        ],
+        "n_train": 129,
+        "n_with_abstract": 71,
+        "n_2026": 4
+      }
+    ],
+    "note": "좁은 통계물리 두 군집(C14·C22)에 변형 양자대수 C41을 약한 대응으로 더했다. C41을 제외한 수치도 함께 확인할 수 있다."
+  },
+  {
+    "id": "education",
+    "label": "물리교육",
+    "official_label": "물리교육 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [],
+    "n_train": 0,
+    "n_2026": 0,
+    "assignments": [],
+    "note": "물리학과 계보의 인용 군집 중 물리 교수·학습이 중심인 군집을 찾지 못했다. 물리교육과만 연결된 논문은 이 지도 표본에서 빠진다. 개별 물리교육 논문 수는 따로 추정해야 한다."
+  },
+  {
+    "id": "plasma",
+    "label": "플라즈마물리",
+    "official_label": "플라스마물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C27",
+      "C44",
+      "C47",
+      "C56"
+    ],
+    "n_train": 598,
+    "n_2026": 27,
+    "assignments": [
+      {
+        "cluster": "C27",
+        "label": "대기압 플라스마·고출력 마이크로파원",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "대기압 플라스마 제트와 방전 반응종, 전자빔 기반 고출력 마이크로파원이 함께 나타난다.",
+        "keywords": [
+          "atmospheric pressure",
+          "plasma treatment",
+          "reactive species",
+          "vircator"
+        ],
+        "n_train": 348,
+        "n_with_abstract": 245,
+        "n_2026": 11
+      },
+      {
+        "cluster": "C44",
+        "label": "산업 플라스마 공정·전자밀도 진단",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "산업용 저압 플라스마의 전자밀도를 추정하는 탐침 측정과 방전 진단을 다룬다.",
+        "keywords": [
+          "plasma diagnostics",
+          "electron density",
+          "cutoff probe",
+          "etching"
+        ],
+        "n_train": 108,
+        "n_with_abstract": 98,
+        "n_2026": 13
+      },
+      {
+        "cluster": "C47",
+        "label": "플라스마의 파동·분산과 감쇠",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "플라스마 도파관에서 공간전하파의 분산과 감쇠를 연구한다.",
+        "keywords": [
+          "dispersion relation",
+          "surface waves",
+          "dusty plasma",
+          "waveguide"
+        ],
+        "n_train": 101,
+        "n_with_abstract": 78,
+        "n_2026": 0
+      },
+      {
+        "cluster": "C56",
+        "label": "핵융합 플라스마의 난류·수송",
+        "secondary": [
+          "stat"
+        ],
+        "fit": "direct",
+        "rationale": "자화 플라스마의 난류, 조널흐름과 핵융합 에너지 수송을 연구한다.",
+        "keywords": [
+          "tokamak",
+          "fusion plasmas",
+          "cyclotron",
+          "plasma turbulence"
+        ],
+        "n_train": 41,
+        "n_with_abstract": 34,
+        "n_2026": 3
+      }
+    ]
+  },
+  {
+    "id": "optics",
+    "label": "광학 및 양자전자",
+    "official_label": "광학 및 양자전자학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C08",
+      "C16",
+      "C20",
+      "C24",
+      "C46",
+      "C49",
+      "C55"
+    ],
+    "n_train": 2556,
+    "n_2026": 179,
+    "assignments": [
+      {
+        "cluster": "C08",
+        "label": "테라헤르츠 플라스모닉스·전자기장 증강",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "테라헤르츠 영역의 나노슬롯과 안테나에서 전자기장 증강을 측정한다.",
+        "keywords": [
+          "terahertz",
+          "surface plasmon",
+          "field enhancement",
+          "slot antennas"
+        ],
+        "n_train": 840,
+        "n_with_abstract": 708,
+        "n_2026": 60
+      },
+      {
+        "cluster": "C16",
+        "label": "양자 얽힘·측정과 양자정보",
+        "secondary": [
+          "atomic"
+        ],
+        "fit": "boundary",
+        "rationale": "양자측정·정보이론과 광자 얽힘 실험이 공존한다. 641편 중 제목·초록 303편에 광자나 광학 표현이 나타나고 이광자 간섭이 주요 공통 참고문헌이다.",
+        "keywords": [
+          "quantum information",
+          "entanglement",
+          "quantum measurement",
+          "quantum communication"
+        ],
+        "n_train": 641,
+        "n_with_abstract": 526,
+        "n_2026": 65
+      },
+      {
+        "cluster": "C20",
+        "label": "강한 레이저장·이온화와 입자 가속",
+        "secondary": [
+          "atomic",
+          "plasma"
+        ],
+        "fit": "boundary",
+        "rationale": "강한 레이저장에 의한 이온화, 결맞는 엑스선 영상과 입자 가속이 섞여 있어 광원과 물질의 상호작용을 공통축으로 삼았다.",
+        "keywords": [
+          "strong field ionization",
+          "laser pulse",
+          "electron beam",
+          "particle-in-cell simulations"
+        ],
+        "n_train": 468,
+        "n_with_abstract": 401,
+        "n_2026": 24
+      },
+      {
+        "cluster": "C24",
+        "label": "정량 위상 영상·굴절률 단층촬영",
+        "secondary": [
+          "bio"
+        ],
+        "fit": "direct",
+        "rationale": "회절 단층촬영과 굴절률 재구성의 광학적 측정 방법이 중심이며 살아 있는 세포가 주요 응용 시료다.",
+        "keywords": [
+          "refractive index",
+          "tomography",
+          "optical imaging",
+          "light scattering"
+        ],
+        "n_train": 359,
+        "n_with_abstract": 307,
+        "n_2026": 17
+      },
+      {
+        "cluster": "C46",
+        "label": "광섬유 분포 센싱·브릴루앙 산란",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "광섬유에서 브릴루앙 산란을 이용해 분포형 센서의 공간 분해능과 정확도를 높인다.",
+        "keywords": [
+          "optical fiber",
+          "Brillouin scattering",
+          "distributed",
+          "spatial resolution"
+        ],
+        "n_train": 103,
+        "n_with_abstract": 92,
+        "n_2026": 5
+      },
+      {
+        "cluster": "C49",
+        "label": "비에르미트 광학·예외점",
+        "secondary": [
+          "condensed"
+        ],
+        "fit": "direct",
+        "rationale": "광도파로·공진기의 비에르미트 예외점에서 흡수와 반사의 비대칭성을 연구한다.",
+        "keywords": [
+          "non-Hermitian",
+          "exceptional points",
+          "plasmonic waveguide",
+          "gain loss"
+        ],
+        "n_train": 92,
+        "n_with_abstract": 87,
+        "n_2026": 5
+      },
+      {
+        "cluster": "C55",
+        "label": "비선형 유기 결정의 테라헤르츠 발생",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "유기 비선형 광학 결정의 분극 응답과 테라헤르츠 생성·분광을 다룬다.",
+        "keywords": [
+          "terahertz",
+          "nonlinear optical",
+          "wave generation",
+          "organic crystals"
+        ],
+        "n_train": 53,
+        "n_with_abstract": 46,
+        "n_2026": 3
+      }
+    ]
+  },
+  {
+    "id": "atomic",
+    "label": "원자 및 분자물리",
+    "official_label": "원자 및 분자물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C39"
+    ],
+    "n_train": 175,
+    "n_2026": 13,
+    "assignments": [
+      {
+        "cluster": "C39",
+        "label": "초저온 원자·응축과 원자 배열",
+        "secondary": [
+          "optics"
+        ],
+        "fit": "direct",
+        "rationale": "초저온 원자 기체의 응축과 리드버그 원자 배열의 제어를 다룬다.",
+        "keywords": [
+          "Bose-Einstein condensate",
+          "Rydberg atom",
+          "optical lattice",
+          "optical tweezers"
+        ],
+        "n_train": 175,
+        "n_with_abstract": 152,
+        "n_2026": 13
+      }
+    ]
+  },
+  {
+    "id": "semiconductor",
+    "label": "반도체물리",
+    "official_label": "반도체물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C01",
+      "C04",
+      "C07",
+      "C23",
+      "C25",
+      "C31",
+      "C48"
+    ],
+    "n_train": 4179,
+    "n_2026": 216,
+    "assignments": [
+      {
+        "cluster": "C01",
+        "label": "단층 전이금속 칼코게나이드·2차원 반도체",
+        "secondary": [
+          "condensed",
+          "optics"
+        ],
+        "fit": "direct",
+        "rationale": "단층 이황화몰리브덴의 엑시톤·광발광과 이종접합 트랜지스터가 모인다.",
+        "keywords": [
+          "MoS2",
+          "monolayer",
+          "metal dichalcogenides",
+          "field-effect transistors"
+        ],
+        "n_train": 1268,
+        "n_with_abstract": 985,
+        "n_2026": 93
+      },
+      {
+        "cluster": "C04",
+        "label": "페로브스카이트·유기 태양전지",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "유기·페로브스카이트 광활성층의 밴드갭, 전하 분리와 태양전지 효율을 함께 연구한다.",
+        "keywords": [
+          "perovskite solar",
+          "solar cells",
+          "organic",
+          "power conversion"
+        ],
+        "n_train": 972,
+        "n_with_abstract": 667,
+        "n_2026": 66
+      },
+      {
+        "cluster": "C07",
+        "label": "반도체 나노구조·에너지 수확",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "중심 논문에는 산화아연의 원격 에피택시와 반도체 나노구조가 있고 마찰전기 발전 연구도 함께 묶인다.",
+        "keywords": [
+          "ZnO",
+          "nanowires",
+          "energy harvesting",
+          "water splitting"
+        ],
+        "n_train": 840,
+        "n_with_abstract": 588,
+        "n_2026": 23
+      },
+      {
+        "cluster": "C23",
+        "label": "발광 다이오드·형광체",
+        "secondary": [
+          "optics",
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "질화갈륨 발광 다이오드의 소자 특성과 백색광용 형광체가 함께 묶인다.",
+        "keywords": [
+          "light-emitting diodes",
+          "phosphors",
+          "luminescence",
+          "InGaN"
+        ],
+        "n_train": 401,
+        "n_with_abstract": 192,
+        "n_2026": 8
+      },
+      {
+        "cluster": "C25",
+        "label": "비정질 산화물 반도체·박막 트랜지스터",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "비정질 산화물 반도체 박막 트랜지스터의 결함·문턱전압·불안정성을 연구한다.",
+        "keywords": [
+          "thin-film transistors",
+          "amorphous oxide",
+          "threshold voltage",
+          "zinc oxide"
+        ],
+        "n_train": 356,
+        "n_with_abstract": 225,
+        "n_2026": 18
+      },
+      {
+        "cluster": "C31",
+        "label": "칼코게나이드 박막 태양전지",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "칼코게나이드 반도체 박막의 결함·캐리어 밀도와 태양전지 소자 효율을 연결한다.",
+        "keywords": [
+          "kesterite",
+          "chalcopyrite",
+          "thin-film solar",
+          "CZTSe"
+        ],
+        "n_train": 248,
+        "n_with_abstract": 153,
+        "n_2026": 6
+      },
+      {
+        "cluster": "C48",
+        "label": "III–V족 반도체 양자점·태양전지",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "direct",
+        "rationale": "인듐비소·갈륨비소 반도체 양자점 태양전지의 크기·터널링과 소자 효율을 연구한다.",
+        "keywords": [
+          "InAs",
+          "GaAs",
+          "quantum dots",
+          "solar cells"
+        ],
+        "n_train": 94,
+        "n_with_abstract": 58,
+        "n_2026": 2
+      }
+    ]
+  },
+  {
+    "id": "astro",
+    "label": "천체물리",
+    "official_label": "천체물리 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C05",
+      "C34",
+      "C38",
+      "C42",
+      "C51",
+      "C53"
+    ],
+    "n_train": 1589,
+    "n_2026": 168,
+    "assignments": [
+      {
+        "cluster": "C05",
+        "label": "은하 분광 탐사·관측 우주론",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "은하와 퀘이사의 분광자료를 이용해 우주 구조를 관측한다.",
+        "keywords": [
+          "galaxy",
+          "spectroscopic",
+          "dark energy",
+          "star formation"
+        ],
+        "n_train": 919,
+        "n_with_abstract": 893,
+        "n_2026": 112
+      },
+      {
+        "cluster": "C34",
+        "label": "중력 미세렌즈 외계행성 탐사",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "중력 미세렌즈 밝기곡선으로 외계행성의 질량비와 궤도 특성을 추정한다.",
+        "keywords": [
+          "microlensing",
+          "planetary",
+          "light curve",
+          "mass ratio"
+        ],
+        "n_train": 224,
+        "n_with_abstract": 224,
+        "n_2026": 11
+      },
+      {
+        "cluster": "C38",
+        "label": "어린 별과 초신성 관측",
+        "secondary": [],
+        "fit": "direct",
+        "rationale": "어린 별의 원시 행성계 원반과 초신성을 측광·분광 관측한다.",
+        "keywords": [
+          "young stellar",
+          "supernova",
+          "accretion",
+          "stellar evolution"
+        ],
+        "n_train": 180,
+        "n_with_abstract": 176,
+        "n_2026": 30
+      },
+      {
+        "cluster": "C42",
+        "label": "활동은하핵의 전파 제트",
+        "secondary": [
+          "plasma"
+        ],
+        "fit": "direct",
+        "rationale": "활동은하핵 제트의 전파 관측을 통해 가속과 시준을 추정한다.",
+        "keywords": [
+          "radio",
+          "jet",
+          "active galactic",
+          "long baseline"
+        ],
+        "n_train": 126,
+        "n_with_abstract": 125,
+        "n_2026": 6
+      },
+      {
+        "cluster": "C51",
+        "label": "소행성의 편광·먼지 관측",
+        "secondary": [
+          "optics"
+        ],
+        "fit": "direct",
+        "rationale": "소행성의 편광도와 광도를 관측해 표면과 먼지의 특성을 추정한다.",
+        "keywords": [
+          "asteroid",
+          "polarimetric",
+          "phase angle",
+          "dust"
+        ],
+        "n_train": 75,
+        "n_with_abstract": 73,
+        "n_2026": 4
+      },
+      {
+        "cluster": "C53",
+        "label": "태양 채층·흑점의 파동 관측",
+        "secondary": [
+          "plasma"
+        ],
+        "fit": "direct",
+        "rationale": "태양 채층과 흑점을 관측해 알벤파·진동의 전파를 추적한다.",
+        "keywords": [
+          "chromosphere",
+          "sunspot",
+          "solar telescope",
+          "magnetic reconnection"
+        ],
+        "n_train": 65,
+        "n_with_abstract": 63,
+        "n_2026": 5
+      }
+    ]
+  },
+  {
+    "id": "bio",
+    "label": "생물물리",
+    "official_label": "생물물리학 분과",
+    "source": "https://www.kps.or.kr/upload/upfiles/2022/11/1669011394_33924500_652922061.pdf#page=159",
+    "clusters": [
+      "C36",
+      "C58"
+    ],
+    "n_train": 222,
+    "n_2026": 7,
+    "assignments": [
+      {
+        "cluster": "C36",
+        "label": "DNA 나노구조·모드잠금 광섬유 레이저",
+        "secondary": [
+          "optics",
+          "applied"
+        ],
+        "fit": "weak",
+        "rationale": "DNA 자기조립 격자의 물성이 중심 논문을 이룬다. 182편의 제목·초록 중 DNA 언급 74편, 레이저·모드잠금·포화흡수체 언급 65편으로 광학 하위 주제도 크다.",
+        "keywords": [
+          "DNA",
+          "mode-locked",
+          "saturable absorber",
+          "fiber laser"
+        ],
+        "n_train": 182,
+        "n_with_abstract": 135,
+        "n_2026": 6
+      },
+      {
+        "cluster": "C58",
+        "label": "후각·감각 수용체 기반 바이오전자 센서",
+        "secondary": [
+          "applied"
+        ],
+        "fit": "boundary",
+        "rationale": "후각·미각 수용체 및 이온채널 반응을 읽는 분자 인식이 센서의 핵심이다. 센서 신호 변환·재료도 함께 포함된다.",
+        "keywords": [
+          "olfactory receptor",
+          "carbon nanotube",
+          "field-effect transistor",
+          "bioelectronic"
+        ],
+        "n_train": 40,
+        "n_with_abstract": 24,
+        "n_2026": 1
+      }
+    ]
+  }
+]

@@ -1,7 +1,9 @@
-# 참고문헌으로 본 한국 물리학
+# 한국 물리학 연구 흐름
 
-국내 물리학계열 학과 논문의 공유 참고문헌에서 58개 연구 군집을 찾고, 58개 대학의 연구 주제별 비중을 연도별로 비교합니다. 2014–2025년 자료로 군집을 구성했고, 2026년은 부분 자료로 표시합니다.
+[연구 흐름](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/) · [대학별 특화 시기](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/periods/) · [자료와 방법](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/methods/)
 
-대학 검색에는 현재 교명과 옛 교명, 약칭을 사용할 수 있습니다. 학교 이름에 마우스를 올리거나 그래프의 연도를 탭하면 해당 연도에 공시된 교명·캠퍼스·학과명이 표시됩니다.
+물리학계열 58개 대학의 논문·리뷰 29,113편에서 참고문헌을 공유한 논문을 묶고 한국물리학회 12개 분야와 연결했습니다. 모든 학교의 연도별 그래프에 같은 편수 눈금을 씁니다. 오른쪽 기여율의 분모는 전국의 같은 분야 논문 수입니다.
 
-[대학별 연구 파동 보기](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/) · [분석 방법과 결과](docs/citation-waves/report.md) · [대학별 그림 내려받기](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/schools.zip)
+그래프의 연도 지점을 누르면 논문 제목·저널·DOI를 확인할 수 있습니다. 저널별 인용 군집과 OpenAlex의 논문 주제는 [저널별 분류](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/methods/#journals)에서 확인할 수 있습니다.
+
+분류 자료를 CSV로 내려받을 수 있습니다. [저널별 분류표](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/data/journal-classification.csv) · [논문별 배정 근거표](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/data/paper-classification.csv) · [열 설명과 판정 기준](docs/citation-waves/data/classification-guide.md)

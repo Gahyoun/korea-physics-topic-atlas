@@ -102,7 +102,20 @@
         aliases.add(location); aliases.add(short(base)+location);
       }
       for (const c of campus) aliases.add(c);
-      scopes.push({name, label:name, note, aliases:[...aliases]});
+      const departmentYears = new Map();
+      for (const [year, annualRecords] of Object.entries(years)) {
+        for (const department of new Set(annualRecords.flatMap(r => r.departments || []).filter(Boolean))) {
+          if (!departmentYears.has(department)) departmentYears.set(department, []);
+          departmentYears.get(department).push(Number(year));
+        }
+      }
+      const departments = [...departmentYears.keys()];
+      for (const department of departments) {
+        aliases.add(department);
+        aliases.add(name + department);
+        aliases.add(short(base) + department);
+      }
+      scopes.push({name, label:name, note, aliases:[...aliases], departmentYears});
     }
     return scopes.map((item, i) => ({...item, index:i, keys:[...new Set(item.aliases.map(clean).filter(Boolean))]}));
   }
@@ -120,12 +133,32 @@
     let matches=[], active=-1, opened=false, composing=false;
     const selected=()=>byName.get(select.value) || entries[0];
 
+    function parts(query) {
+      const year = String(query).match(/(?:^|\s)(20\d{2})년?(?=\s|$)/);
+      return {key:clean(year ? String(query).replace(year[0], ' ') : query), year:year ? Number(year[1]) : null};
+    }
+    function departmentMatch(entry, key, year) {
+      if (!entry.departmentYears || !key) return null;
+      const names=[...entry.departmentYears.keys()].filter(name=>!year || entry.departmentYears.get(name).includes(year));
+      return names.find(name=>clean(name)===key) || names.find(name=>[entry.name,short(withoutCampus(entry.name))].some(school=>clean(school+name)===key)) ||
+        names.find(name=>clean(name).includes(key)) || null;
+    }
+    function yearRange(years) {
+      const ranges=[];
+      for (const year of [...years].sort((a,b)=>a-b)) {
+        const last=ranges[ranges.length-1];
+        if (last && last[1]===year-1) last[1]=year; else ranges.push([year,year]);
+      }
+      return ranges.map(([a,b])=>a===b?String(a):a+'–'+b).join(', ');
+    }
     function find(query) {
-      const key=clean(query);
+      const {key, year}=parts(query);
+      if (year && !key) return entries.filter(e=>e.departmentYears && [...e.departmentYears.values()].some(ys=>ys.includes(year)));
       if (!key) return entries;
       return entries.map(entry=>{
         const score=entry.keys.some(v=>v===key) ? 0 : entry.keys.some(v=>v.startsWith(key)) ? 1 :
           entry.keys.some(v=>v.includes(key)) ? 2 : 3;
+        if (year && !departmentMatch(entry,key,year)) return {entry,score:3};
         return {entry,score};
       }).filter(m=>m.score<3).sort((a,b)=>a.score-b.score || a.entry.index-b.entry.index).map(m=>m.entry);
     }
@@ -156,7 +189,11 @@
         li.setAttribute('role','option'); li.dataset.school=e.name;
         li.setAttribute('aria-selected',String(e.name===select.value));
         const title=document.createElement('strong'); title.textContent=e.label; li.append(title);
-        if (e.note) {const note=document.createElement('small');note.textContent=e.note;li.append(note);}
+        const {key, year}=parts(query);
+        const department=departmentMatch(e,key,year);
+        const matchNote=department ? department+' ('+yearRange(e.departmentYears.get(department))+')' : '';
+        const description=[matchNote,e.note].filter(Boolean).join(' · ');
+        if (description) {const note=document.createElement('small');note.textContent=description;li.append(note);}
         return li;
       }));
       empty.hidden=!!matches.length;
