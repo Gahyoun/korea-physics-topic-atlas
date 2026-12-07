@@ -1,5 +1,6 @@
 const dataBase=new URL('./stemm-data/galaxy/',import.meta.url);
 const colors=['#4c7eae','#9271ad','#3e967b','#a97173','#8b89ad','#5c9aa1','#ac8956','#6579b2','#789362','#b17d9d','#5c909b','#92915c'];
+const kindNames={all:'모든 유형',journal_conf:'저널·학술대회 함께',journal:'학술지',conference:'학술대회',other:'기타 출처',unknown:'출처 유형 미상'};
 const nf=new Intl.NumberFormat('ko-KR');
 const key=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 const number=n=>nf.format(n);
@@ -12,19 +13,168 @@ function el(tag,text,cl){
   const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cl)node.className=cl;return node;
 }
 export function createGalaxy(host){
-  host.innerHTML=`<div class="gy-filters"><label>논문·학교·학과 검색<input type="search" placeholder="논문 제목, 학교·학과명, OpenAlex ID"></label><label>인용 연구축<select><option>전체 연구축</option></select></label></div>
+  host.innerHTML=`<fieldset class="gy-scope"><legend>소속 범위</legend><div><button type="button" data-scope="all" aria-pressed="true">전체 STEMM</button><button type="button" data-scope="medicine" aria-pressed="false">의과대학</button></div></fieldset>
+    <p class="gy-universe"></p>
+    <div class="gy-filters"><label>출판물 유형<select aria-label="출판물 유형" data-kind></select></label><label>학교·캠퍼스<select aria-label="학교·캠퍼스" data-campus><option value="">전체 캠퍼스</option></select></label><label>학과<select aria-label="학과" data-unit><option value="">전체 학과</option></select></label><label>인용 연구축<select aria-label="인용 연구축" data-axis><option value="">전체 연구축</option></select></label><label class="gy-query">논문·학교·학과 검색<input type="search" placeholder="논문 제목, 학교·학과명, OpenAlex ID"></label></div>
     <div class="gy-board"><div class="gy-left"><div class="gy-bar"><strong class="gy-year"></strong><div class="gy-tools"><button type="button" data-tool="minus" aria-label="은하 축소">−</button><output>100%</output><button type="button" data-tool="plus" aria-label="은하 확대">+</button><button type="button" data-tool="reset">전체 맞춤</button><button type="button" data-tool="wide" aria-pressed="false">지도 크게</button></div></div>
-    <div class="gy-view"><canvas tabindex="0" aria-label="논문 인용 은하 지도"></canvas><div class="gy-tip" hidden></div><div class="gy-load" role="status" hidden></div></div>
+    <div class="gy-view"><canvas tabindex="0" aria-label="논문 인용 은하 지도"></canvas><div class="gy-tip" hidden></div><div class="gy-empty" hidden></div><div class="gy-load" role="status" hidden></div></div>
     <div class="gy-caption"><i></i> 논문 한 편 <span>색은 인용 연구축입니다. 확대하거나 점을 눌러 논문과 이웃을 확인하세요.</span></div></div>
     <aside><h2>선택한 논문</h2><div class="gy-detail"></div></aside></div>
     <section class="gy-results"><h2>논문 목록</h2><p class="gy-count" aria-live="polite"></p><div class="gy-list"></div><div class="gy-pager"><button type="button" data-page="prev">이전</button><span></span><button type="button" data-page="next">다음</button></div></section>`;
   const $=s=>host.querySelector(s);
-  const search=$('input'),axes=$('select'),canvas=$('canvas'),ctx=canvas.getContext('2d'),view=$('.gy-view');
+  const search=$('input'),axes=$('[data-axis]'),kind=$('[data-kind]'),campus=$('[data-campus]'),unit=$('[data-unit]'),canvas=$('canvas'),ctx=canvas.getContext('2d'),view=$('.gy-view');
   const detail=$('.gy-detail'),tip=$('.gy-tip'),loadMsg=$('.gy-load'),list=$('.gy-list');
   let data=null,titles=[],labels=new Map(),match=[],selected=null,visible=[],unitMatches=new Set(),page=0;
   let width=0,height=0,zoom=1,tx=0,ty=0,pending=0,token=0,pinch=null,drag=null;
-  let bins=new Map(),labelPoints=[],axisTotals=new Map();
+  let bins=new Map(),labelPoints=[];
+  let scope="all",type="all",scopeRows=[],sourceKinds=[],unitBook=[],primary=[],population=[];
+  let campusLabels=new Map(),schoolCatalog=null,unitSearch=[],primarySet=new Set();
+  const bibliography=new Map();
+  let medicalGraph=null;
+  const scopeButtons=[...host.querySelectorAll('[data-scope]')];
   const pointers=new Map();
+  const fire=(name,detail)=>host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));
+  for(const [id,name] of Object.entries(kindNames))kind.add(new Option(name,id));
+  for(const btn of scopeButtons)btn.onclick=()=>{if(scope!==btn.dataset.scope)fire('galaxyfilter',{scope:btn.dataset.scope,type});};
+  kind.onchange=()=>fire('galaxyfilter',{scope,type:kind.value});
+  const currentUnitIds=i=>scope==='medicine'?scopeRows[i]:data.papers[i][5];
+  function peersFor(i){
+    const neighbors=scope==='medicine'?(medicalGraph?.adjacency.get(i)||[]):(data.papers[i][6]||[]);
+    const peers=[];
+    for(const edge of neighbors)if(primarySet.has(edge[0])){
+      peers.push(edge);
+      if(peers.length===3)break;
+    }
+    return peers;
+  }
+  async function acquireMedicalGraph(sample,year,signal) {
+    if(medicalGraph?.year===year&&medicalGraph?.sample===sample)return medicalGraph;
+    try {
+      const network=await load('medicine-edges-'+sample+'-'+year+'.json',signal);
+      if(network.year!==year||network.sample!==sample||!Array.isArray(network.edges))throw Error('연도별 이웃 자료 불일치');
+      const adjacency=new Map();
+      for(const [a,b,w] of network.edges){
+        if(!adjacency.has(a))adjacency.set(a,[]);
+        if(!adjacency.has(b))adjacency.set(b,[]);
+        adjacency.get(a).push([b,w]);adjacency.get(b).push([a,w]);
+      }
+      for(const peers of adjacency.values())peers.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+      return {year,sample,adjacency};
+    }catch(error){
+      if(signal?.aborted)throw error;
+      return null;
+    }
+  }
+  function saveOptions(select,items,initial){
+    const prev=select.value,options=document.createDocumentFragment();options.append(new Option(initial,''));
+    for(const [value,text] of items)options.append(new Option(text,String(value)));
+    select.replaceChildren(options);select.value=items.some(([k])=>String(k)===prev)?prev:'';
+  }
+  function useControls(){
+    scopeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===scope)));
+    kind.value=type;
+  }
+  function rowsForScope(frame,scopes,catalog){
+    if(!scopes||scopes.year!==frame.year||!scopes.papers||!Array.isArray(scopes.units))throw Error('소속·출처 범위가 연도와 일치하지 않습니다.');
+    const allUnits=frame.units.slice(),frameUnit=new Map(allUnits.map(([code,,dept],i)=>[code+'\t'+dept,i]));
+    const schoolNames=new Map(catalog.map(s=>[s.code,s.yearNames.find(row=>row.year===frame.year)?.school||s.school]));
+    for(const [code,name] of frame.units)schoolNames.set(code,name);
+    const lookup=scopes.units.map(([code,dept])=>{
+      const tag=code+'\t'+dept;
+      if(!frameUnit.has(tag)){
+        frameUnit.set(tag,allUnits.length);
+        allUnits.push([code,schoolNames.get(code)||code,dept]);
+      }
+      return frameUnit.get(tag);
+    });
+    const medical=[],kinds=[];
+    for(const [wid] of frame.papers) {
+      const record=scopes.papers[wid];
+      if(!record||!['journal','conference','other','unknown'].includes(record[0]))throw Error('검증된 출처 유형 연결 누락');
+      const ids=record.slice(1).map(i=>lookup[i]);
+      if(ids.some(i=>i===undefined))throw Error('의과대학 소속을 연결할 수 없습니다.');
+      medical.push([...new Set(ids)]);kinds.push(record[0]);
+    }
+    return [medical,kinds,allUnits];
+  }
+  function loadCampusNames(frame){
+    const names=new Map(unitBook.map(([code,name])=>[code,name]));
+    const freq=new Map();
+    for(const name of names.values())freq.set(name,(freq.get(name)||0)+1);
+    const branches=new Map((schoolCatalog||[]).map(s=>[s.code,s.yearNames.find(row=>row.year===frame.year)?.branch]));
+    campusLabels=new Map([...names].map(([code,name])=>[code,freq.get(name)>1?[name,branches.get(code),code].filter(Boolean).join(' · '):name]));
+    unitSearch=unitBook.map(([code,name,dept])=>[key(name+' '+dept),key(campusLabels.get(code)+' '+dept)]);
+  }
+  function scopePopulation() {
+    useControls();population=[];
+    const campusCodes=new Set(),observedAxes=new Set();
+    for(const [i,p] of data.papers.entries()) {
+      const ids=currentUnitIds(i);
+      if(scope==='medicine'&&!ids.length)continue;
+      const paperKind=sourceKinds[i];
+      if(type==='journal_conf'){
+        if(paperKind!=='journal'&&paperKind!=='conference')continue;
+      }else if(type!=='all'&&paperKind!==type)continue;
+      population.push(i);if(p[1]>0)observedAxes.add(p[1]);
+      for(const j of ids)campusCodes.add(unitBook[j][0]);
+    }
+    const available=[...campusCodes].sort((a,b)=>campusLabels.get(a).localeCompare(campusLabels.get(b),'ko'));
+    saveOptions(campus,available.map(code=>[code,campusLabels.get(code)]),'전체 캠퍼스');
+    const label=scope==='medicine'?'전국 표본 중 해당 연도 공시와 저자 소속에서 의과대학·의학과·의예과·의학부 소속을 확인한 논문입니다. 세부 학과를 특정할 수 없는 의과대학 주소는 ‘단과대만 확인’으로 표시합니다.':'학부 공시에서 이공의약 소속 학과를 확인한 논문입니다.';
+    $('.gy-universe').textContent=label+' '+data.year+'년 '+kindNames[type]+' '+number(population.length)+'편 · '+number(campusCodes.size)+'개 캠퍼스. 지도 위치는 선택한 학술대회 포함 조건의 전국 인용망에서 계산했습니다.';
+    fire('galaxycounts',{papers:population.length,campuses:campusCodes.size,axes:observedAxes.size,year:data.year});
+    campusFilter();
+  }
+  function campusFilter(){
+    const names=new Set();
+    for(const i of population)for(const j of currentUnitIds(i)) {
+      const [code,,name]=unitBook[j];
+      if(!campus.value||campus.value===code)names.add(name);
+    }
+    saveOptions(unit,[...names].sort((a,b)=>a.localeCompare(b,'ko')).map(name=>[name,name]),'전체 학과');
+    departmentFilter();
+  }
+  function departmentFilter(){
+    const code=campus.value,dept=unit.value,axisCounts=new Map(),centers=new Map();
+    primary=population.filter(i=>!code&&!dept||currentUnitIds(i).some(j=>{
+      const u=unitBook[j];return (!code||u[0]===code)&&(!dept||u[2]===dept);
+    }));
+    primarySet=new Set(primary);
+    let plotted=0;
+    for(const i of primary){
+      const p=data.papers[i],axis=p[1];axisCounts.set(axis,(axisCounts.get(axis)||0)+1);
+      if(!drawable(p))continue;
+      plotted++;
+      if(axis<=0)continue;
+      if(!centers.has(axis))centers.set(axis,[0,0,0]);
+      const c=centers.get(axis);c[0]++;c[1]+=p[2];c[2]+=p[3];
+    }
+    labelPoints=[...centers].sort((a,b)=>b[1][0]-a[1][0]).map(([k,a])=>[k,a[1]/a[0],a[2]/a[0]]);
+    const ordered=[...axisCounts].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+    saveOptions(axes,ordered.map(([k,n])=>[k,(labels.get(k)||(k===0?'연구축 미배정':'연구축 '+k))+' · '+number(n)+'편']),'전체 연구축');
+    $('.gy-year').textContent=data.year+'년 · '+number(plotted)+'편 배치 / 전체 '+number(primary.length)+'편';
+    select(null);filter();
+  }
+  campus.onchange=campusFilter;unit.onchange=departmentFilter;
+  function loadBibliography(frame,wid,container,valid){
+    const shard=Number(wid.slice(-2))%16,file='bibliography/'+frame.year+'-'+shard+'.json';
+    if(!bibliography.has(file)){
+      const promise=load(file).catch(err=>{bibliography.delete(file);throw err;});
+      bibliography.set(file,promise);
+      if(bibliography.size>24)bibliography.delete(bibliography.keys().next().value);
+    }
+    container.textContent='서지정보 조회 중…';
+    bibliography.get(file).then(records=>{
+      if(!valid())return;
+      const [doi,source]=records[wid]||[];
+      container.replaceChildren(el('span',(source||'게재처 미확인')+' · '+kindNames[sourceKinds[selected]]));
+      let url;
+      try{url=doi&&new URL(doi);}catch{/* Missing or malformed DOI. */}
+      if(url&&url.protocol==='https:'&&/^(?:dx\.)?doi\.org$/i.test(url.hostname)){
+        const a=el('a',url.pathname.slice(1));a.href=url.href;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','DOI '+a.textContent);container.append(a);
+      }else container.append(el('span','DOI 미확인'));
+    }).catch(()=>{if(valid())container.textContent='서지정보를 불러오지 못했습니다.';});
+  }
   const drawable=p=>p[2]!==null && p[3]!==null;
   const color=k=>k<=0?'#9ba5b3':colors[Math.abs(k || 0)%colors.length];
   const screen=p=>[width/2+tx+(p[2]-.5)*side()*zoom,height/2+ty+(p[3]-.5)*side()*zoom];
@@ -43,12 +193,12 @@ export function createGalaxy(host){
       const cell=Math.floor(x/16)+','+Math.floor(y/16);
       if(!bins.has(cell))bins.set(cell,[]);bins.get(cell).push([i,x,y]);
     }
-    if(filtering)for(let i=0;i<data.papers.length;i++)if(!match[i])dot(i,true);
+    if(filtering)for(const i of primary)if(!match[i])dot(i,true);
     for(const i of visible)dot(i,false);
     ctx.globalAlpha=1;
     if(selected!==null && drawable(data.papers[selected])){
       const p=data.papers[selected],[x,y]=screen(p);
-      for(const [other] of p[6]||[]){
+      for(const [other] of peersFor(selected)){
         if(!data.papers[other]||!drawable(data.papers[other]))continue;
         const [a,b]=screen(data.papers[other]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle='#435d89ab';ctx.lineWidth=1.5;ctx.stroke();
         ctx.beginPath();ctx.arc(a,b,3,0,2*Math.PI);ctx.fillStyle='#4d668d';ctx.fill();
@@ -85,12 +235,26 @@ export function createGalaxy(host){
     if(i===null){detail.append(el('p','지도에서 점을 선택하거나 아래 목록에서 논문을 찾으세요.'));draw();return;}
     const p=data.papers[i],a=el('a',title(i));a.href='https://openalex.org/'+p[0];a.target='_blank';a.rel='noopener';
     detail.append(a,el('p',(labels.get(p[1])||'연구축 미배정')+' · '+data.year+'년'));
-    const schools=p[5].map(v=>data.units[v]).filter(Boolean).map(u=>u[1]+' – '+u[2]);
+    const source=el('div',undefined,'gy-source');
+    detail.append(source);
+    const frame=data,version=token;
+    loadBibliography(frame,p[0],source,()=>data===frame && version===token && selected===i && source.isConnected);
+    const schools=currentUnitIds(i).map(v=>unitBook[v]).filter(Boolean).map(u=>campusLabels.get(u[0])+' – '+u[2]);
     if(schools.length)detail.append(el('p',schools.join(' · '),'gy-aff'));
-    const peers=p[6]||[];
-    detail.append(el('h3','같은 해의 이웃 논문'));
+    const peers=peersFor(i);
+    detail.append(el('h3','같은 해의 이웃 논문'),el('p',scope==='medicine'?'의과대학 소속 논문 간에 관측한 같은 해의 연결 중 선택한 출판물 유형·캠퍼스·학과에서 가중치가 큰 이웃을 최대 3편 표시합니다.':'전국망에서 제공하는 같은 해 상위 이웃 최대 3편 중 현재 출판물 유형·캠퍼스·학과에 해당하는 논문입니다.','gy-peer-note'));
     if(!drawable(p))detail.append(el('p','좌표를 계산할 연결 근거가 부족합니다.'));
-    if(!peers.length)detail.append(el('p','이 연도에 표시할 직접 연결이 없습니다.'));
+    if(scope==='medicine'&&!medicalGraph){
+      const retry=el('button','의과대학 이웃 자료 다시 불러오기');retry.type='button';
+      retry.onclick=async()=>{
+        retry.disabled=true;
+        const net=await acquireMedicalGraph(frame.sample,frame.year);
+        if(data===frame&&selected===i&&scope==='medicine'&&token===version){
+          medicalGraph=net;select(i);
+        }
+      };
+      detail.append(el('p','의과대학 이웃 자료를 불러오지 못했습니다.'),retry);
+    }else if(!peers.length)detail.append(el('p','제공된 이웃 중 조건에 맞는 논문이 없습니다.'));
     for(const [j,w] of peers){const b=el('button',title(j)+' · '+Number(w).toFixed(2));b.type='button';b.onclick=()=>select(j,true);detail.append(b);}
     if(center && drawable(p)){zoom=Math.max(zoom,4);tx=-(p[2]-.5)*side()*zoom;ty=-(p[3]-.5)*side()*zoom;}
     draw();
@@ -101,16 +265,26 @@ export function createGalaxy(host){
       const b=el('button',title(i));b.type='button';b.onclick=()=>select(i,true);
       const row=el('div');row.append(b,el('small',labels.get(data.papers[i][1])||'연구축 미배정'));list.append(row);
     }
-    $('.gy-count').textContent=number(visible.length)+'편 · 좌표가 있는 논문 '+number(visible.reduce((v,i)=>v+Number(drawable(data.papers[i])),0))+'편';
+    const plotted=visible.reduce((v,i)=>v+Number(drawable(data.papers[i])),0);
+    $('.gy-count').textContent=number(visible.length)+'편 · 좌표가 있는 논문 '+number(plotted)+'편';
+    const empty=$('.gy-empty');
+    empty.hidden=plotted>0;
+    if(!plotted)empty.textContent=visible.length?'조건에 맞는 '+number(visible.length)+'편의 지도 좌표가 없습니다. 아래 논문 목록에서 확인할 수 있습니다.':'조건에 맞는 논문이 없습니다.';
     $('[data-page="prev"]').disabled=page===0;$('[data-page="next"]').disabled=end>=visible.length;
     $('.gy-pager span').textContent=visible.length?(start+1)+'–'+end:'검색 결과 없음';
   }
   function filter(){
     if(!data)return;
     page=0;const q=key(search.value),axis=axes.value;
-    unitMatches=new Set(data.units.flatMap((u,i)=>key(u.slice(1).join(' ')).includes(q)?[i]:[]));
-    match=data.papers.map((p,i)=>(!axis||String(p[1])===axis)&&(!q||key(p[0]).includes(q)||key(title(i)).includes(q)||p[5].some(k=>unitMatches.has(k))));
-    visible=[];match.forEach((ok,i)=>{if(ok)visible.push(i);});
+    unitMatches=new Set(unitSearch.flatMap((names,i)=>names.some(n=>n.includes(q))?[i]:[]));
+    match=new Uint8Array(data.papers.length);
+    visible=[];
+    for(const i of primary){
+      const p=data.papers[i];
+      if((!axis||String(p[1])===axis)&&(!q||key(p[0]).includes(q)||key(title(i)).includes(q)||currentUnitIds(i).some(j=>unitMatches.has(j)))){
+        visible.push(i);match[i]=1;
+      }
+    }
     if(selected!==null&&!match[selected])select(null);
     renderList();draw();
   }
@@ -165,28 +339,29 @@ export function createGalaxy(host){
   return {
     setLoading(){message('인용 은하 지도를 불러오는 중입니다.');},
     setError(txt){message(txt);},
-    async update({manifest,sample,year,signal}){
-      const seq=++token, selectedAxis=axes.value;
-      const frame=await load(sample+'-'+year+'.json',signal);
-      const chunks=await Promise.all(frame.titleChunks.map(c=>load(c.file,signal)));
-      if(seq!==token||signal.aborted)return;
-      data=frame;titles=Array(data.papers.length);
-      frame.titleChunks.forEach((c,i)=>{if(chunks[i].length!==c.end-c.start)throw Error('제목 수 불일치');chunks[i].forEach((s,j)=>titles[c.start+j]=s);});
-      const m=manifest.models['m1-'+sample];labels=new Map(m.axes.map(a=>[a.id,a.label]));
-      axisTotals=new Map();
-      for(const p of data.papers){
-        if(!drawable(p)||p[1]<=0)continue;
-        if(!axisTotals.has(p[1]))axisTotals.set(p[1],[0,0,0]);
-        const a=axisTotals.get(p[1]);a[0]++;a[1]+=p[2];a[2]+=p[3];
+    async update({manifest,sample,year,scope:nextScope='all',type:nextType='all',signal}){
+      const seq=++token;
+      scope=nextScope==='medicine'?'medicine':'all';
+      type=Object.hasOwn(kindNames,nextType)?nextType:'all';useControls();
+      const medicalTask=scope==='medicine'?acquireMedicalGraph(sample,year,signal):null;
+      if(data&&data.year===year&&data.sample===sample){
+        const net=await medicalTask;
+        if(seq!==token||signal?.aborted)return;
+        if(scope==='medicine')medicalGraph=net;
+        loadMsg.hidden=true;reset();scopePopulation();return;
       }
-      const ordered=[...axisTotals.entries()].sort((a,b)=>b[1][0]-a[1][0]);
-      labelPoints=ordered.map(([k,a])=>[k,a[1]/a[0],a[2]/a[0]]);
-      axes.replaceChildren(new Option('전체 연구축',''));
-      for(const [k,a] of ordered)axes.add(new Option((labels.get(k)||k)+' · '+number(a[0])+'편',k));
-      if(data.unassigned)axes.add(new Option('연구축 미배정','0'));
-      axes.value=[...axes.options].some(o=>o.value===selectedAxis)?selectedAxis:'';
-      $('.gy-year').textContent=year+'년 · '+number(data.plotted)+'편 배치 / 전체 '+number(data.total)+'편';
-      loadMsg.hidden=true;reset();select(null);filter();resize();
+      const [frame,scopes,catalog,net]=await Promise.all([
+        load(sample+'-'+year+'.json',signal),load('scopes-'+year+'.json',signal),
+        schoolCatalog||load('../schools.json',signal),medicalTask
+      ]);
+      const chunks=await Promise.all(frame.titleChunks.map(c=>load(c.file,signal)));
+      if(seq!==token||signal?.aborted)return;
+      const [medical,kinds,allUnits]=rowsForScope(frame,scopes,catalog);
+      const nextTitles=Array(frame.papers.length);
+      frame.titleChunks.forEach((c,i)=>{if(chunks[i].length!==c.end-c.start)throw Error('제목 수 불일치');chunks[i].forEach((s,j)=>nextTitles[c.start+j]=s);});
+      medicalGraph=net;data=frame;titles=nextTitles;scopeRows=medical;sourceKinds=kinds;unitBook=allUnits;schoolCatalog=catalog;
+      const m=manifest.models['m1-'+sample];labels=new Map(m.axes.map(a=>[a.id,a.label]));loadCampusNames(data);
+      loadMsg.hidden=true;reset();scopePopulation();resize();
     }
   };
 }

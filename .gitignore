@@ -76,3 +76,11 @@
 !/docs/citation-waves/stemm-data/landscapes/*.json
 !/docs/citation-waves/stemm-data/galaxy/
 !/docs/citation-waves/stemm-data/galaxy/*.json
+!/code/export_medical_scope.py
+!/docs/citation-waves/galaxy/medicine/
+!/docs/citation-waves/galaxy/medicine/index.html
+!/docs/citation-waves/stemm-data/galaxy/bibliography/
+!/docs/citation-waves/stemm-data/galaxy/bibliography/*.json
+!/code/export_galaxy_bibliography.py
+!/code/export_medical_edges.py
+!/code/collect_missing_venues.py

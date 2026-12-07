@@ -30,8 +30,9 @@ export function springLayout(graph, previous, redraw) {
     const heat=Math.min(1,remaining/38);
     for (const n of nodes) {
       const g=groupById.get(n.community);
-      n.vx+=((g?.anchorX??n.homeX)-n.x)*(g?.0035:.015)*heat;
-      n.vy+=((g?.anchorY??n.homeY)-n.y)*(g?.0035:.015)*heat;
+      const restoringForce=(g ? 0.0035 : 0.015)*heat;
+      n.vx+=((g?.anchorX??n.homeX)-n.x)*restoringForce;
+      n.vy+=((g?.anchorY??n.homeY)-n.y)*restoringForce;
     }
     for (const [i,j,w] of edges) {
       const a=nodes[i],b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.max(.01,Math.hypot(dx,dy));

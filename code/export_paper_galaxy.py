@@ -108,7 +108,7 @@ def layout(graph, fine):
     return coords, placed, main, len(active)
 
 
-def affiliations(base, year, roster, links):
+def affiliations(year, roster, links):
     current = roster[roster.year == year].sort_values(["school_code", "dept", "unit"])
     u = current.drop_duplicates(["school_code", "school", "dept"]).reset_index(
         drop=True
@@ -163,7 +163,7 @@ def export(base, out, sample):
             and int((labels[source] > 0).sum()) == ref["assigned"]
         )
         nearby = graph[source, :][:, source].tocsr()
-        units_year, by_work = affiliations(base, year, units, links)
+        units_year, by_work = affiliations(year, units, links)
         papers = []
         for local, i in enumerate(source):
             lo, hi = nearby.indptr[local : local + 2]

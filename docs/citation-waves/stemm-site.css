@@ -56,3 +56,11 @@ h1{margin:0;line-height:1.18;letter-spacing:-.045em;font-size:clamp(30px,3vw,44p
 .atlas-timeline button:disabled{opacity:.45}
 @media(max-width:900px){.atlas-header>.atlas-wrap{align-items:start;flex-direction:column;gap:0;padding-top:8px}.atlas-header nav{max-width:100%;overflow-x:auto;gap:16px}.atlas-header nav a{flex-shrink:0}}
 @media(max-width:550px){.atlas-timeline{gap:6px}.atlas-timeline label{font-size:12px}}
+.atlas-related{margin:-7px 0 14px;color:var(--muted);font-size:14px}
+#med-annual{margin-top:22px;padding:12px 14px;border:1px solid var(--rule);border-radius:7px;overflow:auto}
+#med-annual summary{font-weight:bold;cursor:pointer}#med-annual p{font-size:14px;color:var(--muted)}
+#med-annual table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#med-annual caption{font-weight:700;text-align:left;margin-bottom:6px}
+#med-annual th,#med-annual td{text-align:right;padding:5px 8px;border-block-end:1px solid var(--rule)}
+#med-annual th:first-child{text-align:left}#med-annual button{border:0;background:transparent;color:var(--indigo);text-decoration:underline;cursor:pointer}
+.med-year-current{background:#eff2f9}
