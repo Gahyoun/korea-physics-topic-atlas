@@ -9,11 +9,11 @@
 .sp-item::-webkit-details-marker{display:none}.sp-item:hover,.sp-list details[open]>.sp-item{background:#f5f7fb}
 .sp-item small,.sp-item strong{display:block}.sp-item small{font-size:.82rem;color:var(--muted)}
 .sp-value{text-align:right}.sp-item[open] .sp-chevron,.sp-list details[open] .sp-chevron{transform:rotate(180deg)}
-.sp-spark{width:100%;height:43px}.sp-line{stroke:var(--sp-axis,#4566a0);stroke-width:2;fill:none}.sp-point{fill:var(--sp-axis,#4566a0)}
+.sp-chart{display:grid;min-width:0;gap:2px}.sp-chart small{font-variant-numeric:tabular-nums}.sp-spark{display:block;width:100%;height:76px}.sp-area{fill:var(--sp-axis,#4566a0);opacity:.1}.sp-line{stroke:var(--sp-axis,#4566a0);stroke-width:2;fill:none}.sp-point{fill:var(--sp-axis,#4566a0)}
 .sp-shade{fill:var(--sp-axis,#4566a0);opacity:.13}.sp-base{fill:none;stroke:#b5c0d0}
 .sp-detail{padding:0 8px 12px}.sp-scroll{overflow:auto}.sp-scroll table{border-collapse:collapse;min-width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
 .sp-scroll th,.sp-scroll td{text-align:right;border-bottom:1px solid var(--rule);padding:6px;white-space:nowrap}
 .sp-scroll th:first-child{text-align:left}.sp-scroll thead{background:#f4f6fa}
 .sp-pager{display:flex;justify-content:center;gap:16px;align-items:center;padding:13px}.sp-view>details{margin-top:18px}
 .sp-view>details summary{cursor:pointer;font-weight:700}.sp-view [hidden]{display:none!important}
-@media(max-width:670px){.sp-item{grid-template-columns:minmax(0,1fr) auto 13px;gap:6px 10px}.sp-name{grid-column:1/3}.sp-chevron{grid-column:3;grid-row:1}.sp-spark{grid-column:1;grid-row:2}.sp-time{grid-column:2;grid-row:2}.sp-value{grid-column:2;grid-row:3}.sp-controls label{flex:1 1 135px}.sp-controls select,.sp-controls input{width:100%}}
+@media(max-width:670px){.sp-item{grid-template-columns:minmax(0,1fr) auto 13px;gap:6px 10px}.sp-name{grid-column:1/3}.sp-chevron{grid-column:3;grid-row:1}.sp-chart{grid-column:1;grid-row:2}.sp-time{grid-column:2;grid-row:2}.sp-value{grid-column:2;grid-row:3}.sp-controls label{flex:1 1 135px}.sp-controls select,.sp-controls input{width:100%}}
