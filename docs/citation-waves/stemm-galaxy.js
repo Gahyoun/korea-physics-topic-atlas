@@ -1,6 +1,6 @@
 import {hasField,fieldLabel,matchingUnits,includesMedicalCollege,stemMajors} from './stemm-fields.js';
 import {enableMapFullscreen} from "./stemm-fullscreen.js";
-import {axisColor} from "./stemm-palette.js";
+import {axisColor,colorSwatch,unassignedColor} from "./stemm-palette.js";
 const dataBase=new URL('./stemm-data/galaxy/',import.meta.url);
 const kindNames={all:'모든 유형',journal_conf:'저널·학술대회 함께',journal:'학술지',conference:'학술대회',other:'기타 출처',unknown:'출처 유형 미상'};
 const nf=new Intl.NumberFormat('ko-KR');
@@ -247,7 +247,7 @@ export function createGalaxy(host){
     }).catch(()=>{if(valid())container.textContent='서지정보를 불러오지 못했습니다.';});
   }
   const drawable=p=>p[2]!==null && p[3]!==null;
-  const color = k => axisColors.get(k) || '#87919E';
+  const color = k => axisColors.get(k) || unassignedColor;
   const screen=p=>[width/2+tx+(p[2]-.5)*side()*zoom,height/2+ty+(p[3]-.5)*side()*zoom];
   const side=()=>Math.max(5,Math.min(width-22,height-22));
   function paint(){
@@ -272,9 +272,9 @@ export function createGalaxy(host){
       for(const [other] of peersFor(selected)){
         if(!data.papers[other]||!drawable(data.papers[other]))continue;
         const [a,b]=screen(data.papers[other]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle='#435d89ab';ctx.lineWidth=1.5;ctx.stroke();
-        ctx.beginPath();ctx.arc(a,b,3,0,2*Math.PI);ctx.fillStyle='#4d668d';ctx.fill();
+        ctx.beginPath();ctx.arc(a,b,3,0,2*Math.PI);ctx.fillStyle=color(data.papers[other][1]);ctx.fill();
       }
-      ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI);ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#344a75';ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,6,0,2*Math.PI);ctx.fillStyle=color(p[1]);ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(x,y,8,0,2*Math.PI);ctx.strokeStyle='#344a75';ctx.lineWidth=1;ctx.stroke();
     } else if(!filtering){
       const occupied=[];ctx.font='bold 12px PretendardGOV, sans-serif';
       for(const [axis,x,y] of labelPoints){
@@ -305,7 +305,7 @@ export function createGalaxy(host){
     selected=i;detail.replaceChildren();tip.hidden=true;
     if(i===null){detail.append(el('p','지도에서 점을 선택하거나 아래 목록에서 논문을 찾으세요.'));draw();return;}
     const p=data.papers[i],a=el('a',title(i));a.href='https://openalex.org/'+p[0];a.target='_blank';a.rel='noopener';
-    detail.append(a,el('p',(labels.get(p[1])||'연구축 미배정')+' · '+data.year+'년'));
+    const badge=axisBadge(p[1],'p');badge.append(' · '+data.year+'년');detail.append(a,badge);
     const source=el('div',undefined,'gy-source');
     detail.append(source);
     const frame=data,version=token;
@@ -330,11 +330,16 @@ export function createGalaxy(host){
     if(center && drawable(p)){zoom=Math.max(zoom,4);tx=-(p[2]-.5)*side()*zoom;ty=-(p[3]-.5)*side()*zoom;}
     draw();
   }
+  function axisBadge(id,tag){
+    const badge=el(tag),shade=color(id);badge.title=shade;
+    badge.append(colorSwatch(shade),id?'축 '+id+' · '+labels.get(id):'연구축 미배정');
+    return badge;
+  }
   function renderList(){
     list.replaceChildren();const start=page*12,end=Math.min(visible.length,start+12);
     for(const i of visible.slice(start,end)){
       const b=el('button',title(i));b.type='button';b.onclick=()=>select(i,true);
-      const row=el('div');row.append(b,el('small',labels.get(data.papers[i][1])||'연구축 미배정'));list.append(row);
+      const row=el('div');row.append(b,axisBadge(data.papers[i][1],'small'));list.append(row);
     }
     const plotted=visible.reduce((v,i)=>v+Number(drawable(data.papers[i])),0);
     $('.gy-count').textContent=number(visible.length)+'편 · 좌표가 있는 논문 '+number(plotted)+'편';
@@ -456,7 +461,7 @@ export function createGalaxy(host){
       axisMethod=method;
       const caption=method==='m2'?'키워드 연구축':'인용 연구축';
       axes.parentElement.firstChild.textContent=caption;axes.setAttribute('aria-label',caption);
-      const m=manifest.models[method+'-'+sample];labels=new Map(m.axes.map(a=>[a.id,a.label]));axisColors=new Map(m.axes.map(a=>[a.id,axisColor(a.id,a.label)]));loadCampusNames(data);
+      const m=manifest.models[method+'-'+sample];labels=new Map(m.axes.map(a=>[a.id,a.label]));axisColors=new Map(m.axes.map(a=>[a.id,axisColor(method,sample,a.id)]));loadCampusNames(data);
       loadMsg.hidden=true;reset();scopePopulation();resize();
       if(scrollToPapers){scrollToPapers=false;requestAnimationFrame(()=>$('.gy-results').scrollIntoView());}
     }

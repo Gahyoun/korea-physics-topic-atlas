@@ -1,4 +1,4 @@
-import {createHeatmap} from './heatmap.js';
+import {createHeatmap, clusterBadge} from './heatmap.js';
 
 const field = id => document.getElementById(id);
 const count = new Intl.NumberFormat('ko-KR');
@@ -75,7 +75,7 @@ function drawUnits() {
   });
   table('units', ['교실·진료과', '논문 수', '0–100%', '관측 확률', '무작위 대조', '차이 (%p)', '최다 군집 (편)'],
     units.map(item => [item.name, number(item.n), probabilityPlot(item.observed, item.expected), number(item.observed, '%'), number(item.expected, '%'),
-      number(delta(item)), item.peakCluster == null ? missing : item.peakCluster + ' (' + number(item.peakCount) + ')']),
+      number(delta(item)), item.peakCluster == null ? missing : clusterBadge(version, item.peakCluster, ' (' + number(item.peakCount) + ')')]),
     version.label + ' · ' + count.format(units.length) + '개 교실·진료과');
 }
 
@@ -97,7 +97,7 @@ function drawVersion() {
     const note = document.createDocumentFragment();
     note.append(element('span', group.specialties.map(s => s.name + ' ' + number(s.count) + '편').join(' · ') || missing));
     if (group.topics?.length) note.append(element('small', '주요 토픽 · ' + group.topics.map(t => t.name).join(' / ')));
-    return [String(group.cluster), number(group.size), number(group.labeled), note];
+    return [clusterBadge(version, group.cluster), number(group.size), number(group.labeled), note];
   });
   const groupHeaders = ['인용 군집', '전체 (편)', '교실 확인 (편)', '교실·진료과와 주요 토픽'];
   table('examples', groupHeaders, items.slice(0, 5), version.label + ' · 논문 수가 많은 군집',

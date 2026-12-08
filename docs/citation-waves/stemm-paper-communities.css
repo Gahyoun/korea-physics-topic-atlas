@@ -8,6 +8,8 @@
 .pc-jump{padding:3px 0 13px;border-bottom:1px solid var(--rule)}
 .pc-files span,.pc-note,.pc-chart p{color:var(--muted);font-size:14px}
 .pc-scroll{max-width:100%;overflow-x:auto;margin:12px 0}
+.pc-cluster-list .pc-scroll{max-height:24rem;overflow:auto}
+.pc-cluster-list thead{position:sticky;top:0}
 .pc-scroll:focus-visible,summary:focus-visible{outline:3px solid #526db2;outline-offset:2px}
 .pc table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
 .pc caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

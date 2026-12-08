@@ -90,3 +90,5 @@ h1{margin:0;line-height:1.18;letter-spacing:-.045em;font-size:clamp(30px,3vw,44p
 .atlas-field-picker button{min-height:42px;border:1px solid #9daac0;border-radius:6px;background:white;color:var(--ink);padding:5px 12px;cursor:pointer}
 .atlas-field-picker button:disabled{color:#687588;cursor:default}
 @media(max-width:600px){.atlas-field-picker{width:100%}.atlas-field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-field-picker label{min-width:0}}
+
+.atlas-cluster-swatch{display:inline-block;vertical-align:baseline;width:.72em;height:.72em;margin-inline-end:.42em;border-radius:50%;box-shadow:inset 0 0 0 1px #16273f33;flex:none}

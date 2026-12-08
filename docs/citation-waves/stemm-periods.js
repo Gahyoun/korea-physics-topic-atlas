@@ -119,7 +119,7 @@ export function createPeriods(root){
       const delta=el("span",null,"sp-value");delta.append(el("small",windowLabel(w.end)+" 누적 초과"),el("strong","+"+num(w.excess)+"편"),el("small","연평균 +"+num(w.excess/3)+"편 · BY q "+prob(w.q)));
       if(w.prior===0)delta.append(el("small","직전 3년 해당 축 0편"));
       const series=sparkline(years,a.annual,a.windows,maximum);
-      series.style.setProperty('--sp-axis',axisColor(a.axis,a.axisLabel));
+      series.style.setProperty('--sp-axis',axisColor(data.method,data.sample,a.axis));
       item.append(name,series,time,delta,el("span","⌄","sp-chevron"));details.append(item);
       function addDetail(){
         if(details.childElementCount>1)return;

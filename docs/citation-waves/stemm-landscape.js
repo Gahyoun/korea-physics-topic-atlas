@@ -1,5 +1,6 @@
 import {enableMapFullscreen} from "./stemm-fullscreen.js";
-import {categoryColors as distinctColors} from "./stemm-palette.js";
+import {clusterColor} from "./stemm-palette.js";
+import landscapeColors from "./stemm-data/cluster-colors/landscape.js";
 // The full cosine matrix includes pairs omitted by mutual-nearest-neighbor thresholding.
 import {createCurriculumComparison} from './stemm-curriculum-comparison.js';
 const fmt = new Intl.NumberFormat("ko-KR");
@@ -7,7 +8,6 @@ const dec = x => Number.isFinite(x) ? x.toFixed(3) : "—";
 const gammaText = x => Number(x).toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:2});
 const label = n => n.school + " – " + n.dept + (n.branch && n.branch !== "본교" ? " (" + n.branch + ")" : "")+(n.schoolOrigin?" ("+n.schoolOrigin+")":"");
 const searchable = v => String(v ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\s/g, "");
-const groupColor = (id, ix) => id < 0 ? "#acb4bf" : distinctColors[ix % distinctColors.length];
 const heatStops = [[252,253,255],[207,231,246],[125,183,217],[76,106,171],[76,47,130]];
 const ramp = Array.from({length:256},(_,k) => {
   const t = k * 4 / 255, i = Math.min(3, Math.floor(t));
@@ -94,7 +94,7 @@ function makeGroups(part,nodes) {
   return groups;
 }
 const groupOrder = (a,b) => (a.id<0)-(b.id<0)||b.ids.length-a.ids.length||a.id-b.id;
-function preparePartitions(stable,nodes,keepOrder=false) {
+function preparePartitions(stable,nodes,scope,keepOrder=false) {
   const ordered=[...stable];if(!keepOrder)ordered.sort((a,b)=>a.gamma-b.gamma);
   const parts=ordered.map(p=>({...p,groups:makeGroups(p,nodes)}));
   parts.forEach((p,t)=>{
@@ -105,8 +105,9 @@ function preparePartitions(stable,nodes,keepOrder=false) {
       p.order.sort((a,b)=>(a.id<0)-(b.id<0)||centroids.get(a.id)-centroids.get(b.id)||groupOrder(a,b));
     }
     let count=0;
+    const strip=landscapeColors[scope+"/"+p.gamma];
     for(const [i,g] of p.order.entries()){
-      g.center=count+g.ids.length/2;count+=g.ids.length;g.ordinal=i;g.color=groupColor(g.id,i);
+      g.center=count+g.ids.length/2;count+=g.ids.length;g.ordinal=i;g.color=p.displayOrigin?"#909bad":clusterColor(strip,g.id);
     }
   });
   return parts;
@@ -461,13 +462,16 @@ export function createLandscape(root) {
   }
   u.prev.onclick=()=>{page--;flowTable();};u.next.onclick=()=>{page++;flowTable();};
   u.flowPair.onchange=()=>{page=0;flowTable();};
+  function partitions(records,nodes,keepOrder=false){
+    const scope=result.scope+"/"+[frame.method,frame.sample,frame.year].join("-");
+    return preparePartitions(records,nodes,scope,keepOrder);
+  }
   function renderFlow(){
     members.hide();
     const mode=refSelect.value;
     const source=mode==="optimum"?optimalParts:mode==="paper"?paperParts:mode==="reference"?referenceParts:stableParts;
     const originLabel=result.fieldName?"선택 계열 전체":result.scope==="stem"?"이공계열 전체":"이공의약계열 전체";
-    const origin=preparePartitions([{gamma:0,displayOrigin:true,originLabel,membership:Array(frame.nodes.length).fill(0)}],frame.nodes)[0];
-    origin.order[0].color="#909bad";
+    const origin=partitions([{gamma:0,displayOrigin:true,originLabel,membership:Array(frame.nodes.length).fill(0)}],frame.nodes)[0];
     flowParts=[origin,...source.filter(p=>p.gamma>0)];
     const actual=stableParts.find(p=>p.gamma===0);
     const positive=flowParts.slice(1);
@@ -569,16 +573,16 @@ export function createLandscape(root) {
     const axes=payload.manifest?.models?.[frame.method+"-"+frame.sample]?.axes||[];
     axisNames=new Map(axes.map(a=>[a.id,a.label]));
     matrix=buildMatrix(original);
-    stableParts=preparePartitions(result.stable,original);
-    referenceParts=preparePartitions(result.reference||[],original);
-    paperParts=preparePartitions(result.paperReference||[],original);
+    stableParts=partitions(result.stable,original);
+    referenceParts=partitions(result.reference||[],original);
+    paperParts=partitions(result.paperReference||[],original);
     const byGamma=new Map([...paperParts,...referenceParts,...stableParts].map(p=>[p.gamma,p]));
     const candidates=(result.candidateIndices||[]).filter(i=>result.gammas[i]>0&&Number.isFinite(result.omega[i]))
       .sort((i,j)=>result.omega[i]-result.omega[j]||result.gammas[i]-result.gammas[j]);
     const baseline=result.reference?.find(p=>p.gamma===1);
     const i=candidates[0],targetGamma=i===undefined?null:result.gammas[i];
     const optimalRecord=result.optimal?.gamma===targetGamma?result.optimal:byGamma.get(targetGamma);
-    optimalParts=preparePartitions([baseline,...(optimalRecord&&targetGamma!==1?[optimalRecord]:[])].filter(Boolean),original,true);
+    optimalParts=partitions([baseline,...(optimalRecord&&targetGamma!==1?[optimalRecord]:[])].filter(Boolean),original,true);
     if(optimalRecord)byGamma.set(targetGamma,optimalParts.at(-1));
     const fold=p=>p.groups.size-(p.groups.has(-1)?1:0);
     const baselineText=baseline?"기준 γ = 1.0은 "+fold(optimalParts[0])+"개 군집, Ω "+dec(baseline.omega)+"입니다. ":"";

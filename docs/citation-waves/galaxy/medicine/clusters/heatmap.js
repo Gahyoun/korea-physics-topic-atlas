@@ -1,4 +1,6 @@
 import {enableMapFullscreen} from "../../../stemm-fullscreen.js";
+import {clusterColor, colorSwatch} from "../../../stemm-palette.js";
+import medicineColors from "../../../stemm-data/cluster-colors/medicine.js";
 const byId = id => document.getElementById(id);
 const nformat = new Intl.NumberFormat('ko-KR');
 const windowSize = 8;
@@ -14,10 +16,18 @@ function colorFor(count, maximum) {
   return {fill: 'rgb(' + rgb.join(',') + ')', text: luminance > .179 ? '#101728' : '#fff'};
 }
 
+export function clusterBadge(version, id, suffix = '') {
+  const badge = document.createElement('span');
+  const shade = clusterColor(medicineColors[version.id], Number(id.slice(1)));
+  badge.title = shade.toUpperCase();
+  badge.append(colorSwatch(shade), id + suffix);
+  return badge;
+}
+
 function labelCell(row, text, scope) {
   const th = document.createElement('th');
   th.scope = scope;
-  th.textContent = text;
+  th.append(text);
   row.append(th);
 }
 
@@ -43,7 +53,7 @@ export function createHeatmap(versions, drawTable) {
     tbl.createCaption().textContent = caption;
     const head = tbl.createTHead().insertRow();
     labelCell(head, '교실·진료과', 'col');
-    shown.forEach(name => labelCell(head, name, 'col'));
+    shown.forEach(name => labelCell(head, clusterBadge(version, name), 'col'));
     const body = tbl.createTBody();
     const allButtons = [];
     let selected;

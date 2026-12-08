@@ -15,4 +15,6 @@
 - [연도별 논문 군집과 연구축 검증](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/paper-communities/)에서 1990–2025년의 γ=1, 연도별 안정 후보, 인용 동일가중 비교판 및 논문별 배정표를 조회한다.
 - [자료와 방법](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/methods/)에서 소속 연결, 연구축 분류, 군집 해상도 판정과 좌표 계산을 설명한다. [참고문헌](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/methods/#references)에서 인용한 방법과 적용 이유를 읽고 본문의 해당 수식으로 돌아갈 수 있다. 이전 [물리학계열 분석](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/physics.html)도 열 수 있다.
 
+학과 커뮤니티와 논문 군집의 화면 색상은 공개 분할 자료에서 `python3 code/build_cluster_colors.py`로 재생성한다. [군집 번호·HEX 대응표](docs/citation-waves/stemm-data/cluster-colors/cluster-colors.csv.gz)
+
 정적 사이트는 `docs/`에서 배포한다. 익명화된 학과 집계는 `code/export_stemm_atlas.py`, 논문 좌표는 `code/export_paper_galaxy.py`, 공개 연도 네트워크의 해상도 재분석은 `code/community_landscape.py`로 재생성한다. 페이지 템플릿은 `code/build_stemm_pages.py`에 있다. 은하 지도에는 공개 논문 제목·OpenAlex 논문 식별자·학과를 담았다.

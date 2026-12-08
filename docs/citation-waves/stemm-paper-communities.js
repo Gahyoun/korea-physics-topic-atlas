@@ -1,3 +1,5 @@
+import {clusterColor} from './stemm-palette.js';
+import annualColors from './stemm-data/cluster-colors/annual.js';
 const at = id => document.getElementById(id);
 const years = Array.from({length:36}, (_,i) => 1990+i);
 const methods = {m1:'인용 기반', m2:'제목·초록 키워드 기반'};
@@ -69,6 +71,25 @@ function timeChart(rows) {
     <div class="pc-chart-scroll"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="연도별 군집 수. 모든 연도의 수치는 아래 표에서 확인할 수 있습니다.">${grid}<line class="pc-now" x1="${x(state.year)}" x2="${x(state.year)}" y1="${yTop-4}" y2="${yBase}"/><path class="pc-base-line" d="${base}"/>${marks}${ticks}${yearActions}</svg></div>
     <p>보라색 점은 안정점 선택 기준을 충족한 해에 표시한다. 곡선의 연도를 선택하면 해당 연도의 표를 볼 수 있다.</p></figure>`;
 }
+function showClusterLegend(details, record) {
+  const select = details.querySelector('select');
+  const list = details.querySelector('.pc-cluster-list');
+  const frame = [record.method, record.sample, record.year].join('-');
+  function draw() {
+    if (!details.open) return;
+    const [strip, counts] = annualColors[frame + '/' + select.value];
+    const entries = counts.flatMap((count, id) => {
+      if (!count) return [];
+      const shade = clusterColor(strip, id);
+      return [row(`<i class="atlas-cluster-swatch" style="background-color:${shade}" aria-hidden="true"></i>군집 ${id}`, [number(count), shade.toUpperCase()])];
+    });
+    list.innerHTML = entries.length
+      ? table(record.year + '년 ' + select.selectedOptions[0].text + ' · 군집 ' + number(entries.length) + '개', ['군집 번호', '배정 논문 (편)', '화면 색상 (HEX)'], entries.join(''))
+      : '<p>이 분할에서 배정 기준을 충족한 군집은 0개입니다.</p>';
+  }
+  details.ontoggle = draw;
+  select.onchange = draw;
+}
 function renderAnnual() {
   const target=at('pc-annual');
   const rows=annual.rows.filter(r=>r.method===state.method&&r.sample===state.sample).sort((a,b)=>a.year-b.year);
@@ -99,9 +120,13 @@ function renderAnnual() {
   target.innerHTML=`${yearSummary}${timeChart(rows)}<h3>${r.year}년 기준 분할과 안정점</h3><p>${overview} ${summary}${small}</p>
     ${table(`${r.year}년 기준 분할과 비교`,['분할','논문 군집 (개)','배정 논문 (전체 대비)','기준과 공통 배정 (편)','기준과 ARI'],assignments)}
     <p class="pc-files"><a href="${csv(r.method,r.sample,r.year)}" download>${r.year}년 논문별 배정 CSV.gz ↓</a> <span>0은 미배정, 선택값의 빈칸은 안정점 부재를 뜻한다.</span></p>
+    <details class="pc-clusters"><summary>${r.year}년 논문 군집별 색상과 편수</summary>
+      <label>분할 <select aria-label="논문 군집 분할"><option value="baseline">기준 γ=1</option>${r.selected?`<option value="selected">선택 γ=${number(r.gamma,2)}</option>`:''}${r.equal?'<option value="equal">균등 인용 가중치 · γ=1</option>':''}</select></label>
+      <div class="pc-cluster-list"></div><a href="../stemm-data/cluster-colors/cluster-colors.csv.gz" download>전체 군집 색상표 CSV.gz ↓</a></details>
     <details><summary>${r.year}년 해상도별 불일치도 Ω · ${number(annual.runs)}회 반복</summary>${omega}</details>
     ${weighting}
     <details><summary>전체 ${rows.length}개 연도 수치와 논문별 배정 파일</summary>${full}</details>`;
+  showClusterLegend(target.querySelector('.pc-clusters'),r);
   target.setAttribute('aria-busy','false');
 }
 function renderFixed() {

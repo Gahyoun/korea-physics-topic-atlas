@@ -120,3 +120,7 @@
 !/code/method_references.py
 !/code/method-references.json
 !/code/export_wave_fields.py
+!/code/build_cluster_colors.py
+!/docs/citation-waves/stemm-data/cluster-colors/
+!/docs/citation-waves/stemm-data/cluster-colors/*.js
+!/docs/citation-waves/stemm-data/cluster-colors/cluster-colors.csv.gz

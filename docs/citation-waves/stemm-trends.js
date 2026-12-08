@@ -73,10 +73,6 @@ function publicSchoolNames(school, year) {
   return [entry.school,entry.schoolEn,entry.branch].filter(Boolean).join(" · ");
 }
 
-function colorFor(axis) {
-  return axisColor(axis.id, axis.label);
-}
-
 function niceCeiling(max) {
   if (!(max > 0)) return 1;
   const unit = 10 ** Math.floor(Math.log10(max));
@@ -515,7 +511,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     const fragment=document.createDocumentFragment();
     if(!visible.length) fragment.append(element("div","st-empty","일치하는 연구축이 없습니다."));
     for(const {axis,counts,points,current,delta} of visible) {
-      const id=String(axis.id),color=colorFor(axis);
+      const id=String(axis.id),color=axisColor(method,sample,axis.id);
       const details=element("details","st-row");details.open=expanded.has(id);
       const summary=element("summary","st-summary");
       const label=element("span","st-axis-name");

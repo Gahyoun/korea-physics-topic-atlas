@@ -1,5 +1,6 @@
 import {enableMapFullscreen} from "./stemm-fullscreen.js";
-import {categoryColors as PALETTE} from "./stemm-palette.js";
+import {clusterColor,colorSwatch} from "./stemm-palette.js";
+import networkColors from "./stemm-data/cluster-colors/network.js";
 import {departmentKey, springLayout} from "./stemm-springs.js";
 // The coordinates arrange each year's observed communities. Edge weights and
 // memberships always come from that year's projected department network.
@@ -21,7 +22,7 @@ const element = (tag, className, text) => {
 };
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const norm = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase("ko").replace(/[\s·.,_–—-]+/gu, "");
-const color = id => id ? PALETTE[(id - 1) % PALETTE.length] : "#8290a1";
+
 const hex = (ctx, x, y, r) => {
   ctx.beginPath();
   for (let i = 0; i < 6; i++) {
@@ -124,7 +125,7 @@ function prepare(frame) {
     const cols = Math.max(1,Math.floor((right-left)/13));
     lone.forEach((n,i) => {n.x=left+i%cols*13; n.y=bottom+Math.floor(i/cols)*12;});
   }
-  return {nodes,groups,adjacency,edges:frame.edges,lone,frame};
+  return {nodes,groups,adjacency,edges:frame.edges,lone,frame,colors:networkColors[[frame.method,frame.sample,frame.year].join("-")]};
 }
 
 /** Mount one independently controlled annual network.
@@ -172,7 +173,7 @@ export function createStemmNetwork(host) {
         <li><i class="sg-edge-key sg-focus-line" style="--line:${EDGE_STYLES[3][0]}" aria-hidden="true"></i>선택한 학과의 연결</li>
       </ul>
       <p id="${uid}-edge-meaning">선 하나는 그해 연구축별 논문 편수의 구성이 비슷해 서로를 전국 상위 10개 이웃으로 고른 두 학과·단과대학을 연결합니다.</p>
-      <p>일반선은 코사인 ${STRONG_COSINE} 이상에서 더 진합니다. 학과를 가리키거나 선택하면 직접 연결된 선이 강조되고, 선택하면 가까운 이웃의 코사인 값을 볼 수 있습니다.</p>
+      <p>육각형의 색은 학과가 속한 커뮤니티를 나타냅니다. 일반선은 코사인 ${STRONG_COSINE} 이상에서 더 진합니다. 학과를 가리키거나 선택하면 직접 연결된 선이 강조되고, 선택하면 가까운 이웃의 코사인 값을 볼 수 있습니다.</p>
       <details><summary>계산 기준과 필터 적용 방식</summary>
         <p>선택한 연도·연구축 모형·학술대회 조건에서 연구축에 배정된 고유 논문이 10편 이상인 단위를 비교합니다. 자기 자신을 빼고 연구축별 편수 벡터의 코사인이 양수인 상대를 큰 값부터 고릅니다. 10위와 동점인 상대를 모두 포함하고, 양쪽이 서로를 고른 쌍에 방향 없는 선 하나를 그립니다.</p>
         <p>학교를 검색하거나 의대·계열을 골라도 전국 이웃 순위를 유지합니다. 선은 연구 주제 구성의 유사도를 나타내며, 공동저술 여부나 두 학과 사이의 직접 인용은 별도의 서지 지표입니다. <a href="methods/#network">자료와 방법의 네트워크 계산식</a></p>
@@ -287,6 +288,7 @@ export function createStemmNetwork(host) {
     else {tx+=(w-oldW)/2;ty+=(h-oldH)/2;}
     show();
   }
+  const color = id => clusterColor(graph.colors,id);
   function groupName(g) {
     if (g.id===0) return "상호 이웃 없음";
     return g.labels.length<2 ? g.labels[0] : g.labels[0]+" 외 "+(g.labels.length-1)+"개 공동";
@@ -467,8 +469,8 @@ export function createStemmNetwork(host) {
       for (const g of rows) {
         const btn=element("button","sg-group-item");
         btn.type="button";
-        const marker=element("i","sg-pip");marker.style.background=color(g.id);
-        btn.append(marker,element("strong","",g.label),element("span","",g.members.length+"개 학과 중 "+g.votes+"표"+(g.labels.length>1?"씩 공동":"")));
+        const marker=element("i","sg-pip");marker.style.background=color(g.id);marker.title="커뮤니티 "+g.id+" · "+color(g.id);
+        btn.append(marker,element("strong","",g.label),element("span","","커뮤니티 "+g.id+" · "+g.members.length+"개 학과 중 "+g.votes+"표"+(g.labels.length>1?"씩 공동":"")));
         btn.addEventListener("click",()=>groupFocus(g));container.append(btn);
       }
       listBody.append(rows.length?container:element("p","sg-table-empty","조건에 맞는 커뮤니티가 없습니다."));
@@ -493,7 +495,7 @@ export function createStemmNetwork(host) {
       });
       tr.insertCell().append(name);
       const en=tr.insertCell();en.textContent=(n.schoolEn||"학교 영문명 미공시")+" – "+(n.deptEn||"학과 영문명 미공시");
-      tr.insertCell().textContent=n.community?String(n.community):"상호 이웃 없음";
+      tr.insertCell().append(colorSwatch(color(n.community)),n.community?String(n.community):"상호 이웃 없음");
       tr.insertCell().textContent=fmtN(n.linked)+"편";
       tr.insertCell().textContent=fmtN(n.assigned)+"편";
       tr.insertCell().textContent=valid(n.attributedPapers)?fmtN(n.attributedPapers)+"편":"—";
