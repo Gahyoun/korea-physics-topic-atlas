@@ -39,6 +39,7 @@ export function createGalaxy(host){
   const bibliography=new Map();
   let scrollToPapers=location.hash==="#papers";
   let medicalGraph=null, axisColors=new Map(), axisMethod='m1', aggregateCampuses=null;
+  let institutionCatalog, periodSchools;
   let papersFilter={axis:'',campus:'',dept:'',source:''};
   const campusContains=(selected,code)=>!selected||selected===code||directory.mergers.get(code)?.id===selected||aggregateCampuses?.get(selected)?.codes.includes(code);
   const scopeButtons=[...host.querySelectorAll('[data-scope]')];
@@ -415,11 +416,12 @@ export function createGalaxy(host){
         if(scope==='medicine')medicalGraph=net;
         loadMsg.hidden=true;reset();scopePopulation();return;
       }
-      const [frame,scopes,net,keyword,institutions]=await Promise.all([
+      const [frame,scopes,net,keyword,institutions,universities]=await Promise.all([
         load(sample+'-'+year+'.json',signal),load('scopes-'+year+'.json',signal),
         medicalTask,
         method==='m2'?load('keyword-axes-'+sample+'-'+year+'.json',signal):null,
-        aggregateCampuses?null:load('../trend-institutions.json',signal)
+        institutionCatalog||load('../trend-institutions.json',signal),
+        periodSchools||load('../periods/schools.json',signal)
       ]);
       const chunks=await Promise.all(frame.titleChunks.map(c=>load(c.file,signal)));
       if(seq!==token||signal?.aborted)return;
@@ -428,11 +430,17 @@ export function createGalaxy(host){
           throw Error('키워드 연구축과 논문 수가 일치하지 않습니다.');
         frame.papers.forEach((p,i)=>{p[1]=keyword.axes[i];});
       }
-      if(institutions){
-        aggregateCampuses=new Map();
-        for(const g of institutions.institutions){
-          aggregateCampuses.set(g.code,{name:g.school+' · 학교 전체',codes:g.sourceCodes});
-          for(const c of g.campuses)aggregateCampuses.set(c.code,{name:g.school+' · '+c.name+'캠퍼스',codes:c.sourceCodes});
+      institutionCatalog=institutions;periodSchools=universities;
+      aggregateCampuses=new Map();
+      for(const g of institutions.institutions){
+        aggregateCampuses.set(g.code,{name:g.school+' · 학교 전체',codes:g.sourceCodes});
+        for(const c of g.campuses)aggregateCampuses.set(c.code,{name:g.school+' · '+c.name+'캠퍼스',codes:c.sourceCodes});
+      }
+      for(const g of universities){
+        const codes=g.years[year];
+        if(codes?.length){
+          const name=nextDirectory.rawName(codes[0],g.school).split('(')[0].trim();
+          aggregateCampuses.set(g.code,{name:name+' · 학교 전체',codes});
         }
       }
       directory=nextDirectory;

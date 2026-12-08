@@ -17,6 +17,7 @@ function el(tag,value,cls){
 }
 function selectField(form,caption,options){
   const label=el("label",caption),sel=el("select");
+  sel.setAttribute("aria-label",caption);
   options.forEach(([v,t])=>sel.add(new Option(t,v)));
   label.append(sel);form.append(label);return sel;
 }
@@ -54,7 +55,7 @@ export function createPeriods(root){
   root.classList.add("sp-view");
   const heading=el("h2","보정 후 관측된 특화 시기"),summary=el("p",null,"sp-summary");
   const form=el("div",null,"sp-controls");
-  const level=selectField(form,"집계 단위",[["all","대학·학과 전체"],["school","대학"],["department","학과"]]);
+  const level=selectField(form,"집계 단위",[["school","대학 전체"],["department","학과"],["all","대학·학과 함께 보기"]]);
   const span=selectField(form,"종료 연도",[["all","전체 기간"],["year","선택한 연도에 끝나는 창"]]);
   const unitField=el("label","대학·학과 검색"),unit=el("input");unit.type="search";unit.placeholder="대학명, 학과명, 공시 코드";unitField.append(unit);form.append(unitField);
   const axis=selectField(form,"연구축",[["","모든 연구축"]]);
@@ -66,21 +67,21 @@ export function createPeriods(root){
   for(const b of [prev,next])b.type="button";controls.append(prev,position,next);
   const download=el("a","선택한 모형의 전체 특화 구간 JSON");download.download="";
   const info=el("details"),caption=el("summary","특화 시기의 기준과 검정 수");info.append(caption);
-  const explanation=el("p","각 대학 또는 학과의 한 연구축에서 직전 3년과 다음 3년의 논문 수를 비교합니다. 해당 단위가 여섯 해 모두 공시되고 다른 소속의 같은 연구축 논문이 두 기간에 관측된 경우를 검사합니다. 같은 모형 안에서 모든 집계 단위·연구축·비교 창에 BY 다중비교 보정을 적용합니다. 보정 q ≤ 0.05, 편수 증가, 양의 초과 편수를 모두 충족한 창을 이웃한 종료 연도끼리 묶었습니다.");
+  const explanation=el("p","해당 단위가 여섯 해 모두 공시되고 직전·현재 3년에 각각 연구축에 배정된 소속 논문이 한 편 이상 있어야 비교합니다. 두 기간 모두 다른 소속에서도 같은 축의 논문이 관측되어야 합니다. 모형별 모든 적격 비교에 BY 보정을 적용해 q ≤ 0.05, 편수 증가, 양의 초과 편수를 모두 충족한 창을 이웃한 종료 연도끼리 묶었습니다.");
   const tests=el("div");info.append(explanation,tests,download);
   root.replaceChildren(heading,summary,form,state,note,list,controls,info);
   let data, year, max=1, page=0, years=[], previousModel='';
   const schoolLabels=new Map();
   const expanded=new Set();
   const detailID = a => [a.level,a.code,a.dept,a.axis,a.startEnd].join("|");
-  const description = a => [a.school,a.dept].filter(Boolean).join(" · ");
+  const description = a => [a.school,a.level==="school"?"학교 전체":a.dept].join(" · ");
   const getPeak=(a)=>span.value==="year"?a.windows.find(w=>w.end===year):a.peak;
 
   function render(){
     if(!data)return;
-    const term=key(unit.value);
+    const terms=unit.value.trim().split(/\s+/).map(key);
     const matches=data.periods.filter(a=>(level.value==="all"||a.level===level.value)&&
-      (!axis.value||String(a.axis)===axis.value)&&(!term||schoolLabels.get(a).includes(term))&&
+      (!axis.value||String(a.axis)===axis.value)&&terms.every(term=>schoolLabels.get(a).includes(term))&&
       (span.value!=="year"||a.windows.some(w=>w.end===year)));
     matches.sort((a,b)=>{
       const x=getPeak(a),y=getPeak(b);
@@ -99,7 +100,8 @@ export function createPeriods(root){
       details.open=expanded.has(id);
       const name=el("span",null,"sp-name");name.append(el("strong",description(a)),el("small",a.axisLabel+" · 연구축 "+a.axis));
       const time=el("span",null,"sp-time");time.append(el("strong",a.startEnd===a.endEnd?String(a.startEnd):a.startEnd+"–"+a.endEnd),el("small","종료 연도 · "+a.windows.length+"개 창"));
-      const delta=el("span",null,"sp-value");delta.append(el("strong","+"+num(w.excess)+"편"),el("small","BY q "+prob(w.q)));
+      const delta=el("span",null,"sp-value");delta.append(el("small",windowLabel(w.end)+" 누적 초과"),el("strong","+"+num(w.excess)+"편"),el("small","연평균 +"+num(w.excess/3)+"편 · BY q "+prob(w.q)));
+      if(w.prior===0)delta.append(el("small","직전 3년 해당 축 0편"));
       const series=sparkline(years,a.annual,a.windows,max);
       series.style.setProperty('--sp-axis',axisColor(a.axis,a.axisLabel));
       item.append(name,series,time,delta,el("span","⌄","sp-chevron"));details.append(item);
@@ -108,8 +110,11 @@ export function createPeriods(root){
         const body=el("div",null,"sp-detail");
         body.append(el("p",labels[a.level]+" · "+[a.school,a.branch,a.code,a.dept].filter(Boolean).join(" · ")));
         body.append(table(["직전 3년","현재 3년","직전 (편)","관측 (편)","기대 (편)","초과 (편)","BY q"],a.windows.map(w=>[windowLabel(w.end-3),windowLabel(w.end),num(w.prior),num(w.observed),num(w.expected),num(w.excess),prob(w.q)])));
+        body.append(el("p","기대 편수는 해당 소속의 직전 연구축 편수에 다른 소속의 같은 축 증가율을 곱한 값입니다. 소속 전체 논문이 빠르게 늘거나 직전 연구축 편수가 0에 가까우면 초과 편수가 커질 수 있습니다."));
+        body.append(table(["현재 기간","직전 소속 전체 (편)","현재 소속 전체 (편)","직전 타 소속 동일 축 (편)","현재 타 소속 동일 축 (편)","Fisher 조건부 기대 (편)","관측 − 조건부 기대 (편)"],a.windows.map(w=>[windowLabel(w.end),num(w.unitPapersPrior),num(w.unitPapersCurrent),num(w.otherPrior),num(w.otherCurrent),num(w.conditionalExpected),num(w.observed-w.conditionalExpected)])));
+        body.append(el("p","Fisher 조건부 기대는 두 기간의 소속 연구축 논문 합계를 각 기간의 전국 동일 축 논문 수에 비례해 배분한 값입니다."));
         body.append(table(["연도",...years],[[a.axisLabel+" (편)",...a.annual.map((v,i)=>v>0?
-          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,a.dept,/^\d{7}$/.test(a.code)?a.code:'')):num(v))]]));
+          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,a.dept,a.level==="department"&&/^\d{7}$/.test(a.code)?a.code:'')):num(v))]]));
         details.append(body);
       }
       if(details.open)addDetail();
@@ -132,7 +137,7 @@ export function createPeriods(root){
         const axes=new Map();schoolLabels.clear();max=1;
         for(const a of data.periods){
           axes.set(a.axis,a.axisLabel);
-          schoolLabels.set(a,key([a.school,a.branch,a.code,a.dept].filter(Boolean).join(" ")));
+          schoolLabels.set(a,key([a.school,a.dept,a.branch,a.code].filter(Boolean).join(" ")));
           for(const v of a.annual)if(v>max)max=v;
         }
         [...axes].sort((a,b)=>a[1].localeCompare(b[1],'ko')).forEach(([id,name])=>axis.add(new Option(name+" · "+id,String(id))));
@@ -141,7 +146,7 @@ export function createPeriods(root){
       }
       const a=data.byLevel.school,b=data.byLevel.department;
       summary.textContent="대학 "+num(a.units)+"곳과 학과 "+num(b.units)+"개의 적격 비교 "+num(data.eligibleTests)+"건에서 대학 "+num(a.periods)+"개, 학과 "+num(b.periods)+"개 특화 구간을 찾았습니다.";
-      note.textContent="곡선은 연도별 논문 편수입니다. 같은 모형에서 세로 눈금은 0–"+num(max)+"편으로 고정했습니다. 배경색은 유의한 현재 3년 창에 속한 연도입니다. 행을 펼치면 관측·기대 편수와 연도별 수치를 볼 수 있습니다.";
+      note.textContent="한 대학에서 여러 저자·학과·캠퍼스가 함께 쓴 논문은 대학 전체에서 한 편으로 셉니다. 학과 행은 각 학과가 참여한 고유 논문 수이므로 같은 논문이 여러 학과에 표시될 수 있습니다. 곡선은 연도별 편수(공통 눈금 0–"+num(max)+"편), 오른쪽은 3년간 관측 편수에서 기대 편수를 뺀 값입니다. 행을 펼쳐 연도별 편수를 누르면 해당 논문을 볼 수 있습니다.";
       tests.replaceChildren(table(["단위","대상 수","적격 검정 수","유의한 창","연속 구간"],Object.entries(data.byLevel).map(([k,v])=>[labels[k],num(v.units),num(v.eligibleTests),num(v.significantWindows),num(v.periods)])));
       download.href=url;root.hidden=false;reset();
     },
