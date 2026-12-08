@@ -1,3 +1,4 @@
+import {departmentLineages} from './stemm-department-lineages.js';
 import {matchingUnits} from './stemm-fields.js';
 
 // One incidence bucket contains distinct works with exactly the same affiliated units.
@@ -31,7 +32,8 @@ function fisherTail(logFact,before,now,nBefore,nNow) {
   }
   return Math.max(0,Math.min(1,upper?sum:1-sum));
 }
-export function cohortReport({registry,counts,schools,groups,aliases,events,model,method,sample,selection}) {
+export function cohortReport({registry,counts,schools,groups,aliases,events,model,method,sample,selection,lineageData}) {
+  const lineages=departmentLineages(lineageData);
   const years=Object.keys(counts).map(Number).sort((a,b)=>a-b);
   const names=new Map(schools.map(s=>[s.code,s])), rawOwner=new Map(), depts=new Map();
   for(const institution of aliases){
@@ -62,7 +64,7 @@ export function cohortReport({registry,counts,schools,groups,aliases,events,mode
     const recipients=new Map();
     for(const id of allowed){
       const [code,dept]=registry.units[id];activeCampuses.add(code);
-      recipients.set(id,[prepare('school',owners.get(code)||code,null),prepare('department',depts.get(code)||code,dept)]);
+      recipients.set(id,[prepare('school',owners.get(code)||code,null),prepare('department',depts.get(code)||code,lineages.canonical(depts.get(code)||code,dept))]);
     }
     const total=new Map();national.push(total);
     for(const [ids,values] of counts[year]){

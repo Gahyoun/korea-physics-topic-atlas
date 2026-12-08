@@ -64,7 +64,7 @@ function localPositions(members, adjacency) {
 
 function prepare(frame) {
   const nodes = frame.nodes.map(n => ({
-    ...n, search: norm([n.school,n.dept,n.schoolEn,n.deptEn,n.branch,n.schoolCode].filter(Boolean).join(" ")),
+    ...n, search: norm([n.school,n.dept,n.schoolEn,n.deptEn,n.branch,n.schoolCode,n.formerNames].filter(Boolean).join(" ")),
     title: n.school + " – " + n.dept + (n.schoolOrigin?" (경과공시 "+n.schoolCode+")":""),
   }));
   const adjacency = Array.from({length:nodes.length}, () => []);

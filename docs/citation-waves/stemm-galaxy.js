@@ -407,10 +407,11 @@ export function createGalaxy(host){
   return {
     setLoading(){message('인용 은하 지도를 불러오는 중입니다.');},
     setError(txt){message(txt);},
-    async update({manifest,sample,method='m1',year,papers={axis:'',campus:'',dept:'',source:''},scope:nextScope='all',type:nextType='all',directory:nextDirectory,selection:nextSelection={},fieldRegistry:registry,signal}){
+    async update({manifest,sample,method='m1',year,papers={axis:'',campus:'',dept:'',source:''},scope:nextScope='all',type:nextType='all',directory:nextDirectory,selection:nextSelection={},fieldRegistry:registry,lineages,signal}){
       const seq=++token;
       selection=nextSelection;fieldRegistry=registry;
-      papersFilter={...papers};
+      papersFilter={...papers,dept:lineages.at(papers.source||papers.campus,papers.dept,year)};
+      if(papersFilter.dept!==papers.dept)syncPaperFilters("replace");
       scope=nextScope;
       type=Object.hasOwn(kindNames,nextType)?nextType:'all';useControls();
       const medicalTask=scope==='medicine'?acquireMedicalGraph(sample,year,signal):null;

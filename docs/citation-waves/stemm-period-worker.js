@@ -9,8 +9,8 @@ function load(name){
 self.onmessage=async({data:{method,sample,selection}})=>{
   try{
     const variant=method+'-'+sample;
-    const [registry,counts,schools,groups,aliases,history,manifest]=await Promise.all(
-      ['field-registry','field-counts-'+variant,'schools','periods/schools','trend-institutions','school-lifecycle','manifest'].map(load));
-    self.postMessage({report:cohortReport({registry,counts,schools,groups,aliases:aliases.institutions,events:history.events,model:manifest.models[variant],method,sample,selection})});
+    const [registry,counts,schools,groups,aliases,history,manifest,lineageData]=await Promise.all(
+      ['field-registry','field-counts-'+variant,'schools','periods/schools','trend-institutions','school-lifecycle','manifest','department-lineages'].map(load));
+    self.postMessage({report:cohortReport({registry,counts,schools,groups,lineageData,aliases:aliases.institutions,events:history.events,model:manifest.models[variant],method,sample,selection})});
   }catch(error){self.postMessage({error:error.message});}
 };

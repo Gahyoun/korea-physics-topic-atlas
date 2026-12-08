@@ -1,5 +1,5 @@
 // View coordinates only. The exported edges, weights and partitions stay fixed.
-export const departmentKey = n => JSON.stringify([n.schoolCode,n.dept]);
+export const departmentKey = n => JSON.stringify([n.schoolCode,n.lineage??n.dept]);
 
 export function springLayout(graph, previous, redraw) {
   const {nodes,edges,groups} = graph;

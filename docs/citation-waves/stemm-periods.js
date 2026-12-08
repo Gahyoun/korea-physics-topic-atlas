@@ -71,7 +71,7 @@ export function createPeriods(root){
   const explanation=el("p","해당 단위가 여섯 해 모두 공시되고 직전·현재 3년에 각각 연구축에 배정된 소속 논문이 한 편 이상 있어야 비교합니다. 두 기간 모두 다른 소속에서도 같은 축의 논문이 관측되어야 합니다. 모형별 모든 적격 비교에 BY 보정을 적용해 q ≤ 0.05, 편수 증가, 양의 초과 편수를 모두 충족한 창을 이웃한 종료 연도끼리 묶었습니다.");
   const tests=el("div");info.append(explanation,tests,download);
   root.replaceChildren(heading,summary,form,state,note,list,controls,info);
-  let data, year, max=1, page=0, years=[], previousModel='',downloadURL;
+  let data, year, max=1, page=0, years=[], previousModel='',downloadURL,lineages;
   const schoolLabels=new Map();
   const expanded=new Set();
   const detailID = a => [a.level,a.code,a.dept,a.axis,a.startEnd].join("|");
@@ -110,12 +110,14 @@ export function createPeriods(root){
         if(details.childElementCount>1)return;
         const body=el("div",null,"sp-detail");
         body.append(el("p",labels[a.level]+" · "+[a.school,a.branch,a.code,a.dept].filter(Boolean).join(" · ")));
+        const history=lineages.path(a.code,a.dept);
+        if(history)body.append(el("p","학과 명칭 이력 · "+lineages.describe(history)));
         body.append(table(["직전 3년","현재 3년","직전 (편)","관측 (편)","기대 (편)","초과 (편)","BY q"],a.windows.map(w=>[windowLabel(w.end-3),windowLabel(w.end),num(w.prior),num(w.observed),num(w.expected),num(w.excess),prob(w.q)])));
         body.append(el("p","기대 편수는 해당 소속의 직전 연구축 편수에 다른 소속의 같은 축 증가율을 곱한 값입니다. 소속 전체 논문이 빠르게 늘거나 직전 연구축 편수가 0에 가까우면 초과 편수가 커질 수 있습니다."));
         body.append(table(["현재 기간","직전 소속 전체 (편)","현재 소속 전체 (편)","직전 타 소속 동일 축 (편)","현재 타 소속 동일 축 (편)","Fisher 조건부 기대 (편)","관측 − 조건부 기대 (편)"],a.windows.map(w=>[windowLabel(w.end),num(w.unitPapersPrior),num(w.unitPapersCurrent),num(w.otherPrior),num(w.otherCurrent),num(w.conditionalExpected),num(w.observed-w.conditionalExpected)])));
         body.append(el("p","Fisher 조건부 기대는 두 기간의 소속 연구축 논문 합계를 각 기간의 전국 동일 축 논문 수에 비례해 배분한 값입니다."));
         body.append(table(["연도",...years],[[a.axisLabel+" (편)",...a.annual.map((v,i)=>v>0?
-          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,a.dept,a.level==="department"&&/^\d{7}$/.test(a.code)?a.code:'',data.selection)):num(v))]]));
+          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,lineages.at(a.code,a.dept,years[i]),a.level==="department"&&/^\d{7}$/.test(a.code)?a.code:'',data.selection)):num(v))]]));
         details.append(body);
       }
       if(details.open)addDetail();
@@ -128,7 +130,8 @@ export function createPeriods(root){
   unit.oninput=reset;for(const s of [level,span,axis,order])s.onchange=reset;
   prev.onclick=()=>{page--;render();};next.onclick=()=>{page++;render();};
   return {
-    update({report,year:chosen,url}){
+    update({report,year:chosen,url,lineages:history}){
+      lineages=history;
       const model=report.method+"-"+report.sample;
       if(year!=null && chosen!==year)span.value="year";
       const changed=report!==data;year=chosen;data=report;years=report.years;
@@ -138,7 +141,7 @@ export function createPeriods(root){
         const axes=new Map();schoolLabels.clear();max=1;
         for(const a of data.periods){
           axes.set(a.axis,a.axisLabel);
-          schoolLabels.set(a,key([a.school,a.dept,a.branch,a.code].filter(Boolean).join(" ")));
+          schoolLabels.set(a,key([a.school,a.dept,a.branch,a.code,...(lineages.path(a.code,a.dept)||[]).map(s=>s[2])].filter(Boolean).join(" ")));
           for(const v of a.annual)if(v>max)max=v;
         }
         [...axes].sort((a,b)=>a[1].localeCompare(b[1],'ko')).forEach(([id,name])=>axis.add(new Option(name+" · "+id,String(id))));

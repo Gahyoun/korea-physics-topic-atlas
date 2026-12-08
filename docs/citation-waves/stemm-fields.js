@@ -85,10 +85,11 @@ export function fieldSeries(registry, counts, allowed, codesFor, department) {
   const annual = [];
   for (const [yearText, groups] of Object.entries(counts)) {
     const year = Number(yearText), codes = codesFor(year);
+    const nameForYear = typeof department==="function" ? department(year) : department;
     const eligible = new Set();
     for (const id of allowed.get(year)) {
       const [code, name] = registry.units[id];
-      if ((!codes || codes.has(code)) && (!department || name === department)) {
+      if ((!codes || codes.has(code)) && (!nameForYear || name === nameForYear)) {
         eligible.add(id); campuses.add(code);
       }
     }

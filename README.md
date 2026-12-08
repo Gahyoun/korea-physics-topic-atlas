@@ -9,6 +9,7 @@
 - [의과대학 인용 은하 지도](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/galaxy/medicine/)에서는 고유 논문 18,496편에서 의과대학 소속을 확인했다. 저널 18,268편, 학술대회 164편, 기타 게재처 57편, 유형 미상 7편이다. [저널 논문](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/galaxy/?scope=medicine&type=journal)과 [학술대회 논문](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/galaxy/?scope=medicine&type=conference)을 전환하고 연간 고유 편수를 비교할 수 있다.
 - [학과 유사도·안정점](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/landscape/)에서 학과 쌍의 코사인 유사도, 반복 분할의 비일관성, 해상도 간 학과의 흐름을 볼 수 있다. 한 해에 연구축 배정 논문이 10편 이상인 학과가 비교 대상이다.
 - [연구 흐름](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/waves/)에서 전국·대학·학과의 연구축별 연간 논문 수를 비교할 수 있다.
+- 학과명을 바꾼 전후의 연구 흐름은 같은 캠퍼스에서 일대일 계승이 확인된 연도끼리 연결한다. 연도별 논문 목록은 당시 이름으로 조회한다. [학과 계보 원자료](https://github.com/Gahyoun/korea-university-department-evolution/tree/a98385013da6a117b87b6ea20d10b64ca3450e62/alluvial) · [연도별 명칭 대응표](docs/citation-waves/stemm-data/department-lineages.json)
 - [대학·학과별 특화 시기](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/periods/)에서 단위 밖 전국의 동일 연구축 증가율과 비교한 초과 편수와 BY 보정 결과를 연도별로 확인한다.
 - [의대 교실·진료과 비교](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/galaxy/medicine/clusters/)에서 의대 표본 내부의 인용 군집과 세부 소속이 얼마나 겹치는지 볼 수 있다.
 - [연도별 논문 군집과 연구축 검증](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/paper-communities/)에서 1990–2025년의 γ=1, 연도별 안정 후보, 인용 동일가중 비교판 및 논문별 배정표를 조회한다.

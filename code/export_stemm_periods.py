@@ -96,6 +96,7 @@ def collect_units(root, variant, schools, model):
     annual = university_series(root, variant, schools, model)
     for code, rows in sorted(annual.items()):
         yield ("school", code, schools[code]["school"], None, None), rows
+    lineages = read(root / "department-lineages.json")["campuses"]
     directory = root / "schools"
     aliases = read(root / "trend-institutions.json")["institutions"]
     replaced = {code for school in aliases for code in school["sourceCodes"]}
@@ -106,9 +107,13 @@ def collect_units(root, variant, schools, model):
         campuses = school.get("campuses", [school])
         for campus in campuses:
             rows = data if campus is school else read(directory / f"{campus['code']}-{variant}.json")
+            latest = {name: path[-1][2] for path in lineages.get(campus["code"], [])
+                      for _, _, name in path}
+            histories = defaultdict(list)
             for dept in rows["departments"]:
-                yield ("department", campus["code"], campus["school"], campus.get("branch"),
-                       dept["dept"]), dept["annual"]
+                histories[latest.get(dept["dept"], dept["dept"])].extend(dept["annual"])
+            for name, history in histories.items():
+                yield ("department", campus["code"], campus["school"], campus.get("branch"), name), history
 
 
 def panel(rows, years, axes):

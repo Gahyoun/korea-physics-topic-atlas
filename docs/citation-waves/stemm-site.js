@@ -1,3 +1,4 @@
+import {departmentLineages} from './stemm-department-lineages.js';
 import {createFieldControls,fieldParams,fieldLabel,hasField,matchingUnits,includesMedicalCollege,stemMajors} from './stemm-fields.js';
 import {schoolDisplay} from './stemm-school-display.js';
 const base = new URL('./', import.meta.url);
@@ -74,7 +75,7 @@ if (page !== 'methods') {
   const medicalYears = page === 'galaxy' ? (await import('./stemm-medical-years.js')).medicalYears : null;
   const galaxy = page === 'galaxy' ? (await import('./stemm-galaxy.js')).createGalaxy(field('stemm-galaxy')) : null;
   let manifest, active, playing=false, timer;
-  let networkFrame=null,schoolRegistry,fieldRegistry;
+  let networkFrame=null,schoolRegistry,fieldRegistry,lineages;
   const modelCounts=new Map();
   const fieldHost=galaxy?field('stemm-galaxy'):document.querySelector('.atlas-filters');
   const updateFields=fieldHost?createFieldControls(fieldHost,selection=>{
@@ -158,7 +159,10 @@ if (page !== 'methods') {
       let directory;
       const selection=Object.fromEntries(fieldParams.map(k=>[k,state[k]]));
       if(updateFields){
-        if(!fieldRegistry)fieldRegistry=await json('field-registry.json',request.signal);
+        if(!fieldRegistry){
+          const [registry,history]=await Promise.all([json('field-registry.json',request.signal),json('department-lineages.json',request.signal)]);
+          fieldRegistry=registry;lineages=departmentLineages(history);
+        }
         if(request!==active)return;
         updateFields(fieldRegistry,periods?null:year,selection,galaxy&&state.scope==='stem'?stemMajors:undefined);
       }
@@ -181,7 +185,7 @@ if (page !== 'methods') {
         if (request!==active) return;
         networkFrame=frame;
         const shown=fields.apply(directory.frameLabels(frame),{college:state.college,major:state.major,middle:state.middle,minor:state.minor},nodeFilter);
-        graph.setFrame(shown,{year,methodLabel:methods[method],sampleLabel:samples[sample],sizeMax:manifest.sizeMax});
+        graph.setFrame({...shown,nodes:shown.nodes.map(n=>({...n,lineage:lineages.canonical(n.schoolCode,n.dept),formerNames:lineages.path(n.schoolCode,n.dept)?.map(s=>s[2]).join(" ")}))},{year,methodLabel:methods[method],sampleLabel:samples[sample],sizeMax:manifest.sizeMax});
         graph.setQuery(state.q);
       } else if(land){
         const name=method+'-'+sample+'-'+year+'.json';
@@ -191,7 +195,7 @@ if (page !== 'methods') {
         land.update({frame:directory.frameLabels(frame),result,manifest,scope:state.scope,nodeFilter,fieldName:fieldLabel(selection)});
       } else if(galaxy){
         await galaxy.update({manifest,sample,method,year,scope:state.scope,type:state.type,
-          papers:{axis:state.axis,campus:state.campus,dept:state.dept,source:state.source},directory,fieldRegistry,selection,signal:request.signal});
+          papers:{axis:state.axis,campus:state.campus,dept:state.dept,source:state.source},directory,fieldRegistry,selection,lineages,signal:request.signal});
       } else if(periods){
         const path='periods/'+method+'-'+sample+'.json';
         let report;
@@ -208,12 +212,12 @@ if (page !== 'methods') {
         }
         for(const [id,n] of [['atlas-campuses',report.campuses??new Set(fieldRegistry.units.map(u=>u[0])).size],
           ['atlas-total',report.papers??model.annual.reduce((n,y)=>n+y.papers,0)],['atlas-axes',report.axes??model.axes.length]])field(id).textContent=formatter.format(n);
-        periods.update({report,year,url:new URL('stemm-data/'+path,base).href});
+        periods.update({report,year,lineages,url:new URL('stemm-data/'+path,base).href});
       } else {
         const key=method+'-'+sample;
         if(hasField(selection)&&!modelCounts.has(key))modelCounts.set(key,await json('field-counts-'+key+'.json',request.signal));
         if(request!==active)return;
-        await trends.update({manifest,method,sample,year,scale:state.scale,campus:state.campus,dept:state.dept,selection,fieldRegistry,counts:modelCounts.get(key)});
+        await trends.update({manifest,method,sample,year,scale:state.scale,campus:state.campus,dept:state.dept,selection,fieldRegistry,lineages,counts:modelCounts.get(key)});
       }
       if(playing && request===active){
         if(year===2025)stop();else timer=setTimeout(()=>selectYear(year+1,false),2100);

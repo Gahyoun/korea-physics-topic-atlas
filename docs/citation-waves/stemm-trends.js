@@ -334,7 +334,9 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     campusSelect.replaceChildren(option(group.code,"학교 전체"),...group.campuses.filter(c=>schoolByCode.has(c.code)).map(c=>option(c.code,c.name+"캠퍼스")));
     campusSelect.value=school.code;
   }
+  let lineages;
   function fillDepartments(preferred=department) {
+    preferred=lineages?.at(schoolCode,preferred,selectedYear)??preferred;
     const scope=scopeCodes(schoolByCode.get(schoolCode),selectedYear,false);
     const ds=(schoolData?.departments||[]).filter(d=>d.annual.some(a=>a.year===selectedYear) &&
       (!hasField(selection)||[...scope].some(code=>annualDepartments.get(selectedYear).get(code)?.has(d.dept))));
@@ -411,7 +413,13 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     sortSelect.options[0].text=share?"선택 연도 비중순":"선택 연도 편수순";
     sortSelect.options[1].text=share?"기간 합산 비중순":"관측 기간 누적순";
     const activeDept=schoolData?.departments.find(d=>d.dept===department);
+    const path=lineages?.path(schoolCode,department);
+    const nameAt=y=>lineages?.at(schoolCode,department,y)??department;
     let series=scope==="national"?model.annual:scope==="school"?schoolData?.annual:activeDept?.annual;
+    if(activeDept && path){
+      const byName=new Map(schoolData.departments.map(d=>[d.dept,d.annual]));
+      series=path.flatMap(([start,end,name])=>(byName.get(name)||[]).filter(r=>start<=r.year&&r.year<=end));
+    }
     const event=mergerEvents?.find(e=>e.successorCodes.length===1&&e.successorCodes[0]===schoolCode);
     const unions=event?.annualUnions?.[method+'-'+sample]||{};
     if(series&&!hasField(selection)&&scope==="school"&&Object.keys(unions).length){
@@ -421,7 +429,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     }
     let campusCount=scope==='national'?manifest.campuses:(school?.sourceCodes?.length||1);
     if(series && hasField(selection)){
-      const filtered=fieldSeries(fieldRegistry,fieldCounts,allowed,y=>scopeCodes(school,y,!department),department);
+      const filtered=fieldSeries(fieldRegistry,fieldCounts,allowed,y=>scopeCodes(school,y,!department),nameAt);
       series=filtered.annual;campusCount=filtered.campuses;
     }
     const union=!hasField(selection)&&unions[selectedYear];
@@ -451,7 +459,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     const observations=annualSeries(series,years).map((o,i)=>school && !activeName(school,years[i])?null:o);
     const names=years.map((y,i)=>{
       if(!school || !activeName(school,y))return "";
-      return [publicSchoolNames(school,y),department,observations[i]?.deptEn,unions[y]?(department?"승계교 공시 "+schoolCode:"통합 학교 전체 · 원공시 간 중복 제외"):""].filter(Boolean).join(" · ");
+      return [publicSchoolNames(school,y),nameAt(y),observations[i]?.deptEn??(path?schoolData.departments.find(d=>d.dept===nameAt(y))?.annual.find(a=>a.year===y)?.deptEn:null),unions[y]?(department?"승계교 공시 "+schoolCode:"통합 학교 전체 · 원공시 간 중복 제외"):""].filter(Boolean).join(" · ");
     });
     const obs=observations[selected];
     const observedAxes=new Set(observations.flatMap(o=>o?o.counts.map(([axis])=>axis):[]));
@@ -489,12 +497,12 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       const previous=selected>0?points[selected-1]:null, current=points[selected];
       rows.push({axis,counts,points,total,current,delta:current!=null&&previous!=null?current-previous:null});
     }
-    const maximum=share
-      ? niceCeiling(rows.reduce((max,row)=>Math.max(max,...row.points),0))
-      : niceCeiling(model.maxima?.[scope] || model.maxima?.national || Math.max(1,...model.annual.flatMap(x=>x.counts.map(p=>p[1]))));
+    const peak=rows.reduce((max,row)=>Math.max(max,...row.points),0);
+    const maximum=share?niceCeiling(peak):Math.max(10,niceCeiling(peak));
     if(rows.length) guide.textContent=share
       ? "각 연도에 선택한 범위의 전체 논문(미배정 포함) 중 이 연구축에 배정된 비율입니다. 검색에 맞는 모든 연구축에 같은 세로 눈금 0–"+percent(maximum)+"를 적용합니다. 전년 대비 변화는 퍼센트포인트(%p)입니다."
-      : (scope==="school"?"모든 캠퍼스":scope==="department"?"모든 학과":"전국 연구축")+"에 같은 세로 눈금 0–"+number(maximum)+"편을 적용했습니다.";
+      : "선택 범위의 전체 연도와 검색에 맞는 연구축에 같은 세로 눈금 0–"+number(maximum)+"편을 적용했습니다.";
+    if(path && rows.length)guide.append(" 학과 명칭 이력은 "+lineages.describe(path)+"입니다.");
     if(rows.length) guide.append(" 선의 연도를 누르면 논문 목록을, 행을 펼치면 연도별 수치를 볼 수 있습니다.");
     if(order==="name") rows.sort((a,b)=>a.axis.label.localeCompare(b.axis.label)||a.axis.id-b.axis.id);
     else {
@@ -514,7 +522,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       const title=element("span","st-axis-label",axis.label);title.title=axis.label;
       label.append(element("span","st-axis-id","축 "+id),title);
       const chart=sparkline(points,selected,maximum,color);
-      const paperHref=y=>paperListURL(y,method,sample,axis.id,schoolCode,department,department&&unions[y]?schoolCode:'',selection);
+      const paperHref=y=>paperListURL(y,method,sample,axis.id,schoolCode,nameAt(y),department&&unions[y]?schoolCode:'',selection);
       chart.addEventListener("click",e=>{
         const bounds=chart.getBoundingClientRect();
         const i=Math.max(0,Math.min(years.length-1,Math.round((e.clientX-bounds.left)/bounds.width*(years.length-1))));
@@ -585,7 +593,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       nationalScale=state.scale==="count"?"count":"share";
       const changed=method!==state.method || sample!==state.sample || manifest!==state.manifest;
       const fieldChanged=fieldLabel(selection)!==fieldLabel(state.selection||{});
-      selection=state.selection||{};fieldRegistry=state.fieldRegistry;fieldCounts=state.counts;
+      lineages=state.lineages;selection=state.selection||{};fieldRegistry=state.fieldRegistry;fieldCounts=state.counts;
       if(fieldChanged){
         allowed=new Map();annualDepartments=new Map();
         if(hasField(selection))for(const y of state.manifest.years){

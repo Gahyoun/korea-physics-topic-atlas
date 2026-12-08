@@ -99,6 +99,7 @@
 !/code/stemm-methods.html
 !/code/export_trend_institutions.py
 !/code/export_stemm_periods.py
+!/code/export_department_lineages.py
 !/docs/citation-waves/stemm-data/periods/
 !/docs/citation-waves/stemm-data/periods/*.json
 !/docs/citation-waves/stemm-data/landscapes/curriculum-comparison/
