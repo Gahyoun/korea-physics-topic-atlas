@@ -221,6 +221,8 @@ def main(source, out):
     apply_sizes(private/"author_rates/annual.parquet",out)
     from export_trend_institutions import export as export_trend_institutions
     export_trend_institutions(source, out)
+    from export_wave_fields import export as export_wave_fields
+    export_wave_fields(source, out)
     print(f"{len(units):,} registered department-years · {len(catalog)} campuses · {len(list(out.rglob('*.json')))} files")
 
 

@@ -1,3 +1,4 @@
+import {hasField,fieldLabel,matchingUnits,fieldSeries} from './stemm-fields.js';
 import {paperListURL,yearPaperLink} from './stemm-paper-links.js';
 import {axisColor} from "./stemm-palette.js";
 const DATA_URL = new URL("./stemm-data/", import.meta.url);
@@ -163,6 +164,7 @@ function summaryTable(years, points, observations, names, selected, paperHref) {
 export function createTrends(root, {dataBase = DATA_URL} = {}) {
   let manifest, model, selectedYear, method, sample;
   let catalog, institutions, retired, mergerEvents, indexedYear, updateEpoch=0;
+  let selection={}, fieldRegistry, fieldCounts, allowed=new Map(), annualDepartments=new Map();
   let schoolCode = "", department = "", schoolData = null;
   let searchOptions = [], schoolByCode = new Map();
   let search = "", order = "year", showAll = false, request = 0, schoolError = false;
@@ -248,6 +250,22 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
   function activeName(s,year) {
     return (retired.get(s.code)??Infinity)>year && s.yearNames.find(y=>y.year===year);
   }
+  function scopeCodes(s,year,includePredecessors) {
+    if(!s)return null;
+    if(!activeName(s,year))return new Set();
+    const codes=new Set(s.sourceCodes||[s.code]);
+    if(includePredecessors)for(const e of mergerEvents){
+      if(e.successorCodes.length===1 && e.successorCodes[0]===s.code && year>=e.effectiveYear){
+        for(const code of e.retiredCodes)codes.add(code);
+      }
+    }
+    return codes;
+  }
+  function eligibleSchool(s,year) {
+    if(!hasField(selection))return true;
+    const map=annualDepartments.get(year);
+    return [...scopeCodes(s,year,true)].some(code=>map.has(code));
+  }
   function indexSchools(year) {
     const sourceCodes=new Set(institutions.flatMap(g=>g.sourceCodes));
     const schools=[...catalog.filter(s=>!sourceCodes.has(s.code)),...institutions];
@@ -259,6 +277,8 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
         const entry=activeName(s,year);
         if(!entry)continue;
         if(s!==school)s.institution=school;
+        schoolByCode.set(s.code,s);
+        if(!eligibleSchool(s,year))continue;
         const aliases=[entry.school,entry.schoolEn,readSchoolName(s,year)];
         const codes=s.institution?(entry.sourceRows||[]).map(r=>r.code):s.campuses?[]:[s.code];
         if(s.institution){
@@ -267,7 +287,6 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
           for(const r of entry.sourceRows||[])aliases.push(r.school,r.schoolEn,[r.school,r.branch].filter(Boolean).join(" "));
         }
         searchOptions.push({s,entry,codes,aliases:[...new Set(aliases.filter(Boolean).map(textKey))]});
-        schoolByCode.set(s.code,s);
       }
     }
     searchOptions.sort((a,b)=>readSchoolName(a.s,year).localeCompare(readSchoolName(b.s,year),"ko"));
@@ -303,7 +322,9 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     campusSelect.value=school.code;
   }
   function fillDepartments(preferred=department) {
-    const ds=(schoolData?.departments||[]).filter(d=>d.annual.some(a=>a.year===selectedYear));
+    const scope=scopeCodes(schoolByCode.get(schoolCode),selectedYear,false);
+    const ds=(schoolData?.departments||[]).filter(d=>d.annual.some(a=>a.year===selectedYear) &&
+      (!hasField(selection)||[...scope].some(code=>annualDepartments.get(selectedYear).get(code)?.has(d.dept))));
     department=ds.some(d=>d.dept===preferred)?preferred:"";
     const fragment=document.createDocumentFragment();fragment.append(option("",schoolByCode.get(schoolCode)?.campuses?"학교 전체 학과":"캠퍼스 전체"));
     for(const d of ds) fragment.append(option(d.dept,d.dept));
@@ -375,12 +396,17 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     let series=scope==="national"?model.annual:scope==="school"?schoolData?.annual:activeDept?.annual;
     const event=mergerEvents?.find(e=>e.successorCodes.length===1&&e.successorCodes[0]===schoolCode);
     const unions=event?.annualUnions?.[method+'-'+sample]||{};
-    if(series&&scope==="school"&&Object.keys(unions).length){
+    if(series&&!hasField(selection)&&scope==="school"&&Object.keys(unions).length){
       const byYear=new Map(series.map(o=>[o.year,o]));
       for(const union of Object.values(unions))byYear.set(union.year,union);
       series=[...byYear.values()];
     }
-    const union=unions[selectedYear];
+    let campusCount=scope==='national'?manifest.campuses:(school?.sourceCodes?.length||1);
+    if(series && hasField(selection)){
+      const filtered=fieldSeries(fieldRegistry,fieldCounts,allowed,y=>scopeCodes(school,y,!department),department);
+      series=filtered.annual;campusCount=filtered.campuses;
+    }
+    const union=!hasField(selection)&&unions[selectedYear];
     transitionNote.hidden=!union;
     if(union){
       const breakdown=union.bySource.map(({code,papers:n})=>(event.retiredCodes.includes(code)?"경과공시 ":"승계교 ")+code+" "+number(n)+"편").join(", ");
@@ -391,7 +417,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       transitionNote.append(sourceLink,document.createTextNode(" · "),historyLink);
     }
     const title=school?.institution?readSchoolName(school,selectedYear):schoolName(school,selectedYear);
-    const scopeLabel=[schoolCode?title||schoolCode:"전국",department].filter(Boolean).join(" · ");
+    const scopeLabel=[schoolCode?title||schoolCode:"전국",fieldLabel(selection),department].filter(Boolean).join(" · ");
     scopeTitle.textContent=scopeLabel+" 연구축별 추이";
     if(school)scopeTitle.title=[publicSchoolNames(school,selectedYear),activeDept?.annual.find(a=>a.year===selectedYear)?.deptEn].filter(Boolean).join(" · ");
     else scopeTitle.removeAttribute("title");
@@ -410,6 +436,13 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       return [publicSchoolNames(school,y),department,observations[i]?.deptEn,unions[y]?(department?"승계교 공시 "+schoolCode:"통합 학교 전체 · 원공시 간 중복 제외"):""].filter(Boolean).join(" · ");
     });
     const obs=observations[selected];
+    const observedAxes=new Set(observations.flatMap(o=>o?o.counts.map(([axis])=>axis):[]));
+    const totals=[campusCount,observations.reduce((sum,o)=>sum+(o?.papers||0),0),
+      scope==='national'&&!hasField(selection)?model.axes.length:observedAxes.size];
+    ['atlas-campuses','atlas-total','atlas-axes'].forEach((id,i)=>{
+      const target=document.getElementById(id);
+      if(target)target.textContent=number(totals[i]);
+    });
     stats.replaceChildren(element("strong",null,selectedYear+"년"),document.createTextNode(" · "+
       (obs?"소속 논문 "+papers(obs.papers)+" · 연구축 배정 "+papers(obs.assigned)+" · 미배정 "+papers(obs.papers-obs.assigned):"해당 연도 공시 없음")));
     const maximum=niceCeiling(model.maxima?.[scope] || model.maxima?.national ||
@@ -435,7 +468,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       if(q && !textKey([axis.id,axis.label].join(" ")).includes(q) && !textKey(axis.label).includes(q))continue;
       const points=observations.map(o=>o&&o.assigned?(o.values.get(Number(axis.id))||0):null);
       const total=points.reduce((sum,n)=>sum+(n||0),0);
-      if(scope!=="national" && !total) continue;
+      if((scope!=="national" || hasField(selection)) && !total) continue;
       const previous=selected>0?points[selected-1]:null, current=points[selected];
       rows.push({axis,points,total,current,delta:current!=null&&previous!=null?current-previous:null});
     }
@@ -457,7 +490,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       const title=element("span","st-axis-label",axis.label);title.title=axis.label;
       label.append(element("span","st-axis-id","축 "+id),title);
       const chart=sparkline(points,selected,maximum,color);
-      const paperHref=y=>paperListURL(y,method,sample,axis.id,schoolCode,department,department&&unions[y]?schoolCode:'');
+      const paperHref=y=>paperListURL(y,method,sample,axis.id,schoolCode,department,department&&unions[y]?schoolCode:'',selection);
       chart.addEventListener("click",e=>{
         const bounds=chart.getBoundingClientRect();
         const i=Math.max(0,Math.min(years.length-1,Math.round((e.clientX-bounds.left)/bounds.width*(years.length-1))));
@@ -507,9 +540,33 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     return aliases.includes(query) || (/^\d{1,7}$/.test(query)&&codes.includes(query.padStart(7,"0"))) ? s.code : "";
   }
   return {
+    loading() {
+      ++request; ++updateEpoch;
+      chartWrap.setAttribute("aria-busy","true");
+      stats.textContent="";guide.textContent="";transitionNote.hidden=true;
+      noSeries("선택한 범위의 집계를 불러오는 중입니다.");
+    },
+    failed() {
+      chartWrap.removeAttribute("aria-busy");
+      noSeries("선택한 범위의 자료를 불러오지 못했습니다.");
+    },
     async update(state) {
       const epoch=++updateEpoch;
       const changed=method!==state.method || sample!==state.sample || manifest!==state.manifest;
+      const fieldChanged=fieldLabel(selection)!==fieldLabel(state.selection||{});
+      selection=state.selection||{};fieldRegistry=state.fieldRegistry;fieldCounts=state.counts;
+      if(fieldChanged){
+        allowed=new Map();annualDepartments=new Map();
+        if(hasField(selection))for(const y of state.manifest.years){
+          const ids=matchingUnits(fieldRegistry,y,selection),map=new Map();
+          for(const id of ids){
+            const [code,dept]=fieldRegistry.units[id];
+            if(!map.has(code))map.set(code,new Set());
+            map.get(code).add(dept);
+          }
+          allowed.set(y,ids);annualDepartments.set(y,map);
+        }
+      }
       const yearChanged=selectedYear!==Number(state.year);
       method=state.method;sample=state.sample;manifest=state.manifest;selectedYear=Number(state.year);
       model=manifest.models[method+"-"+sample];
@@ -525,9 +582,9 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
         retired=new Map(history.events.flatMap(event=>event.retiredCodes.map(code=>[code,event.effectiveYear])));
         schoolInput.disabled=false;
       }
-      if(indexedYear!==selectedYear)indexSchools(selectedYear);
+      if(fieldChanged||indexedYear!==selectedYear)indexSchools(selectedYear);
       const requested=state.campus??schoolCode, code=resolveSchool(requested), dept=code?(state.dept??department):"";
-      if(changed||yearChanged||code!==schoolCode||dept!==department){
+      if(changed||fieldChanged||yearChanged||code!==schoolCode||dept!==department||(code&&!schoolData)){
         const result=chooseSchool(code,dept,null);
         if(requested!==code || (!code&&state.dept)) {
           root.dispatchEvent(new CustomEvent("trendscope",{detail:{campus:code,dept,historyMode:"replace"}}));

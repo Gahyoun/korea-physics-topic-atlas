@@ -1,3 +1,4 @@
+import {hasField,fieldLabel,matchingUnits} from './stemm-fields.js';
 import {enableMapFullscreen} from "./stemm-fullscreen.js";
 import {axisColor} from "./stemm-palette.js";
 const dataBase=new URL('./stemm-data/galaxy/',import.meta.url);
@@ -46,7 +47,22 @@ export function createGalaxy(host){
   for(const [id,name] of Object.entries(kindNames))kind.add(new Option(name,id));
   for(const btn of scopeButtons)btn.onclick=()=>{if(scope!==btn.dataset.scope)fire('galaxyfilter',{scope:btn.dataset.scope,type});};
   kind.onchange=()=>fire('galaxyfilter',{scope,type:kind.value});
-  const currentUnitIds=i=>scope==='medicine'?scopeRows[i]:data.papers[i][5];
+  let fieldRegistry, selection={}, fieldUnits=null;
+  function currentUnitIds(i){
+    const ids=scope==='medicine'?scopeRows[i]:data.papers[i][5];
+    return fieldUnits?ids.filter(id=>fieldUnits.has(id)):ids;
+  }
+  function selectFieldUnits(){
+    if(!hasField(selection))return null;
+    const matching=new Set([...matchingUnits(fieldRegistry,data.year,selection)]
+      .map(id=>fieldRegistry.units[id].join('\t')));
+    const visible=new Set();
+    unitBook.forEach(([code,,dept],id)=>{
+      const collegeOnly=scope==='medicine' && dept==='의과대학 (단과대만 확인)';
+      if(matching.has(code+'\t'+dept) || (collegeOnly && selection.field==='의학·보건' && !selection.mid && !selection.sub))visible.add(id);
+    });
+    return visible;
+  }
   function peersFor(i){
     const neighbors=scope==='medicine'?(medicalGraph?.adjacency.get(i)||[]):(data.papers[i][6]||[]);
     const peers=[];
@@ -125,11 +141,11 @@ export function createGalaxy(host){
     unitSearch=unitBook.map(([code,,dept])=>[key(campusLabels.get(code)+' '+dept),key(code+' '+dept)]);
   }
   function scopePopulation() {
-    useControls();population=[];
+    useControls();population=[];fieldUnits=selectFieldUnits();
     const campusCodes=new Set(),observedAxes=new Set();
     for(const [i,p] of data.papers.entries()) {
       const ids=currentUnitIds(i);
-      if(scope==='medicine'&&!ids.length)continue;
+      if((scope==='medicine'||fieldUnits)&&!ids.length)continue;
       const paperKind=sourceKinds[i];
       if(type==='journal_conf'){
         if(paperKind!=='journal'&&paperKind!=='conference')continue;
@@ -155,7 +171,7 @@ export function createGalaxy(host){
     if(old!==papersFilter.campus||source!==(papersFilter.source||''))syncPaperFilters('replace');
     saveOptions(campus,campusChoices,'전체 캠퍼스',papersFilter.campus);
     const label=scope==='medicine'?'전국 표본 중 해당 연도 공시와 저자 소속에서 의과대학·의학과·의예과·의학부 소속을 확인한 논문입니다. 세부 학과를 특정할 수 없는 의과대학 주소는 ‘단과대만 확인’으로 표시합니다.':'학부 공시에서 이공의약 소속 학과를 확인한 논문입니다.';
-    $('.gy-universe').textContent=label+' '+data.year+'년 '+kindNames[type]+' '+number(population.length)+'편 · '+number(campusCodes.size)+'개 캠퍼스. 지도 위치와 이웃은 전국 인용망에서 계산했습니다.';
+    $('.gy-universe').textContent=label+' '+[fieldLabel(selection),data.year+'년'].filter(Boolean).join(' · ')+' '+kindNames[type]+' '+number(population.length)+'편 · '+number(campusCodes.size)+'개 캠퍼스. 지도 위치와 이웃은 전국 인용망에서 계산했습니다.';
     $('.gy-caption span').textContent=(axisMethod==='m2'?'색과 목록은 제목·초록 키워드 연구축입니다.':'색과 목록은 인용 연구축입니다.')+' 점을 누르면 논문과 이웃을 확인할 수 있습니다.';
     fire('galaxycounts',{papers:population.length,campuses:campusCodes.size,axes:observedAxes.size,year:data.year});
     campusFilter();
@@ -292,7 +308,7 @@ export function createGalaxy(host){
     const schools=currentUnitIds(i).map(v=>unitBook[v]).filter(Boolean).map(u=>campusLabels.get(u[0])+' – '+u[2]+(directory.origin(u[0])?' ('+directory.origin(u[0])+')':''));
     if(schools.length)detail.append(el('p',schools.join(' · '),'gy-aff'));
     const peers=peersFor(i);
-    detail.append(el('h3','같은 해의 이웃 논문'),el('p',scope==='medicine'?'의과대학 소속 논문 간에 관측한 같은 해의 연결 중 선택한 출판물 유형·캠퍼스·학과에서 가중치가 큰 이웃을 최대 3편 표시합니다.':'전국망에서 제공하는 같은 해 상위 이웃 최대 3편 중 현재 출판물 유형·캠퍼스·학과에 해당하는 논문입니다.','gy-peer-note'));
+    detail.append(el('h3','같은 해의 이웃 논문'),el('p',scope==='medicine'?'의과대학 소속 논문 간에 관측한 같은 해의 연결 중 선택한 출판물 유형·계열·캠퍼스·학과에서 가중치가 큰 이웃을 최대 3편 표시합니다.':'전국망에서 제공하는 같은 해 상위 이웃 최대 3편 중 현재 출판물 유형·계열·캠퍼스·학과에 해당하는 논문입니다.','gy-peer-note'));
     if(!drawable(p))detail.append(el('p','좌표를 계산할 연결 근거가 부족합니다.'));
     if(scope==='medicine'&&!medicalGraph){
       const retry=el('button','의과대학 이웃 자료 다시 불러오기');retry.type='button';
@@ -386,8 +402,9 @@ export function createGalaxy(host){
   return {
     setLoading(){message('인용 은하 지도를 불러오는 중입니다.');},
     setError(txt){message(txt);},
-    async update({manifest,sample,method='m1',year,papers={axis:'',campus:'',dept:'',source:''},scope:nextScope='all',type:nextType='all',directory:nextDirectory,signal}){
+    async update({manifest,sample,method='m1',year,papers={axis:'',campus:'',dept:'',source:''},scope:nextScope='all',type:nextType='all',directory:nextDirectory,selection:nextSelection={},fieldRegistry:registry,signal}){
       const seq=++token;
+      selection=nextSelection;fieldRegistry=registry;
       papersFilter={...papers};
       scope=nextScope==='medicine'?'medicine':'all';
       type=Object.hasOwn(kindNames,nextType)?nextType:'all';useControls();

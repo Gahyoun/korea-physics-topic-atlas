@@ -231,7 +231,7 @@ const markup=`
       <svg data-ref="curve" class="ls-curve" role="img" aria-label="감마별 앙상블 불일치 Ω와 추정 표준오차"></svg>
       <details><summary>모든 해상도의 Ω와 표준오차</summary><div data-ref="curveTable" class="ls-table" role="region" aria-label="해상도별 전체 측정값" tabindex="0"></div></details>
     </section>
-    <section aria-label="해상도별 군집 흐름"><h2>해상도를 바꿀 때 학과가 모이는 방식</h2>
+    <section aria-labelledby="community-branches"><h2 id="community-branches">안정적인 커뮤니티별 분기</h2>
       <p class="ls-desc" data-ref="flowHint"></p><div class="ls-flow-scroll" tabindex="0" role="region" aria-label="해상도별 군집 그림. 가로로 스크롤할 수 있습니다"><svg data-ref="flow" role="group" aria-label="인접한 두 해상도에서 같은 학과가 속한 군집을 잇는 흐름"></svg></div>
       <p data-ref="flowRead" class="ls-flow-read" aria-live="polite"></p>
       <details data-ref="flowDetails"><summary>해상도별 군집과 연결 학과 수</summary>

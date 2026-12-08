@@ -76,3 +76,11 @@ h1{margin:0;line-height:1.18;letter-spacing:-.045em;font-size:clamp(30px,3vw,44p
 .atlas-map-fullscreen .ls-flow-scroll{max-height:none}
 .atlas-map-fullscreen .ls-matrix-figure{max-width:none}
 .atlas-map-fullscreen .gy-tools{flex-wrap:wrap}
+
+.atlas-field-picker{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.atlas-field-picker legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.atlas-field-picker label{display:grid;gap:4px;min-width:7rem;color:var(--muted);font-size:13px;font-weight:700}
+.atlas-field-picker select{max-width:100%;min-height:42px;padding:5px 9px;border:1px solid #9daac0;border-radius:6px;background:white;color:var(--ink);font:inherit}
+.atlas-field-picker select:disabled{color:#687588;background:#f4f6fa}
+#stemm-galaxy .atlas-field-picker{margin:15px 0}
+@media(max-width:600px){.atlas-field-picker{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-field-picker label{min-width:0}}

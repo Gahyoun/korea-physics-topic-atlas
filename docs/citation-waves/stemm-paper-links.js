@@ -1,10 +1,11 @@
-export function paperListURL(year, method, sample, axis, campus, dept, source='') {
+export function paperListURL(year, method, sample, axis, campus, dept, source='', selection={}) {
   const url=new URL('./galaxy/',import.meta.url);
   url.searchParams.set('year',year);url.searchParams.set('method',method);url.searchParams.set('sample',sample);
   if(axis!=null&&axis!=='')url.searchParams.set('axis',axis);
   if(campus)url.searchParams.set('campus',campus);
   if(dept)url.searchParams.set('dept',dept);
   if(source)url.searchParams.set('source',source);
+  for(const [key,value] of Object.entries(selection))if(value)url.searchParams.set(key,value);
   url.hash='papers';return url.href;
 }
 export function yearPaperLink(year, count, url){

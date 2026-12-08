@@ -1,3 +1,4 @@
+import {createFieldControls,fieldKeys,hasField} from './stemm-fields.js';
 import {schoolDisplay} from './stemm-school-display.js';
 const base = new URL('./', import.meta.url);
 const page = document.body.dataset.page;
@@ -7,13 +8,14 @@ const sampleControls = [...document.querySelectorAll('[name="atlas-sample"]')];
 const methods = {m1:'인용 기반',m2:'제목·초록 키워드 기반'};
 const samples = {with_conf:'학술대회 포함',without_conf:'학술대회 제외'};
 const defaults = {year:2025,method:'m1',sample:'with_conf',q:'',scope:'all',type:'all',axis:'',campus:'',dept:'',
-  college:'',major:'',middle:'',minor:'',source:''};
+  college:'',major:'',middle:'',minor:'',source:'',field:'',mid:'',sub:''};
 function readState() {
   const p = new URLSearchParams(location.search);
   const year = Number(p.get('year'));
   return {year:Number.isInteger(year) && year>=2014 && year<=2025 ? year : defaults.year,
     method:Object.hasOwn(methods,p.get('method')) ? p.get('method') : defaults.method,
     sample:Object.hasOwn(samples,p.get('sample')) ? p.get('sample') : defaults.sample,
+    ...Object.fromEntries(fieldKeys.map(k=>[k,['trends','galaxy'].includes(page)?p.get(k)||'':''])),
     q:p.get('q') || '',
     scope:page==='galaxy'&&p.get('scope')==='medicine'?'medicine':
       page==='landscape'&&p.get('scope')==='stem'?'stem':'all',
@@ -33,6 +35,7 @@ function updateURL(save) {
   if (save && url.href !== location.href) history[save+'State'](null,'',url);
   for (const [link,target] of links) {
     const next=new URLSearchParams(params);
+    if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of fieldKeys)next.delete(k);
     if(target.pathname!==base.pathname)for(const k of ['college','major','middle','minor'])next.delete(k);
     if(!/\/galaxy\/?$/.test(target.pathname)){for(const k of ['type','axis','source'])next.delete(k);if(next.get('scope')==='medicine')next.delete('scope');}
     if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of ['campus','dept'])next.delete(k);
@@ -54,7 +57,13 @@ if (page !== 'methods') {
   const medicalYears = page === 'galaxy' ? (await import('./stemm-medical-years.js')).medicalYears : null;
   const galaxy = page === 'galaxy' ? (await import('./stemm-galaxy.js')).createGalaxy(field('stemm-galaxy')) : null;
   let manifest, active, playing=false, timer;
-  let networkFrame=null,schoolRegistry;
+  let networkFrame=null,schoolRegistry,fieldRegistry;
+  const modelCounts=new Map();
+  const fieldHost=trends?document.querySelector('.atlas-filters'):galaxy?field('stemm-galaxy'):null;
+  const updateFields=fieldHost?createFieldControls(fieldHost,selection=>{
+    Object.assign(state,selection);stop();updateURL('push');render();
+  }):null;
+  if(galaxy)fieldHost.querySelector('.gy-filters').before(fieldHost.querySelector('.atlas-field-picker'));
   const fields=graph?(await import('./stemm-network-fields.js')).createNetworkFields(field('stemm-network'),next=>{
     Object.assign(state,next);stop();updateURL('push');render();
   }):null;
@@ -122,13 +131,19 @@ if (page !== 'methods') {
     if(field('atlas-method'))field('atlas-method').value=method;
     sampleControls.forEach(el => {el.checked=el.value===sample;});
     if (graph) {field('atlas-search').value=state.q; graph.setLoading();fields.load();}
-    land?.setLoading(state.scope);galaxy?.setLoading();periods?.hide();
+    trends?.loading();land?.setLoading(state.scope);galaxy?.setLoading();periods?.hide();
     const msg = field('atlas-message');
     msg.replaceChildren();
     try {
       if (!manifest) manifest=await json('manifest.json',request.signal);
       const model=manifest.models[method+'-'+sample];
       let directory;
+      const selection=Object.fromEntries(fieldKeys.map(k=>[k,state[k]]));
+      if(updateFields){
+        if(!fieldRegistry)fieldRegistry=await json('field-registry.json',request.signal);
+        if(request!==active)return;
+        updateFields(fieldRegistry,year,selection);
+      }
       if(graph||land||galaxy){
         if(!schoolRegistry)schoolRegistry=await Promise.all([json('schools.json',request.signal),json('school-lifecycle.json',request.signal)]);
         if(request!==active)return;
@@ -152,19 +167,24 @@ if (page !== 'methods') {
         land.update({frame:directory.frameLabels(frame),result,manifest,scope:state.scope});
       } else if(galaxy){
         await galaxy.update({manifest,sample,method,year,scope:state.scope,type:state.type,
-          papers:{axis:state.axis,campus:state.campus,dept:state.dept,source:state.source},directory,signal:request.signal});
+          papers:{axis:state.axis,campus:state.campus,dept:state.dept,source:state.source},directory,fieldRegistry,selection,signal:request.signal});
       } else if(periods){
         const path='periods/'+method+'-'+sample+'.json';
         const report=periodCache.get(path)||await json(path,request.signal);
         if(request!==active)return;
         periodCache.set(path,report);periods.update({report,year,url:new URL('stemm-data/'+path,base).href});
-      } else {await trends.update({manifest,method,sample,year,campus:state.campus,dept:state.dept});}
+      } else {
+        const key=method+'-'+sample;
+        if(hasField(selection)&&!modelCounts.has(key))modelCounts.set(key,await json('field-counts-'+key+'.json',request.signal));
+        if(request!==active)return;
+        await trends.update({manifest,method,sample,year,campus:state.campus,dept:state.dept,selection,fieldRegistry,counts:modelCounts.get(key)});
+      }
       if(playing && request===active){
         if(year===2025)stop();else timer=setTimeout(()=>selectYear(year+1,false),2100);
       }
     } catch (err) {
       if (request!==active || err.name==='AbortError') return;
-      stop();land?.setError('분석 자료를 불러오지 못했습니다.');galaxy?.setError('은하 지도 자료를 불러오지 못했습니다.');graph?.setError('자료를 불러오지 못했습니다.');
+      stop();trends?.failed();land?.setError('분석 자료를 불러오지 못했습니다.');galaxy?.setError('은하 지도 자료를 불러오지 못했습니다.');graph?.setError('자료를 불러오지 못했습니다.');
       const retry=document.createElement('button');
       retry.type='button'; retry.textContent='다시 불러오기'; retry.onclick=render;
       msg.replaceChildren('자료를 불러오지 못했습니다. ',retry);

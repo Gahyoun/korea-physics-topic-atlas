@@ -118,3 +118,4 @@
 !/docs/citation-waves/paper-communities/*.html
 !/code/method_references.py
 !/code/method-references.json
+!/code/export_wave_fields.py
