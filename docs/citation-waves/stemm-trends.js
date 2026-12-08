@@ -6,6 +6,12 @@ const DISPLAY_ROWS = 12;
 const FORMAT = new Intl.NumberFormat("ko-KR");
 const number = value => FORMAT.format(value);
 const papers = value => value == null ? "—" : number(value) + "편";
+const shareFormat = new Intl.NumberFormat("ko-KR", {maximumFractionDigits:2});
+const smallShareFormat = new Intl.NumberFormat("ko-KR", {maximumSignificantDigits:2});
+function percent(value, unit = "%") {
+  if (value == null) return "—";
+  return (Math.abs(value) < 0.01 ? smallShareFormat : shareFormat).format(value) + unit;
+}
 const textKey = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase().replace(/\s/g, "");
 
 function element(type, className, text) {
@@ -124,12 +130,12 @@ function sparkline(points, selected, maximum, color) {
   return svg;
 }
 
-function summaryTable(years, points, observations, names, selected, paperHref) {
+function summaryTable(years, counts, observations, names, selected, paperHref, shares) {
   const box = element("div","st-detail");
   const scroll = element("div","st-table-scroll");
   scroll.tabIndex=0;
   scroll.setAttribute("role","region");
-  scroll.setAttribute("aria-label","연도별 편수 표");
+  scroll.setAttribute("aria-label",shares?"연도별 비중과 편수 표":"연도별 편수 표");
   const table = element("table","st-table");
   const header = table.createTHead().insertRow();
   const appendCell = (row, text, tag, scope, current = false) => {
@@ -144,16 +150,17 @@ function summaryTable(years, points, observations, names, selected, paperHref) {
   }
   const body=table.createTBody();
   const rows = [
-    ["연구축 논문",points.map((p,i)=>p==null?unavailable(observations[i]):number(p))],
+    ["연구축 논문",counts.map((p,i)=>p==null?unavailable(observations[i]):number(p))],
     ["배정 논문",observations.map(o=>o?number(o.assigned):"—")],
     ["소속 논문",observations.map(o=>o?number(o.papers):"—")]
   ];
+  if(shares) rows.unshift(["선택 범위 내 비중",shares.map(value=>percent(value))]);
   for (const [label, values] of rows) {
     const row=body.insertRow();
     appendCell(row,label,"th","row");
     values.forEach((value,i)=>{
       appendCell(row,value,"td",null,i===selected);
-      if(label==="연구축 논문" && points[i]>0)row.lastElementChild.replaceChildren(yearPaperLink(years[i],points[i],paperHref(years[i])));
+      if(label==="연구축 논문" && counts[i]>0)row.lastElementChild.replaceChildren(yearPaperLink(years[i],counts[i],paperHref(years[i])));
     });
   }
   scroll.append(table);
@@ -168,6 +175,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
   let schoolCode = "", department = "", schoolData = null;
   let searchOptions = [], schoolByCode = new Map();
   let search = "", order = "year", showAll = false, request = 0, schoolError = false;
+  let nationalScale = "share";
   let graphState = null, currentLabelMap = new Map(), tooltipOwner = null;
   const expanded = new Set();
   const cache = new Map();
@@ -204,7 +212,10 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
   sortSelect.append(option("year","선택 연도 편수순"),option("total","관측 기간 누적순"),option("delta","전년 대비 증가순"),option("name","이름순"));
   const options=element("div","st-tools");
   const controls=element("div","st-tool-fields");
-  controls.append(field("연구축 검색",axisInput),field("목록 정렬",sortSelect));
+  const scaleSelect=element("select","st-input");
+  scaleSelect.append(option("share","선택 범위 내 비중 (%)"),option("count","절대 편수 (편)"));
+  const scaleField=field("그래프 단위",scaleSelect);
+  controls.append(scaleField,field("연구축 검색",axisInput),field("목록 정렬",sortSelect));
   const visibleCount=element("p","st-results");
   visibleCount.setAttribute("role","status");
   options.append(controls,visibleCount);
@@ -222,7 +233,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
   root.classList.add("st-view");
   root.replaceChildren(form,head,options,guide,chartWrap,more,tooltip);
   const closeTooltip=()=>{tooltip.hidden=true;tooltipOwner=null;};
-  function showPoint(event, chart, points) {
+  function showPoint(event, chart, points, counts) {
     if (!graphState || event.pointerType === "touch") return;
     const bounds=chart.getBoundingClientRect();
     if (!bounds.width) return;
@@ -231,7 +242,9 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     const value=points[index], obs=graphState.observations[index];
     const line=graphState.names[index];
     const year=graphState.years[index];
-    tooltip.replaceChildren(element("strong",null,year+"년 · "+(value==null?unavailable(obs):papers(value))));
+    const display=value==null?unavailable(obs):graphState.share?percent(value):papers(value);
+    tooltip.replaceChildren(element("strong",null,year+"년 · "+display));
+    if(graphState.share && value!=null) tooltip.append(element("span",null,"연구축 "+papers(counts[index])+" / 선택 범위 "+papers(obs.papers)));
     if (line) tooltip.append(element("span",null,line));
     tooltip.hidden=false;tooltipOwner=chart;
     const tip=tooltip.getBoundingClientRect();
@@ -392,6 +405,11 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     closeTooltip();
     const school=schoolByCode.get(schoolCode);
     const scope=schoolCode?(department?"department":"school"):"national";
+    const share=scope==="national" && nationalScale==="share";
+    scaleField.hidden=scope!=="national";
+    scaleSelect.value=nationalScale;
+    sortSelect.options[0].text=share?"선택 연도 비중순":"선택 연도 편수순";
+    sortSelect.options[1].text=share?"기간 합산 비중순":"관측 기간 누적순";
     const activeDept=schoolData?.departments.find(d=>d.dept===department);
     let series=scope==="national"?model.annual:scope==="school"?schoolData?.annual:activeDept?.annual;
     const event=mergerEvents?.find(e=>e.successorCodes.length===1&&e.successorCodes[0]===schoolCode);
@@ -445,10 +463,8 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     });
     stats.replaceChildren(element("strong",null,selectedYear+"년"),document.createTextNode(" · "+
       (obs?"소속 논문 "+papers(obs.papers)+" · 연구축 배정 "+papers(obs.assigned)+" · 미배정 "+papers(obs.papers-obs.assigned):"해당 연도 공시 없음")));
-    const maximum=niceCeiling(model.maxima?.[scope] || model.maxima?.national ||
-      Math.max(1,...model.annual.flatMap(x=>x.counts.map(p=>p[1]))));
-    guide.textContent=(scope==="school"?"모든 캠퍼스":scope==="department"?"모든 학과":"전국 연구축")+"에 같은 세로 눈금 0–"+number(maximum)+"편을 적용했습니다. 선의 연도를 누르면 해당 논문을 볼 수 있습니다. 행을 펼치면 연도별 편수와 논문 목록 링크가 표시됩니다.";
-    graphState={years,observations,names};
+    guide.textContent="";
+    graphState={years,observations,names,share};
     labels.replaceChildren();
     for(const [i,y] of years.entries()) {
       const tick=element("span",i===selected?"st-this-year":"",String(y));
@@ -466,12 +482,20 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     const rows=[];
     for(const axis of model.axes) {
       if(q && !textKey([axis.id,axis.label].join(" ")).includes(q) && !textKey(axis.label).includes(q))continue;
-      const points=observations.map(o=>o&&o.assigned?(o.values.get(Number(axis.id))||0):null);
-      const total=points.reduce((sum,n)=>sum+(n||0),0);
+      const counts=observations.map(o=>(share?o?.papers:o?.assigned)?(o.values.get(Number(axis.id))||0):null);
+      const total=counts.reduce((sum,n)=>sum+(n||0),0);
       if((scope!=="national" || hasField(selection)) && !total) continue;
+      const points=share?counts.map((n,i)=>n==null?null:100*n/observations[i].papers):counts;
       const previous=selected>0?points[selected-1]:null, current=points[selected];
-      rows.push({axis,points,total,current,delta:current!=null&&previous!=null?current-previous:null});
+      rows.push({axis,counts,points,total,current,delta:current!=null&&previous!=null?current-previous:null});
     }
+    const maximum=share
+      ? niceCeiling(rows.reduce((max,row)=>Math.max(max,...row.points),0))
+      : niceCeiling(model.maxima?.[scope] || model.maxima?.national || Math.max(1,...model.annual.flatMap(x=>x.counts.map(p=>p[1]))));
+    if(rows.length) guide.textContent=share
+      ? "각 연도에 선택한 범위의 전체 논문(미배정 포함) 중 이 연구축에 배정된 비율입니다. 검색에 맞는 모든 연구축에 같은 세로 눈금 0–"+percent(maximum)+"를 적용합니다. 전년 대비 변화는 퍼센트포인트(%p)입니다."
+      : (scope==="school"?"모든 캠퍼스":scope==="department"?"모든 학과":"전국 연구축")+"에 같은 세로 눈금 0–"+number(maximum)+"편을 적용했습니다.";
+    if(rows.length) guide.append(" 선의 연도를 누르면 논문 목록을, 행을 펼치면 연도별 수치를 볼 수 있습니다.");
     if(order==="name") rows.sort((a,b)=>a.axis.label.localeCompare(b.axis.label)||a.axis.id-b.axis.id);
     else {
       const key=order==="year"?"current":order;
@@ -482,7 +506,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     clear.hidden=!search;
     const fragment=document.createDocumentFragment();
     if(!visible.length) fragment.append(element("div","st-empty","일치하는 연구축이 없습니다."));
-    for(const {axis,points,current,delta} of visible) {
+    for(const {axis,counts,points,current,delta} of visible) {
       const id=String(axis.id),color=colorFor(axis);
       const details=element("details","st-row");details.open=expanded.has(id);
       const summary=element("summary","st-summary");
@@ -494,19 +518,20 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       chart.addEventListener("click",e=>{
         const bounds=chart.getBoundingClientRect();
         const i=Math.max(0,Math.min(years.length-1,Math.round((e.clientX-bounds.left)/bounds.width*(years.length-1))));
-        if(points[i]>0){e.preventDefault();location.assign(paperHref(years[i]));}
+        if(counts[i]>0){e.preventDefault();location.assign(paperHref(years[i]));}
       });
-      chart.addEventListener("pointermove",event=>showPoint(event,chart,points));
+      chart.addEventListener("pointermove",event=>showPoint(event,chart,points,counts));
       chart.addEventListener("pointerleave",()=>{if(tooltipOwner===chart)closeTooltip();});
-      const count=element("strong","st-count",papers(current));
+      const currentText=share?percent(current):papers(current);
+      const count=element("strong","st-count",currentText);
       if(current==null)count.title=unavailable(obs);
-      const deltaText=delta==null?"—":(delta>0?"+":"")+number(delta)+"편";
+      const deltaText=delta==null?"—":(delta>0?"+":"")+(share?percent(delta,"%p"):papers(delta));
       const diff=element("span","st-diff"+(delta>0?" st-up":delta<0?" st-down":""),deltaText);
       const chevron=element("span","st-chevron");chevron.setAttribute("aria-hidden","true");
       summary.append(label,chart,count,diff,chevron);
-      summary.setAttribute("aria-label",`축 ${id} ${axis.label}, ${selectedYear}년 ${current==null?unavailable(obs):papers(current)}, 전년 대비 ${deltaText}. 연도별 표`);
+      summary.setAttribute("aria-label",`축 ${id} ${axis.label}, ${selectedYear}년 ${current==null?unavailable(obs):currentText}, 전년 대비 ${deltaText}. 연도별 표`);
       details.append(summary);
-      const addTable=()=>{if(details.childElementCount===1) details.append(summaryTable(years,points,observations,names,selected,paperHref));};
+      const addTable=()=>{if(details.childElementCount===1) details.append(summaryTable(years,counts,observations,names,selected,paperHref,share?points:null));};
       if(details.open)addTable();
       details.addEventListener("toggle",()=>{
         if(!details.isConnected)return;
@@ -527,6 +552,11 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
   deptSelect.addEventListener("change",()=>{department=deptSelect.value;showAll=false;expanded.clear();reportScope("push");render();});
   axisInput.addEventListener("input",()=>{search=axisInput.value.trim();showAll=false;render();});
   sortSelect.addEventListener("change",()=>{order=sortSelect.value;render();});
+  scaleSelect.addEventListener("change",()=>{
+    nationalScale=scaleSelect.value;
+    root.dispatchEvent(new CustomEvent("trendscale",{detail:nationalScale}));
+    render();
+  });
   clear.addEventListener("click",()=>{axisInput.value="";search="";showAll=false;render();axisInput.focus();});
   more.addEventListener("click",()=>{showAll=!showAll;render();});
   root.addEventListener("keydown",event=>{if(event.key==="Escape")closeTooltip();});
@@ -552,6 +582,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     },
     async update(state) {
       const epoch=++updateEpoch;
+      nationalScale=state.scale==="count"?"count":"share";
       const changed=method!==state.method || sample!==state.sample || manifest!==state.manifest;
       const fieldChanged=fieldLabel(selection)!==fieldLabel(state.selection||{});
       selection=state.selection||{};fieldRegistry=state.fieldRegistry;fieldCounts=state.counts;

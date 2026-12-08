@@ -8,13 +8,14 @@ const sampleControls = [...document.querySelectorAll('[name="atlas-sample"]')];
 const methods = {m1:'인용 기반',m2:'제목·초록 키워드 기반'};
 const samples = {with_conf:'학술대회 포함',without_conf:'학술대회 제외'};
 const defaults = {year:2025,method:'m1',sample:'with_conf',q:'',scope:'all',type:'all',axis:'',campus:'',dept:'',
-  college:'',major:'',middle:'',minor:'',source:'',field:'',mid:'',sub:''};
+  college:'',major:'',middle:'',minor:'',source:'',field:'',mid:'',sub:'',scale:'share'};
 function readState() {
   const p = new URLSearchParams(location.search);
   const year = Number(p.get('year'));
   return {year:Number.isInteger(year) && year>=2014 && year<=2025 ? year : defaults.year,
     method:Object.hasOwn(methods,p.get('method')) ? p.get('method') : defaults.method,
     sample:Object.hasOwn(samples,p.get('sample')) ? p.get('sample') : defaults.sample,
+    scale:page==='trends' && p.get('scale')==='count'?'count':'share',
     ...Object.fromEntries(fieldKeys.map(k=>[k,['trends','galaxy'].includes(page)?p.get(k)||'':''])),
     q:p.get('q') || '',
     scope:page==='galaxy'&&p.get('scope')==='medicine'?'medicine':
@@ -35,6 +36,7 @@ function updateURL(save) {
   if (save && url.href !== location.href) history[save+'State'](null,'',url);
   for (const [link,target] of links) {
     const next=new URLSearchParams(params);
+    if(!/\/(waves|trends)\/?$/.test(target.pathname))next.delete('scale');
     if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of fieldKeys)next.delete(k);
     if(target.pathname!==base.pathname)for(const k of ['college','major','middle','minor'])next.delete(k);
     if(!/\/galaxy\/?$/.test(target.pathname)){for(const k of ['type','axis','source'])next.delete(k);if(next.get('scope')==='medicine')next.delete('scope');}
@@ -50,6 +52,9 @@ if (page !== 'methods') {
   if(trends)field('stemm-trends').addEventListener('trendscope',event=>{
     const {campus,dept,historyMode}=event.detail;
     Object.assign(state,{campus,dept});updateURL(historyMode);
+  });
+  if(trends)field('stemm-trends').addEventListener('trendscale',event=>{
+    state.scale=event.detail;updateURL('push');
   });
   const periods = page === 'periods' ? (await import('./stemm-periods.js')).createPeriods(field('stemm-periods')) : null;
   const periodCache=new Map();
@@ -177,7 +182,7 @@ if (page !== 'methods') {
         const key=method+'-'+sample;
         if(hasField(selection)&&!modelCounts.has(key))modelCounts.set(key,await json('field-counts-'+key+'.json',request.signal));
         if(request!==active)return;
-        await trends.update({manifest,method,sample,year,campus:state.campus,dept:state.dept,selection,fieldRegistry,counts:modelCounts.get(key)});
+        await trends.update({manifest,method,sample,year,scale:state.scale,campus:state.campus,dept:state.dept,selection,fieldRegistry,counts:modelCounts.get(key)});
       }
       if(playing && request===active){
         if(year===2025)stop();else timer=setTimeout(()=>selectYear(year+1,false),2100);
