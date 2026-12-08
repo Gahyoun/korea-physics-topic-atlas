@@ -147,7 +147,11 @@ def run_layer(ck_base,public,output,key,year,data):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--year',type=int,action='append')
     p.add_argument('--workspace',type=Path,default=BASE,help='Local reconstruction inputs, graph and curriculum medoid files')
-    p.add_argument('--public',type=Path,default=BASE.parent.parent/'korea-physics-topic-atlas/docs/citation-waves/stemm-data')
+    public_root=BASE.parent.parent
+    if not (public_root/'docs/citation-waves/stemm-data').is_dir():
+        public_root=next((public_root/name for name in ('korea-stemm-topic-atlas','korea-physics-topic-atlas')
+                          if (public_root/name/'docs').is_dir()),public_root/'korea-stemm-topic-atlas')
+    p.add_argument('--public',type=Path,default=public_root/'docs/citation-waves/stemm-data')
     p.add_argument('--checkpoints',type=Path,default=BASE.parent/'landscape_ensemble/stem')
     p.add_argument('--source',type=Path,default=BASE.parent/'stemm_1990_2025')
     args=p.parse_args();out=args.public/'landscapes/curriculum-comparison';out.mkdir(parents=True,exist_ok=True)

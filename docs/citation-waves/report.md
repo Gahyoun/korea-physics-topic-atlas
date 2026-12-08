@@ -2,7 +2,7 @@
 
 2014–2025년 논문 27,053편의 참고문헌으로 58개 연구 군집을 찾았다. 국내 물리학계열 학과에서 관측된 전국 연구 주제의 분포와 대학별 분야 논문의 편수 변화를 비교했다.
 
-[대학별 연도별 그래프](https://gahyoun.github.io/korea-physics-topic-atlas/citation-waves/) · [전국 그림](national-waves.pdf) · [58개 대학 그림](schools.zip)
+[대학별 연도별 그래프](https://gahyoun.github.io/korea-stemm-topic-atlas/citation-waves/) · [전국 그림](national-waves.pdf) · [58개 대학 그림](schools.zip)
 
 ## 전국 인용 군집별 논문 수와 비중
 

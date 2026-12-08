@@ -6,7 +6,7 @@ import json
 
 SITE = Path(__file__).resolve().parents[1] / "docs" / "citation-waves"
 TITLE = "STEMM research wave"
-GITHUB = "https://github.com/Gahyoun/korea-physics-topic-atlas"
+GITHUB = "https://github.com/Gahyoun/korea-stemm-topic-atlas"
 PAGES = {"trends": ("waves/", "연구 흐름"), "periods": ("periods/", "대학·학과별 특화 시기"), "network": ("./", "유사 연구 네트워크"), "galaxy": ("galaxy/", "인용 은하 지도"), "landscape": ("landscape/", "학과 유사도·안정점"), "methods": ("methods/", "자료와 방법")}
 
 def filters(graph, galaxy=False):

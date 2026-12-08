@@ -23,7 +23,7 @@ OpenAlex 대표 토픽이 기록된 논문은 29,106편이다. 추가 토픽 58,
 | `kps_primary_id`, `kps_primary_label`, `kps_secondary_ids`, `kps_secondary_labels`, `kps_fit`, `kps_mapping_rationale_ko` | 군집의 대표 제목·주제어 등에서 해석한 한국물리학회 분과와 대응 근거다. 같은 군집의 논문은 같은 대응을 물려받는다. `direct`는 직접 대응, `boundary`는 여러 분야 경계, `weak`는 약한 대응이다. |
 | `openalex_primary_topic_id`, `openalex_primary_topic_label`, `openalex_additional_topic_ids`, `openalex_additional_topic_labels`, `additional_zero_score_count`, `additional_absent_score_count` | 해당 논문의 OpenAlex 대표·추가 토픽과, 추가 후보 중 점수 0 또는 점수 결측의 수다. 배열은 JSON 형식이다. |
 
-학습 논문은 참고문헌 공유망의 가중 Leiden 군집에서 배정했다. 2026년 논문은 고정한 학습 군집 중 이웃의 가중치 합이 가장 큰 군집으로 투영했다. `citation_status=assigned`가 되려면 고유 참고문헌이 3개 이상, 후보 군집 이웃이 2편 이상, 해당 이웃의 가중치 점유율이 35% 이상이어야 한다. 학습 군집에는 배정 검토 전후 각각 30편 이상이 남아야 한다. 참고문헌으로 군집을 정한 뒤 분과를 대응시켰다. OpenAlex 토픽은 서비스가 별도로 공급한 논문별 분류다. [군집 학습 코드](https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/code/citation_waves/fit.py) · [군집별 분과 대응과 근거](../kps-fields.json)
+학습 논문은 참고문헌 공유망의 가중 Leiden 군집에서 배정했다. 2026년 논문은 고정한 학습 군집 중 이웃의 가중치 합이 가장 큰 군집으로 투영했다. `citation_status=assigned`가 되려면 고유 참고문헌이 3개 이상, 후보 군집 이웃이 2편 이상, 해당 이웃의 가중치 점유율이 35% 이상이어야 한다. 학습 군집에는 배정 검토 전후 각각 30편 이상이 남아야 한다. 참고문헌으로 군집을 정한 뒤 분과를 대응시켰다. OpenAlex 토픽은 서비스가 별도로 공급한 논문별 분류다. [군집 학습 코드](https://github.com/Gahyoun/korea-stemm-topic-atlas/blob/main/code/citation_waves/fit.py) · [군집별 분과 대응과 근거](../kps-fields.json)
 
 ## 보류 사유
 
@@ -37,6 +37,6 @@ OpenAlex 대표 토픽이 기록된 논문은 29,106편이다. 추가 토픽 58,
 | `few_community_neighbors` | 후보 군집 안의 이웃이 2편 미만 |
 | `low_support` | 후보 군집의 연결 가중치 점유율이 35% 미만 |
 
-원 논문 표를 저널·군집·대표 토픽·추가 토픽 조합으로 다시 집계해 저널 CSV와 웹 집계의 모든 행을 대조했다. [웹 집계](../journal-map.json) · [CSV 생성·검증 코드](https://github.com/Gahyoun/korea-physics-topic-atlas/blob/main/code/citation_waves/build_classification_csv.py)
+원 논문 표를 저널·군집·대표 토픽·추가 토픽 조합으로 다시 집계해 저널 CSV와 웹 집계의 모든 행을 대조했다. [웹 집계](../journal-map.json) · [CSV 생성·검증 코드](https://github.com/Gahyoun/korea-stemm-topic-atlas/blob/main/code/citation_waves/build_classification_csv.py)
 
 세부 주제의 교차 집계 원자료도 제공한다. [연도별 모아레 집계 CSV](moire-series.csv) · [논문별 포함·제외 판정 CSV](moire-works.csv)

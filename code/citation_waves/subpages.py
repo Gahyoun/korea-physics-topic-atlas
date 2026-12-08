@@ -28,7 +28,7 @@ def shell(key,title,intro,body,script=''):
 <link rel="stylesheet" href="../waves.css"><link rel="stylesheet" href="../sections.css">{script}</head>
 <body class="subpage {key}-page"><a href="#main" class="skip">본문 바로가기</a><header><div class="wrap top"><a class="brand" href="../physics.html"><img src="../../assets/waves-mark.svg?v=circle" width="32" height="32" alt="">한국 물리학 연구 흐름</a><nav aria-label="연구 지도 메뉴">{links}</nav></div></header>
 <main class="wrap" id="main"><div class="sub-intro"><h1>{txt(title)}</h1><p>{txt(intro)}</p></div>{body}</main>
-<footer><div class="wrap"><a href="../physics.html">연구 흐름</a><a href="https://github.com/Gahyoun/korea-physics-topic-atlas">GitHub ↗</a></div></footer></body></html>'''
+<footer><div class="wrap"><a href="../physics.html">연구 흐름</a><a href="https://github.com/Gahyoun/korea-stemm-topic-atlas">GitHub ↗</a></div></footer></body></html>'''
 
 
 def grid(caption,headers,rows):

@@ -76,7 +76,12 @@ if __name__=='__main__':
     p.add_argument('--block',type=int,default=0);p.add_argument('--blocks',type=int,default=1)
     here=Path(__file__).resolve().parent
     p.add_argument('--workspace',type=Path,default=here,help='Directory with source/data/bipartite network information.xlsx')
-    p.add_argument('--analysis-code',type=Path,default=(here.parent if (here.parent/'community_landscape.py').exists() else here.parent.parent/'korea-physics-topic-atlas/code'))
+    code=here.parent
+    if not (code/'community_landscape.py').is_file():
+        root=here.parent.parent
+        code=next((root/name/'code' for name in ('korea-stemm-topic-atlas','korea-physics-topic-atlas')
+                   if (root/name/'code/community_landscape.py').is_file()),root/'korea-stemm-topic-atlas/code')
+    p.add_argument('--analysis-code',type=Path,default=code)
     args=p.parse_args();base=args.workspace
     if args.mode=='prepare':prepare(base)
     if args.mode=='fit':fit(base,args.gamma,args.runs,range(args.block,args.runs,args.blocks))
