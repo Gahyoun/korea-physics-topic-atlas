@@ -17,6 +17,32 @@ REASONS = dict(noReference="연결된 참고문헌 ID 없음", fewRaw="원자료
                fewerThanTwoInWinner="최고점 군집을 지지하는 키워드 2개 미만", tiedWithTwoOrMore="키워드 근거 충족 후 최고점 동점")
 
 
+def count_cited_works(table, checkpoint):
+    """Count citing–cited pairs once per paper and audit the fixed model's vocabulary."""
+    batches = []
+    citing_works = 0
+    for batch in table.to_batches(max_chunksize=16_384):
+        lists = []
+        for wid, refs in zip(batch["wid"].to_pylist(), batch["refs"].to_pandas()):
+            if refs is None or not len(refs):
+                continue
+            unique = np.unique(refs)
+            unique = unique[unique != int(wid[1:])]
+            if len(unique):
+                lists.append(unique)
+        if lists:
+            batches.append(np.concatenate(lists))
+            citing_works += len(lists)
+    ids, frequencies = np.unique(np.concatenate(batches), return_counts=True)
+    low, high = json.loads((checkpoint / "settings.json").read_text())["reference_df"]
+    eligible = (frequencies >= low) & (frequencies <= high)
+    with np.load(checkpoint / "reference_vocabulary.npz") as saved:
+        np.testing.assert_array_equal(ids[eligible], saved["reference_id"])
+    return dict(works=len(table), worksWithReferences=citing_works,
+                distinctCitedWorks=len(ids), distinctCitationPairs=int(frequencies.sum()),
+                retainedCitedWorks=int(eligible.sum()), referenceDfRange=[low, high])
+
+
 def citation_coverage(base, sample):
     checkpoint = base / "models/m1" / sample / "checkpoints"
     docs = pd.read_parquet(checkpoint.parent / "work_axes.parquet", columns=["wid", "year", "g2"])
@@ -30,9 +56,10 @@ def citation_coverage(base, sample):
     why = np.select([raw == 0,raw < 3,kept < 3,degree < 2,docs.g2 == 0],
                     ["noReference","fewRaw","fewUsable","fewNeighbors","smallGroup"], default="")
     assert np.array_equal(why=="", docs.g2.to_numpy()>0)
-    return [dict(year=int(year),papers=len(g),assigned=int((g.g2>0).sum()),
+    annual = [dict(year=int(year),papers=len(g),assigned=int((g.g2>0).sum()),
                  reasons={k:int((why[g.index]==k).sum()) for k in list(REASONS)[:5]})
             for year,g in docs.groupby("year")]
+    return annual, count_cited_works(table, checkpoint)
 
 
 def bounds(values):
@@ -52,7 +79,7 @@ def export(source, out):
         params = [dict(gamma=int(r.resolution),axes=int(r.communities),papers=int(r.total),assigned=int(r.assigned))
                   for r in grp.sort_values("resolution").itertuples()]
         if method=="m1":
-            coverage = citation_coverage(base, sample)
+            coverage, reference_counts = citation_coverage(base, sample)
             rows = pd.read_csv(store / "runs.csv")
             seed = rows.loc[(rows.variant=="full") & (rows.seed!=7307) & (rows.comparison=="original")]
             drop = rows.loc[(rows.variant=="drop10") & (rows.comparison=="same_seed_full")]
@@ -72,6 +99,8 @@ def export(source, out):
         assert len(seed)==5 and len(drop)==3 and all(r["papers"]==r["assigned"]+sum(r["reasons"].values()) for r in coverage)
         assert sum(r["assigned"] for r in coverage)==next(p["assigned"] for p in params if p["gamma"]==2)
         variants[f"{method}-{sample}"]=dict(resolutions=params,coverage=coverage,seed=record(seed),edgeDrop=record(drop))
+        if method == "m1":
+            variants[f"{method}-{sample}"]["referenceCounts"] = reference_counts
     agreement=pd.read_csv(base/"comparison/paper_agreement.csv").to_dict("records")
     write_json(out/"paper-robustness.json",dict(variants=variants,reasons=REASONS,comparisons=agreement))
 

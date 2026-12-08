@@ -2,6 +2,7 @@
 <nav class="method-index krds-in-page-navigation-area" aria-label="자료와 방법 목차">
   <strong class="in-page-navigation-header">이 페이지의 목차</strong>
   <ul class="in-page-navigation-list">
+    <li><a href="#citation-axes">인용 기반 연구축</a></li>
     <li><a href="#network">유사 연구 네트워크</a></li>
     <li><a href="#galaxy">인용 은하 지도</a></li>
     <li><a href="#landscape">학과 유사도·안정점</a></li>
@@ -22,6 +23,41 @@
     </ul>
     <p><a href="https://academyinfo.go.kr/index.do?lang=en">대학알리미</a> · <a href="https://help.openalex.org/data/work-types/">OpenAlex 문헌 유형</a> · <a href="../stemm-data/manifest.json" download>전국 집계 JSON</a></p>
   </aside>
+  <section id="citation-axes" tabindex="-1" aria-labelledby="citation-axes-title">
+    <header><h2 id="citation-axes-title">인용 기반 연구축은 어떻게 만들어지나?</h2><a data-atlas-nav href="../waves/">연구 흐름 열기</a></header>
+    <p><strong>기본 화면의 238개는 비슷한 참고문헌을 인용한 논문들의 주제 군집 수다.</strong> 1990–2025년 한국 STEMM 표본의 논문마다 OpenAlex의 <code>referenced_works</code>에서 ‘이 논문이 어떤 문헌을 인용했는가’를 읽었다. 연도와 한국 소속 조건은 인용하는 논문에 적용한다. 인용 대상에는 해외 연구와 1990년 이전 문헌도 들어갈 수 있다. 아래 집계는 OpenAlex가 문헌 ID에 연결한 참고문헌을 기준으로 한다. <a href="https://help.openalex.org/data/works/citations/">OpenAlex 인용 데이터 설명</a></p>
+    <ul class="method-items">
+      <li><strong>인용하는 논문 748,142편.</strong> 학술대회를 포함한 학습 표본이다. 이 중 720,237편에서 참고문헌 ID가 한 개 이상 확인됐다.</li>
+      <li><strong>인용된 고유 문헌 8,560,265편.</strong> 여러 논문이 같은 문헌을 인용해도 문헌 수에서는 한 편이다. 인용한 논문과 인용된 문헌의 쌍으로 세면 21,920,426건이다.</li>
+      <li><strong>유사도 계산에 쓴 참고문헌 1,990,195편.</strong> 표본에서 3–100편의 서로 다른 논문이 인용한 문헌이다. 이 단계에서 참고문헌 하나가 입력 행렬의 열 하나가 된다.</li>
+      <li><strong>최종 연구축 238개.</strong> 위 참고문헌으로 인용하는 논문들 사이의 유사도를 측정하고, 논문망을 나누어 얻은 결과다. 587,905편이 한 축씩 배정됐다(전체의 78.6%).</li>
+    </ul>
+    <p>학술대회를 제외한 표본에서는 672,765편이 인용한 고유 문헌 8,395,856편 가운데 1,919,094편을 유사도 계산에 쓰고, 231개 군집을 얻었다. 두 표본 모두 축 수는 분할한 뒤 정해진다. <a href="../stemm-data/paper-robustness.json" download>두 표본의 참고문헌 수와 군집 수 내려받기 (JSON)</a></p>
+    <h3>참고문헌 목록에서 연구축까지</h3>
+    <ol class="method-items">
+      <li><strong>논문별 참고문헌 목록을 만든다.</strong> 행은 1990–2025년 한국 STEMM 소속 표본의 고유 논문, 열은 이 논문들이 인용한 OpenAlex 문헌 ID다.{{cite:openalex|인용 논문과 피인용 문헌의 식별}} 논문 한 편의 목록에서 중복 ID와 그 논문 자신의 ID를 제거한다. 각 참고문헌을 학습 표본 몇 편이 인용했는지 세고, 3–100편에서 관측된 문헌만 남긴다. 여기서 빈도는 이 한국 표본 안에서 센 값이다.</li>
+      <li><strong>두 논문이 공유한 문헌에 가중치를 준다.</strong> 남긴 문헌 중 드물게 인용된 문헌을 함께 인용할수록 높은 점수를 준다. 각 논문의 벡터 길이를 1로 맞춘 다음 두 벡터의 내적(코사인 유사도)을 구한다. 참고문헌 목록이 긴 논문도 길이 보정을 거친다.{{cite:idf|공통축의 문헌 빈도 가중치}}{{cite:cos|공통축의 길이 보정과 코사인 유사도}}</li>
+      <li><strong>비슷한 논문끼리 선을 잇는다.</strong> 두 논문이 같은 선행연구를 인용하는 관계를 서지결합이라고 한다.{{cite:couple|공유 참고문헌으로 논문을 연결하는 원리}} 남은 참고문헌이 각각 3편 이상인 논문들을 비교한다. 그중 2편 이상을 공유하고 코사인이 0.05 이상이면 이웃 후보가 된다. 각 논문에서 점수가 높은 12편까지 고르고, 어느 한쪽에서라도 고른 쌍을 무방향 선으로 연결한다. 참고문헌 한 편만 겹친 쌍은 여기서 제외된다. 선의 가중치는 코사인이다. 다른 논문들이 고른 선도 들어오므로 한 논문의 최종 이웃은 12편을 넘을 수 있다.</li>
+      <li><strong>논문망을 나누고 축 이름을 붙인다.</strong> 가중 Leiden으로 서로 강하게 연결된 논문들을 묶는다. 기본 화면은 해상도 γ=2의 분할을 쓴다. 전체 망에서 이웃이 2편 이상인 논문이 30편 이상 남는 군집을 연구축으로 채택한다. 그 조건을 충족하는 논문은 축 하나에만 배정하고, 나머지는 미배정(0)으로 둔다. 축 번호는 배정 편수가 큰 군집부터 붙인다. 각 축에 배정된 논문에서 가장 흔한 OpenAlex 대표 토픽명을 사후에 붙이므로, 서로 다른 세부 주제가 한 축에 들어갈 수 있다.{{cite:leiden|논문망을 분할해 고정 연구축을 얻는 단계}}</li>
+    </ol>
+    <details><summary>참고문헌 가중치와 군집 분할 수식</summary>
+      <p><var>N</var>은 선택한 학술대회 조건의 전체 기간 학습 논문 수로, 참고문헌 ID가 없는 논문도 포함한다. <var>dfᵣ</var>은 그중 문헌 <var>r</var>을 인용한 고유 논문 수다. 논문 <var>p</var>가 인용하고 빈도 기준을 통과한 문헌의 집합을 <var>Rₚ</var>라 하면, 다음 식에서 각 공유 문헌은 분자에 가중치의 제곱만큼 기여한다.{{cite:idf|표본 내 문헌의 희소성}}{{cite:cos|정규화한 인용 벡터의 내적}}</p>
+      <div class="atlas-formula"><span>wᵣ = 1 + ln[(N + 1)/(dfᵣ + 1)]</span><span>S<sub>pq</sub> = (∑<sub>r∈Rₚ∩R<sub>q</sub></sub> wᵣ²) / [√(∑<sub>r∈Rₚ</sub> wᵣ²) √(∑<sub>r∈R<sub>q</sub></sub> wᵣ²)]</span></div>
+      <p>선택된 논문 쌍의 코사인을 <var>Aᵢⱼ</var>, 나머지를 0으로 둔다. Leiden은 관측한 군집 내부 연결의 무게와 각 논문의 총 연결 강도로부터 기대되는 무게를 비교하는 가중 모듈러리티를 최적화한다.{{cite:leiden|가중 모듈러리티와 해상도}}</p>
+      <div class="atlas-formula"><span>Q<sub>γ</sub> = (1/2m) ∑<sub>i,j</sub> [Aᵢⱼ − γ kᵢkⱼ/(2m)] 𝟙(cᵢ = cⱼ)</span></div>
+      <p><var>kᵢ</var>는 논문 <var>i</var>에 연결된 선의 가중치 합, <var>2m</var>은 모든 논문의 <var>kᵢ</var>를 더한 값이다. 마지막 항은 두 논문이 같은 군집일 때 1이다. 기본 분할의 난수 시드는 7307이다. 빈도 범위, 이웃 수, 최소 군집 크기는 이 지도에서 정한 분석 조건이다.</p>
+    </details>
+    <h3>실제 사례 · 질화갈륨(GaN) 반도체 연구축</h3>
+    <p>학술대회 포함판에서, OpenAlex가 2025년으로 기록한 <cite>2D Materials</cite>의 3차원 집적용 에피택시 논문과 <cite>Small</cite>의 그래핀 결함·GaN 성장 논문을 대조했다. 빈도 기준을 통과한 참고문헌은 각각 45편과 52편이었고, 그중 7편을 공유했다. 실제 가중 코사인은 0.12028이었고 두 논문은 이웃으로 연결됐다. 전체 논문망을 분할했을 때 둘 다 축 11에 배정됐다. <a href="https://doi.org/10.1088/2053-1583/ada0b7">3차원 집적 논문 DOI</a> · <a href="https://doi.org/10.1002/smll.202503428">GaN 성장 논문 DOI</a></p>
+    <p>축 11의 전체 기간 논문은 8,145편이다. 그중 2,299편의 대표 토픽이 <i lang="en">GaN-based semiconductor devices and materials</i>였다. 이 토픽이 축 안에서 가장 자주 등장해 축 이름으로 쓰였다. 따라서 그래프의 편수에는 다른 토픽명이 붙어 있어도 같은 인용 군집에 속한 논문이 포함된다. <a href="../galaxy/?year=2025&amp;method=m1&amp;sample=with_conf&amp;axis=11">2025년 축 11의 논문 보기</a></p>
+    <h3>238개 축으로 연도별 그래프를 읽는 법</h3>
+    <p>학술대회 포함판의 고정 논문망에는 논문 640,427편과 서지결합 연결선 3,759,409개가 있다. 같은 망을 더 잘게 나누면 축의 수가 달라진다. 해상도 γ=1에서는 131개, 기본값인 γ=2에서는 238개, γ=4에서는 418개, γ=8에서는 724개를 얻었다.</p>
+    <ul class="method-items">
+      <li><strong>연구 흐름·특화 시기</strong>에서는 전체 기간에 한 번 정한 축에 속한 논문을 출판 연도와 소속별로 센다. 예를 들어 2014년과 2025년의 축 11은 같은 기준을 쓴다. 2014년 값에도 이후 논문에서 드러난 연결 구조가 반영되는 회고적 분류다.</li>
+      <li><strong>연도별 논문 군집</strong>에서는 그해의 인용 빈도로 가중치를 구하고, 그해 논문끼리 망을 새로 만들어 Louvain으로 분할한다.{{cite:louvain|연도 안에서 새로 추정하는 논문 군집}} 2025년 학술대회 포함판은 기준 γ=1에서 93개, 그해 선택된 γ=4.5에서 167개였다. 연도별 분할의 축 번호는 공통축 번호와 별도로 읽는다. <a href="#annual-citation-weights">연도별 가중치 계산</a> · <a href="../paper-communities/?year=2025">2025년 분할과 민감도 결과</a></li>
+      <li><strong>은하 지도의 가로·세로 위치</strong>는 논문 사이의 근접성을 평면에 나타낸 좌표다. 인용 기반을 선택했을 때 점의 색이 위에서 구한 공통 연구축을 나타낸다. <a href="#galaxy">지도 좌표 계산</a></li>
+    </ul>
+  </section>
   <section id="network" tabindex="-1" aria-labelledby="network-title">
     <header><h2 id="network-title">유사 연구 네트워크</h2><a data-atlas-nav href="../">네트워크 열기</a></header>
     <p>학교가 달라도 같은 분야의 연구를 많이 하는 학과는 어디인가?</p>
@@ -59,7 +95,7 @@
       <li><strong>의대 내부 군집</strong>은 의대 소속 논문들이 공유하는 참고문헌으로 구했다. <a href="../galaxy/medicine/clusters/">교실·진료과 비교</a></li>
     </ul>
     <details><summary>연도별 전체 인용논문으로 계산한 참고문헌 가중치</summary>
-      <p>연도별 논문 군집에서 <var>N<sub>y</sub></var>는 그해에 참고문헌 ID가 하나 이상 확인된 한국 STEMM 소속 고유 논문 수다. 학술대회 논문을 포함한다. <var>df<sub>r,y</sub></var>는 이 중 문헌 <var>r</var>을 인용한 논문 수다. 한 논문의 참고문헌 목록에 같은 ID가 반복되어도 TF는 1이다.{{cite:idf|연도별 정보 가중치}}{{cite:cos|TF–IDF 코사인}}</p>
+      <p id="annual-citation-weights">연도별 논문 군집에서 <var>N<sub>y</sub></var>는 그해에 참고문헌 ID가 하나 이상 확인된 한국 STEMM 소속 고유 논문 수다. 학술대회 논문을 포함한다. <var>df<sub>r,y</sub></var>는 이 중 문헌 <var>r</var>을 인용한 논문 수다. 한 논문의 참고문헌 목록에 같은 ID가 반복되어도 TF는 1이다.{{cite:idf|연도별 정보 가중치}}{{cite:cos|TF–IDF 코사인}}</p>
       <div class="atlas-formula"><span>P̂(r 인용 | 연도 y, 한국 STEMM 인용논문) = df<sub>r,y</sub> / N<sub>y</sub></span><span>IDF<sub>r,y</sub> = 1 − ln[(df<sub>r,y</sub> + 1) / (N<sub>y</sub> + 1)]</span></div>
       <p>논문 <var>p, q</var>가 각각 인용한 문헌 집합을 <var>R<sub>p</sub>, R<sub>q</sub></var>, 해당 해의 문헌 가중치를 <var>wᵣ</var>라 하면 코사인은 다음과 같다.{{cite:cos|두 논문의 공유 인용 유사도}}</p>
       <div class="atlas-formula"><span>S<sub>pq</sub> = (∑<sub>r∈R<sub>p</sub>∩R<sub>q</sub></sub> wᵣ²) / [√(∑<sub>r∈R<sub>p</sub></sub> wᵣ²) √(∑<sub>r∈R<sub>q</sub></sub> wᵣ²)]</span></div>
@@ -67,10 +103,8 @@
       <p>각 논문에 참고문헌이 3개 이상이고 서로 2개 이상 공유한 쌍에서 코사인 0.05 이상인 상위 이웃 최대 12개를 고른다. 가중 Louvain을 γ=0.5–5.0에서 0.5 간격으로 32회씩 실행한다.{{cite:louvain|연도별 논문 분할}} 연도별 Ω의 내부 최솟값 중 양옆과의 차이가 결합 잭나이프 표준오차 이상이고 두 반쪽 표본에서도 재현되는 후보를 추린다. 후보 중 Ω가 최소인 해상도를 선택하고, 후보가 없는 해에는 γ=1의 결과를 제공한다.{{cite:omega|연도별 해상도 판정}} 기준 γ=1에서도 희소한 연결과 작은 군집을 걸러 낸다. 인용 기반 배정은 이웃이 둘 이상이고 군집에 논문이 30편 이상일 때 유지한다. 따라서 안정점이 발견돼도 논문 배정 수가 0일 수 있다. 두 분할의 ARI는 양쪽에서 배정된 고유 논문에 대해 계산한다.{{cite:ari|연도별 논문 분할의 일치도}} <a href="../paper-communities/">연도별 논문 군집과 강건성</a></p>
       <p>고정 연구축은 전체 기간을 사용하고 연도별 군집은 한 해의 인용 관계로 다시 구한다. 키워드 연도모형은 전체 기간의 어휘와 논문별 키워드 선택을 고정하고 그해의 키워드 동시출현망에서 다시 분할한다. 서로 다른 해의 연도별 군집 번호에는 공통된 주제 정체성이 보장되지 않는다.</p>
     </details>
-    <details><summary>전체 기간 고정 인용망의 문헌 가중치와 지도 좌표</summary>
-      <p>표본에서 3–100편의 논문이 사용한 참고문헌을 남긴다. <var>N</var>은 학습 논문 수, <var>df<sub>r</sub></var>은 문헌 <var>r</var>을 인용한 논문 수다. 각 논문의 인용 벡터에 문헌별 가중치를 곱하고 길이를 1로 맞춘다.</p>
-      <div class="atlas-formula"><span>w<sub>r</sub> = 1 + log((N + 1) / (df<sub>r</sub> + 1))</span></div>
-      <p>남은 참고문헌이 3개 이상인 논문 쌍에서 공유 문헌 2개 이상, 코사인 0.05 이상인 이웃을 논문당 최대 12편 고른다. 어느 한쪽이 고른 연결을 합쳐 가중 Leiden 군집을 구한다.{{cite:leiden|고정 인용축 분할}} 대표 OpenAlex 토픽은 분할을 마친 뒤 이름을 붙일 때 쓴다.</p>
+    <details><summary>전체 기간 고정 인용망을 지도 좌표로 옮기는 방법</summary>
+      <p>논문 사이의 연결과 점의 색은 <a href="#citation-axes">인용 기반 연구축</a>에서 설명한 고정 인용망을 사용한다.</p>
       <p>세부 군집(γ=8) 사이의 연결 가중치 합을 <var>Wₐᵦ</var>, 각 군집이 다른 군집에 보내는 가중치의 합을 <var>sₐ</var>라 한다. 가장 큰 연결성분에서 군집 간 선의 길이를 −ln(Wₐᵦ/√(sₐsᵦ))로 두고 최단경로 거리 행렬 <var>D</var>를 구했다. 고전적 다차원척도법(MDS)으로 거리 행렬을 좌표로 바꿨다.{{cite:mds|최단경로 거리에서 지도 좌표로}}</p>
       <div class="atlas-formula"><span>J = I − <b>1</b><b>1</b><sup>⊤</sup>/n</span><span>B = −½ J(D ∘ D)J</span></div>
       <p><var>n</var>은 군집 수, <var>D ∘ D</var>는 원소별 제곱이다. <var>B</var>의 상위 두 고유벡터에 해당 고유값의 양수 부분의 제곱근을 곱했다. 각 논문 좌표는 이웃의 가중 평균 91%와 초기 군집 좌표 9%를 24회 결합해 구했다. 점의 색은 더 넓은 분할(γ=2)이다.</p>
@@ -109,7 +143,7 @@
       <li><strong>절대 편수</strong>를 선택하면 전국에서도 한 편이 같은 높이를 차지한다. 대학·학과 화면도 절대 편수로 표시한다. 선택 범위에서 검색에 맞는 모든 연구축과 연도에 하나의 눈금을 쓴다. 최댓값이 10편 이하면 0–10편, 그보다 크면 최댓값을 담는 눈금으로 그린다. 필터를 바꾸면 눈금 상한도 달라질 수 있다.</li>
       <li><strong>전년 대비 변화</strong>는 비중 보기에서 두 연도의 비중 차이(%p), 편수 보기에서 두 연도의 편수 차이다. 기간 합산 비중순은 관측 기간의 연구축 논문 합계를 같은 기간의 소속 논문 합계로 나눈 순서다. 행을 펼치면 계산에 사용한 연도별 편수와 원 논문을 확인할 수 있다.</li>
       <li><strong>0과 빈칸</strong>을 구분한다. 비중 보기에서 해당 연도에 소속 논문이 있고 그 축에 배정된 논문이 없으면 0%다. 공시가 없거나 분모가 0이면 비중을 비워 둔다. 편수 보기에서는 해당 연도에 배정된 논문이 한 편도 없으면 선을 끊는다.</li>
-      <li><strong>연구축 선택</strong>에서 인용 기반과 제목·초록 키워드 기반을 비교한다. 둘 다 1990–2025년 전체에서 구한 축을 고정해 읽는 회고적 추이다. 연도별로 바뀌는 학과 커뮤니티와는 단위가 다르다.</li>
+      <li><strong>연구축 선택</strong>에서 인용 기반과 제목·초록 키워드 기반을 비교한다. 둘 다 1990–2025년 전체에서 구한 축을 고정해 읽는 회고적 추이다. 연도별로 바뀌는 학과 커뮤니티와는 단위가 다르다. <a href="#citation-axes">인용 기반 연구축의 계산과 실제 논문 예시</a></li>
     </ul>
     <details><summary>제목·초록 키워드로 연구축을 구하는 방법</summary>
       <p>1·2단어 표현을 추출하고 제목에 두 배의 빈도 가중치를 준다. 초록이 없으면 제목을 쓴다. 논문마다 TF–IDF가 높은 표현을 최대 8개 남긴다. 함께 나온 논문이 3편 이상인 표현 쌍을 연결한다.</p>

@@ -144,6 +144,10 @@ if (page !== 'methods') {
     }
     updateURL('replace');
     const {year,method,sample} = state;
+    if (!graph && !land) {
+      const label = field('atlas-axes').closest('dl > div').querySelector('dt');
+      label.textContent = method === 'm1' ? '논문 군집(연구축)' : '키워드 군집(연구축)';
+    }
     field('year-label').textContent=year;field('year-slide').value=year;
     field('year-prev').disabled=year===2014;field('year-next').disabled=year===2025;
     field('atlas-year').value=year;

@@ -27,16 +27,17 @@ def render(key, manifest):
     heading=TITLE if first else title
     description={"galaxy":"참고문헌을 공유한 논문들의 위치와 이웃을 연도별로 탐색합니다.","landscape":"학과 쌍의 연구 유사도와, 해상도를 달리했을 때 반복해서 나타나는 학과 집단을 살펴봅니다.","network":"연구 주제가 가까운 대학 학과를 연결하고, 해마다 어떤 학과들이 한 집단을 이루는지 살펴봅니다.","trends":"전국에서 선택한 계열의 연구축별 비중과 편수, 대학·학과별 논문 편수를 연도별로 비교합니다.","periods":"같은 연구축에서 다른 대학의 추세를 넘어 논문이 증가한 시기를 대학과 학과별로 살펴봅니다.","methods":"각 분석 화면에서 무엇을 세고 어떻게 비교했는지 항목별로 정리했습니다."}[key]
     default=manifest["models"]["m1-with_conf"]
+    axis_label = "연구축" if key in ("network", "landscape") else "논문 군집(연구축)"
     scope='' if key=="methods" else f'''<dl class="atlas-scope" aria-label="현재 표본의 집계">
 <div><dt>{'소속 캠퍼스' if key=='galaxy' else '공시 캠퍼스'}</dt><dd><span id="atlas-campuses">{'…' if key=='galaxy' else format(manifest['campuses'],',')}</span><small>곳</small></dd></div><div><dt>고유 논문</dt><dd><span id="atlas-total">{'…' if key=='galaxy' else format(sum(a['papers'] for a in default['annual']),',')}</span><small>편</small></dd></div>
-<div><dt>연구축</dt><dd><span id="atlas-axes">{'…' if key=='galaxy' else len(default['axes'])}</span><small>개</small></dd></div></dl>'''
+<div><dt>{axis_label}</dt><dd><span id="atlas-axes">{'…' if key=='galaxy' else len(default['axes'])}</span><small>개</small></dd></div></dl>'''
     if key=="methods":content=render_methods(Path(__file__).parent)
     else:
         titlebar='<div class="atlas-section-head"><h2>유사 연구 네트워크</h2></div>' if first else ''
         if first:
             titlebar+='<p class="atlas-related"><a href="galaxy/">논문별 인용 은하 지도</a> · <a href="galaxy/medicine/">의과대학만 보기</a></p>'
         if key=="trends":
-            titlebar='<p class="atlas-related"><a data-atlas-nav href="../paper-communities/">연도별 논문 군집과 연구축 검증</a></p>'
+            titlebar='<p class="atlas-related"><a href="../methods/#citation-axes">참고문헌에서 연구축을 구하는 방법</a> · <a data-atlas-nav href="../paper-communities/">연도별 논문 군집과 연구축 검증</a></p>'
         content=titlebar+filters(first,key=='galaxy')+'''<div id="atlas-message" role="status"></div>'''+f'<div id="stemm-{key}"></div>'+'<noscript><p>연도 선택과 그래프 탐색에는 자바스크립트가 필요합니다. <a href="'+prefix+'stemm-data/manifest.json">전국 연도별 집계 파일</a>을 열 수 있습니다.</p></noscript>'
     if key=="galaxy":
         content+='<details id="med-annual" hidden></details>'
