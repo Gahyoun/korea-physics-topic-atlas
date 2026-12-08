@@ -1,4 +1,4 @@
-import {createFieldControls,fieldKeys,hasField} from './stemm-fields.js';
+import {createFieldControls,fieldParams,fieldLabel,hasField,matchingUnits,includesMedicalCollege} from './stemm-fields.js';
 import {schoolDisplay} from './stemm-school-display.js';
 const base = new URL('./', import.meta.url);
 const page = document.body.dataset.page;
@@ -8,7 +8,7 @@ const sampleControls = [...document.querySelectorAll('[name="atlas-sample"]')];
 const methods = {m1:'인용 기반',m2:'제목·초록 키워드 기반'};
 const samples = {with_conf:'학술대회 포함',without_conf:'학술대회 제외'};
 const defaults = {year:2025,method:'m1',sample:'with_conf',q:'',scope:'all',type:'all',axis:'',campus:'',dept:'',
-  college:'',major:'',middle:'',minor:'',source:'',field:'',mid:'',sub:'',scale:'share'};
+  college:'',major:'',middle:'',minor:'',source:'',field:'',mid:'',sub:'',fields:'',scale:'share'};
 function readState() {
   const p = new URLSearchParams(location.search);
   const year = Number(p.get('year'));
@@ -16,7 +16,7 @@ function readState() {
     method:Object.hasOwn(methods,p.get('method')) ? p.get('method') : defaults.method,
     sample:Object.hasOwn(samples,p.get('sample')) ? p.get('sample') : defaults.sample,
     scale:page==='trends' && p.get('scale')==='count'?'count':'share',
-    ...Object.fromEntries(fieldKeys.map(k=>[k,['trends','galaxy'].includes(page)?p.get(k)||'':''])),
+    ...Object.fromEntries(fieldParams.map(k=>[k,p.get(k)||''])),
     q:p.get('q') || '',
     scope:page==='galaxy'&&p.get('scope')==='medicine'?'medicine':
       page==='landscape'&&p.get('scope')==='stem'?'stem':'all',
@@ -36,8 +36,8 @@ function updateURL(save) {
   if (save && url.href !== location.href) history[save+'State'](null,'',url);
   for (const [link,target] of links) {
     const next=new URLSearchParams(params);
+    if(target.pathname.includes("/paper-communities/"))for(const k of fieldParams)next.delete(k);
     if(!/\/(waves|trends)\/?$/.test(target.pathname))next.delete('scale');
-    if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of fieldKeys)next.delete(k);
     if(target.pathname!==base.pathname)for(const k of ['college','major','middle','minor'])next.delete(k);
     if(!/\/galaxy\/?$/.test(target.pathname)){for(const k of ['type','axis','source'])next.delete(k);if(next.get('scope')==='medicine')next.delete('scope');}
     if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of ['campus','dept'])next.delete(k);
@@ -58,13 +58,25 @@ if (page !== 'methods') {
   });
   const periods = page === 'periods' ? (await import('./stemm-periods.js')).createPeriods(field('stemm-periods')) : null;
   const periodCache=new Map();
+  let lastCohort;
+  function recalculatePeriods(params,signal){
+    return new Promise((resolve,reject)=>{
+      const worker=new Worker(new URL('./stemm-period-worker.js',import.meta.url),{type:'module'});
+      function finish(fn,value){worker.terminate();signal.removeEventListener('abort',cancel);fn(value);}
+      const cancel=()=>finish(reject,new DOMException('Aborted','AbortError'));
+      signal.addEventListener('abort',cancel,{once:true});
+      worker.onmessage=({data})=>data.error?finish(reject,new Error(data.error)):finish(resolve,data.report);
+      worker.onerror=e=>finish(reject,new Error(e.message));
+      worker.postMessage(params);
+    });
+  }
   const land = page === 'landscape' ? (await import('./stemm-landscape.js')).createLandscape(field('stemm-landscape')) : null;
   const medicalYears = page === 'galaxy' ? (await import('./stemm-medical-years.js')).medicalYears : null;
   const galaxy = page === 'galaxy' ? (await import('./stemm-galaxy.js')).createGalaxy(field('stemm-galaxy')) : null;
   let manifest, active, playing=false, timer;
   let networkFrame=null,schoolRegistry,fieldRegistry;
   const modelCounts=new Map();
-  const fieldHost=trends?document.querySelector('.atlas-filters'):galaxy?field('stemm-galaxy'):null;
+  const fieldHost=galaxy?field('stemm-galaxy'):document.querySelector('.atlas-filters');
   const updateFields=fieldHost?createFieldControls(fieldHost,selection=>{
     Object.assign(state,selection);stop();updateURL('push');render();
   }):null;
@@ -143,11 +155,11 @@ if (page !== 'methods') {
       if (!manifest) manifest=await json('manifest.json',request.signal);
       const model=manifest.models[method+'-'+sample];
       let directory;
-      const selection=Object.fromEntries(fieldKeys.map(k=>[k,state[k]]));
+      const selection=Object.fromEntries(fieldParams.map(k=>[k,state[k]]));
       if(updateFields){
         if(!fieldRegistry)fieldRegistry=await json('field-registry.json',request.signal);
         if(request!==active)return;
-        updateFields(fieldRegistry,year,selection);
+        updateFields(fieldRegistry,periods?null:year,selection);
       }
       if(graph||land||galaxy){
         if(!schoolRegistry)schoolRegistry=await Promise.all([json('schools.json',request.signal),json('school-lifecycle.json',request.signal)]);
@@ -156,12 +168,18 @@ if (page !== 'methods') {
       }
       if(!galaxy&&!land&&!graph)field('atlas-total').textContent=formatter.format(model.annual.reduce((v,r)=>v+r.papers,0));
       if(!galaxy&&!land&&!graph)field('atlas-axes').textContent=formatter.format(model.axes.length);
+      let nodeFilter=null;
+      if((graph||land)&&hasField(selection)){
+        const ids=matchingUnits(fieldRegistry,year,selection),keys=new Set([...ids].map(id=>fieldRegistry.units[id].join('\t')));
+        const includeCollege=includesMedicalCollege(selection);
+        nodeFilter=n=>keys.has(n.schoolCode+'\t'+n.dept)||(includeCollege&&n.unitLevel==='college'&&n.medicalCollege);
+      }
       if (graph) {
         const frame=(networkFrame?.year===year&&networkFrame.method===method&&networkFrame.sample===sample)?networkFrame:
           await json('networks/'+method+'-'+sample+'-'+year+'.json',request.signal);
         if (request!==active) return;
         networkFrame=frame;
-        const shown=fields.apply(directory.frameLabels(frame),{college:state.college,major:state.major,middle:state.middle,minor:state.minor});
+        const shown=fields.apply(directory.frameLabels(frame),{college:state.college,major:state.major,middle:state.middle,minor:state.minor},nodeFilter);
         graph.setFrame(shown,{year,methodLabel:methods[method],sampleLabel:samples[sample],sizeMax:manifest.sizeMax});
         graph.setQuery(state.q);
       } else if(land){
@@ -169,15 +187,27 @@ if (page !== 'methods') {
         const prefix=state.scope==='stem'?'stem-':'';
         const [frame,result]=await Promise.all([json(name,request.signal),json('landscapes/'+prefix+name,request.signal)]);
         if(request!==active)return;
-        land.update({frame:directory.frameLabels(frame),result,manifest,scope:state.scope});
+        land.update({frame:directory.frameLabels(frame),result,manifest,scope:state.scope,nodeFilter,fieldName:fieldLabel(selection)});
       } else if(galaxy){
         await galaxy.update({manifest,sample,method,year,scope:state.scope,type:state.type,
           papers:{axis:state.axis,campus:state.campus,dept:state.dept,source:state.source},directory,fieldRegistry,selection,signal:request.signal});
       } else if(periods){
         const path='periods/'+method+'-'+sample+'.json';
-        const report=periodCache.get(path)||await json(path,request.signal);
-        if(request!==active)return;
-        periodCache.set(path,report);periods.update({report,year,url:new URL('stemm-data/'+path,base).href});
+        let report;
+        if(hasField(selection)){
+          const key=JSON.stringify([method,sample,selection]);
+          msg.textContent='선택 계열의 고유 논문 수와 특화 구간을 계산하고 있습니다.';
+          report=key===lastCohort?.key?lastCohort.report:await recalculatePeriods({method,sample,selection},request.signal);
+          if(request!==active)return;
+          lastCohort={key,report};msg.replaceChildren();
+        }else{
+          report=periodCache.get(path)||await json(path,request.signal);
+          if(request!==active)return;
+          periodCache.set(path,report);
+        }
+        for(const [id,n] of [['atlas-campuses',report.campuses??new Set(fieldRegistry.units.map(u=>u[0])).size],
+          ['atlas-total',report.papers??model.annual.reduce((n,y)=>n+y.papers,0)],['atlas-axes',report.axes??model.axes.length]])field(id).textContent=formatter.format(n);
+        periods.update({report,year,url:new URL('stemm-data/'+path,base).href});
       } else {
         const key=method+'-'+sample;
         if(hasField(selection)&&!modelCounts.has(key))modelCounts.set(key,await json('field-counts-'+key+'.json',request.signal));

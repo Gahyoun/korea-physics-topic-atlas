@@ -49,7 +49,9 @@ export function createNetworkFields(host,onChange){
   }
   const college=select('college','의과대학 소속');
   college.append(new Option('전국 전체 · 의대 포함',''),new Option('의대 소속만','medicine'),new Option('의대 소속 제외','outside'));
-  const selects=levels.map(k=>select(k,names[k]));
+  const native=document.createElement('details'),title=document.createElement('summary');
+  title.textContent='연도별 원 공시 분류';native.append(title);controls.append(native);
+  const selects=levels.map(k=>{const c=select(k,names[k]);native.append(c.parentNode);return c;});
   const reset=document.createElement('button');reset.type='button';reset.textContent='분류 초기화';controls.append(reset);
   let state={college:'',major:'',middle:'',minor:''};
   college.onchange=()=>onChange({college:college.value,major:'',middle:'',minor:''});
@@ -66,11 +68,12 @@ export function createNetworkFields(host,onChange){
   });
   return {
     load(){controls.querySelectorAll('select,button').forEach(el=>el.disabled=true);note.textContent='연도별 공시 분류를 불러오는 중입니다.';},
-    apply(frame,next){
+    apply(frame,next,nodeFilter){
       state=next;college.value=next.college;college.disabled=false;
-      const active=Boolean(next.college||levels.some(k=>next[k]));
-      reset.disabled=!active;
-      const scope=frame.nodes.filter(n=>!next.college||(next.college==='medicine')===n.medicalCollege);
+      const legacy=levels.some(k=>next[k]);if(legacy)native.open=true;
+      const active=Boolean(next.college||legacy||nodeFilter);
+      reset.disabled=!(next.college||legacy);
+      const scope=frame.nodes.filter(n=>(!nodeFilter||nodeFilter(n))&&(!next.college||(next.college==='medicine')===n.medicalCollege));
       const records=scope.map(n=>[n,pathsOf(n)]);
       for(const [i,c] of selects.entries()){
         const values=new Set();

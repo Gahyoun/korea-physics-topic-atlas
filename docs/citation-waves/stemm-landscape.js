@@ -277,8 +277,8 @@ export function createLandscape(root) {
   const value=(a,b)=>matrix[a*frame.nodes.length+b];
   function refreshCoverage(){
     const isolates=part.membership.filter(x=>x<0).length;
-    const source=result.scope==="stem"?"자연과학·공학 계열":"STEMM 공시 학과 "+fmt.format(frame.registered)+"개";
-    u.coverage.textContent=frame.year+"년 · "+source+" 중 연구축에 논문 10편 이상이 배정된 "+fmt.format(frame.nodes.length)+"개 학과를 비교합니다. 각 칸은 두 학과의 연구축별 편수 벡터 간 코사인 유사도입니다. 네트워크에서 이웃이 없는 "+fmt.format(isolates)+"개 학과도 포함합니다.";
+    const source=result.fieldName|| (result.scope==="stem"?"자연과학·공학 계열":"STEMM 공시 학과 "+fmt.format(frame.registered)+"개");
+    u.coverage.textContent=frame.year+"년 · "+source+" 중 연구축에 논문 10편 이상이 배정된 "+fmt.format(frame.nodes.length)+"개 학과를 비교합니다. 각 칸은 두 학과의 연구축별 편수 벡터 간 코사인 유사도입니다. 원래 분석망에서 이웃이 없는 "+fmt.format(isolates)+"개 학과도 포함합니다.";
   }
   function selector(select,ids,pick){
     const frag=document.createDocumentFragment();
@@ -465,7 +465,7 @@ export function createLandscape(root) {
     members.hide();
     const mode=refSelect.value;
     const source=mode==="optimum"?optimalParts:mode==="paper"?paperParts:mode==="reference"?referenceParts:stableParts;
-    const originLabel=result.scope==="stem"?"이공계열 전체":"이공의약계열 전체";
+    const originLabel=result.fieldName?"선택 계열 전체":result.scope==="stem"?"이공계열 전체":"이공의약계열 전체";
     const origin=preparePartitions([{gamma:0,displayOrigin:true,originLabel,membership:Array(frame.nodes.length).fill(0)}],frame.nodes)[0];
     origin.order[0].color="#909bad";
     flowParts=[origin,...source.filter(p=>p.gamma>0)];
@@ -551,6 +551,18 @@ export function createLandscape(root) {
       [...result.stable,...(result.reference||[]),...(result.paperReference||[]),...(result.optimal?[result.optimal]:[])].some(p=>p.membership?.length!==frame.nodes.length)){
       message("학과 목록과 해상도별 집계를 연결할 수 없습니다.");return;
     }
+    if(payload.nodeFilter){
+      const kept=frame.nodes.flatMap((n,i)=>payload.nodeFilter(n)?[i]:[]);
+      if(!kept.length){
+        counters.forEach(el=>{if(el)el.textContent="0";});
+        message("선택 계열에서 유사도를 비교할 학과가 없습니다.");return;
+      }
+      const subset=p=>({...p,membership:kept.map(i=>p.membership[i])});
+      const stable=result.stable.map(subset),isolates=stable[0].membership.filter(v=>v<0).length;
+      result={...result,stable,reference:(result.reference||[]).map(subset),paperReference:(result.paperReference||[]).map(subset),
+        optimal:result.optimal?subset(result.optimal):null,isolates,connectedNodes:kept.length-isolates,fieldName:payload.fieldName};
+      frame={...frame,nodes:kept.map((i,id)=>({...frame.nodes[i],id}))};
+    }
     const original=frame.nodes;
     if(original.some((n,i)=>n.id!==i)){message("학과 행 번호가 연속적이지 않아 행렬을 연결할 수 없습니다.");return;}
     terms=original.map(n=>searchable([n.school,n.dept,n.schoolEn,n.deptEn,n.branch,n.field,n.schoolCode].filter(Boolean).join(" ")));
@@ -575,6 +587,7 @@ export function createLandscape(root) {
       "를 선택했습니다 (Ω "+dec(result.omega[i])+(optimalRecord?", "+fold(optimalParts.at(-1))+"개 군집":"")+"). "+
       (candidates.length>1?"다른 후보 γ는 "+candidates.slice(1).map(j=>gammaText(result.gammas[j])).join(", ")+"입니다. ":"")+
       "Ω가 같으면 더 낮은 γ를 사용합니다.":"재현 기준을 충족하는 내부 안정 후보가 없어 γ = 1.0을 기준으로 표시합니다.");
+    if(result.fieldName)u.optimumNote.textContent+=" 해상도와 안정성은 전체 분석망에서 추정했습니다. 히트맵과 분기에는 선택 계열의 학과만 표시합니다.";
     parts=[...byGamma.values()].sort((a,b)=>a.gamma-b.gamma);
     const stableInside=stableParts.filter(p=>p.gamma>0&&p.order.filter(g=>g.id>=0).length>1);
     const best=stableInside.slice().sort((a,b)=>a.omega-b.omega||a.gamma-b.gamma)[0];
@@ -590,7 +603,8 @@ export function createLandscape(root) {
     [frame.nodes.length,result.connectedNodes,result.isolates].forEach((v,i)=>{if(counters[i])counters[i].textContent=fmt.format(v);});
     const period=root.closest("main")?.querySelector(".atlas-period");
     if(period)period.textContent=(result.scope==="stem"?"전국 STEM 학과":"전국 STEMM 학과")+" · "+frame.year+"년";
-    comparison.show(frame,result.scope);
+    u.comparison.closest("section").hidden=Boolean(result.fieldName);
+    if(!result.fieldName)comparison.show(frame,result.scope);
   }
   return {update,setLoading(scope){scopeSelect.value=scope==="stem"?"stem":"all";comparison.stop();counters.forEach(el=>{if(el)el.textContent="…";});message("연도별 유사도와 분할 결과를 불러오는 중입니다.");},setError(text){message(text||"자료를 불러오지 못했습니다.");},destroy(){fullscreenMaps.forEach(release => release());members.destroy();cancelDraw();comparison.stop();scopeLabel.remove();ro.disconnect();root.replaceChildren();}};
 }

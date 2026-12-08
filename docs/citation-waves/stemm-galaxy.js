@@ -1,4 +1,4 @@
-import {hasField,fieldLabel,matchingUnits} from './stemm-fields.js';
+import {hasField,fieldLabel,matchingUnits,includesMedicalCollege} from './stemm-fields.js';
 import {enableMapFullscreen} from "./stemm-fullscreen.js";
 import {axisColor} from "./stemm-palette.js";
 const dataBase=new URL('./stemm-data/galaxy/',import.meta.url);
@@ -57,10 +57,10 @@ export function createGalaxy(host){
     if(!hasField(selection))return null;
     const matching=new Set([...matchingUnits(fieldRegistry,data.year,selection)]
       .map(id=>fieldRegistry.units[id].join('\t')));
-    const visible=new Set();
+    const visible=new Set(), includeCollege=includesMedicalCollege(selection);
     unitBook.forEach(([code,,dept],id)=>{
       const collegeOnly=scope==='medicine' && dept==='의과대학 (단과대만 확인)';
-      if(matching.has(code+'\t'+dept) || (collegeOnly && selection.field==='의학·보건' && !selection.mid && !selection.sub))visible.add(id);
+      if(matching.has(code+'\t'+dept) || (collegeOnly && includeCollege))visible.add(id);
     });
     return visible;
   }

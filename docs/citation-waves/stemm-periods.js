@@ -1,3 +1,4 @@
+import {fieldLabel} from './stemm-fields.js';
 import {axisColor} from './stemm-palette.js';
 import {paperListURL,yearPaperLink} from './stemm-paper-links.js';
 
@@ -70,11 +71,11 @@ export function createPeriods(root){
   const explanation=el("p","해당 단위가 여섯 해 모두 공시되고 직전·현재 3년에 각각 연구축에 배정된 소속 논문이 한 편 이상 있어야 비교합니다. 두 기간 모두 다른 소속에서도 같은 축의 논문이 관측되어야 합니다. 모형별 모든 적격 비교에 BY 보정을 적용해 q ≤ 0.05, 편수 증가, 양의 초과 편수를 모두 충족한 창을 이웃한 종료 연도끼리 묶었습니다.");
   const tests=el("div");info.append(explanation,tests,download);
   root.replaceChildren(heading,summary,form,state,note,list,controls,info);
-  let data, year, max=1, page=0, years=[], previousModel='';
+  let data, year, max=1, page=0, years=[], previousModel='',downloadURL;
   const schoolLabels=new Map();
   const expanded=new Set();
   const detailID = a => [a.level,a.code,a.dept,a.axis,a.startEnd].join("|");
-  const description = a => [a.school,a.level==="school"?"학교 전체":a.dept].join(" · ");
+  const description = a => [a.school,a.level==="school"?(data.selection?"선택 계열":"학교 전체"):a.dept].join(" · ");
   const getPeak=(a)=>span.value==="year"?a.windows.find(w=>w.end===year):a.peak;
 
   function render(){
@@ -114,7 +115,7 @@ export function createPeriods(root){
         body.append(table(["현재 기간","직전 소속 전체 (편)","현재 소속 전체 (편)","직전 타 소속 동일 축 (편)","현재 타 소속 동일 축 (편)","Fisher 조건부 기대 (편)","관측 − 조건부 기대 (편)"],a.windows.map(w=>[windowLabel(w.end),num(w.unitPapersPrior),num(w.unitPapersCurrent),num(w.otherPrior),num(w.otherCurrent),num(w.conditionalExpected),num(w.observed-w.conditionalExpected)])));
         body.append(el("p","Fisher 조건부 기대는 두 기간의 소속 연구축 논문 합계를 각 기간의 전국 동일 축 논문 수에 비례해 배분한 값입니다."));
         body.append(table(["연도",...years],[[a.axisLabel+" (편)",...a.annual.map((v,i)=>v>0?
-          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,a.dept,a.level==="department"&&/^\d{7}$/.test(a.code)?a.code:'')):num(v))]]));
+          yearPaperLink(years[i],v,paperListURL(years[i],data.method,data.sample,a.axis,a.code,a.dept,a.level==="department"&&/^\d{7}$/.test(a.code)?a.code:'',data.selection)):num(v))]]));
         details.append(body);
       }
       if(details.open)addDetail();
@@ -130,9 +131,9 @@ export function createPeriods(root){
     update({report,year:chosen,url}){
       const model=report.method+"-"+report.sample;
       if(year!=null && chosen!==year)span.value="year";
-      year=chosen;data=report;years=report.years;
+      const changed=report!==data;year=chosen;data=report;years=report.years;
       span.options[1].textContent=year+"년 종료 창";
-      if(model!==previousModel){
+      if(changed){
         const chosenAxis=axis.value;axis.replaceChildren(new Option("모든 연구축",""));
         const axes=new Map();schoolLabels.clear();max=1;
         for(const a of data.periods){
@@ -148,7 +149,16 @@ export function createPeriods(root){
       summary.textContent="대학 "+num(a.units)+"곳과 학과 "+num(b.units)+"개의 적격 비교 "+num(data.eligibleTests)+"건에서 대학 "+num(a.periods)+"개, 학과 "+num(b.periods)+"개 특화 구간을 찾았습니다.";
       note.textContent="한 대학에서 여러 저자·학과·캠퍼스가 함께 쓴 논문은 대학 전체에서 한 편으로 셉니다. 학과 행은 각 학과가 참여한 고유 논문 수이므로 같은 논문이 여러 학과에 표시될 수 있습니다. 곡선은 연도별 편수(공통 눈금 0–"+num(max)+"편), 오른쪽은 3년간 관측 편수에서 기대 편수를 뺀 값입니다. 행을 펼쳐 연도별 편수를 누르면 해당 논문을 볼 수 있습니다.";
       tests.replaceChildren(table(["단위","대상 수","적격 검정 수","유의한 창","연속 구간"],Object.entries(data.byLevel).map(([k,v])=>[labels[k],num(v.units),num(v.eligibleTests),num(v.significantWindows),num(v.periods)])));
-      download.href=url;root.hidden=false;reset();
+      if(data.selection){
+        summary.textContent=fieldLabel(data.selection)+" · "+summary.textContent;
+        note.textContent="선택한 계열 중 하나 이상에 해당하는 논문으로 관측 편수, 같은 계열의 다른 소속 기대 편수, BY 보정값을 다시 계산했습니다. "+note.textContent;
+      }
+      if(changed){
+        if(downloadURL)URL.revokeObjectURL(downloadURL);
+        downloadURL=data.selection?URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'})):null;
+        download.href=downloadURL||url;download.download=data.selection?'selected-field-periods.json':'';
+      }
+      root.hidden=false;reset();
     },
     hide(){root.hidden=true;}
   };
