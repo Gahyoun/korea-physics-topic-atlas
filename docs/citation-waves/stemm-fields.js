@@ -1,6 +1,7 @@
 // Annual affiliations use the taxonomy in field-registry.json.
 export const fieldKeys = ['field','mid','sub'];
 export const fieldParams = [...fieldKeys,'fields'];
+export const stemMajors = ['자연과학','공학'];
 const labels = ['대계열','중계열','소계열'];
 const empty = () => ['','',''];
 export function fieldPaths(selection={}) {
@@ -17,9 +18,10 @@ function pack(rows) {
 export const hasField = selection => fieldPaths(selection).length>0;
 export const fieldLabel = selection => fieldPaths(selection).map(p=>p.filter(Boolean).join(' › ')).join(' + ');
 export const includesMedicalCollege = selection => fieldPaths(selection).some(([major,mid,sub])=>major==='의학·보건'&&!mid&&!sub);
-export function matchingUnits(registry, year, selection) {
+export function matchingUnits(registry, year, selection, majors) {
   const choices=fieldPaths(selection), allowed=new Set();
   registry.paths.forEach((path,id)=>{
+    if(majors && !majors.includes(path[0]))return;
     if(!choices.length || choices.some(p=>p.every((v,i)=>!v||v===path[i])))allowed.add(id);
   });
   return new Set(registry.years[year].filter(([, ...ids])=>ids.some(id=>allowed.has(id))).map(row=>row[0]));
@@ -57,7 +59,7 @@ export function createFieldControls(host, change) {
         const items=new Set(paths.filter(p=>values.slice(0,i).every((v,j)=>!v||p[j]===v)).map(p=>p[i]));
         select.replaceChildren(new Option(labels[i]+' 전체',''));
         for(const item of [...items].sort((a,b)=>a.localeCompare(b,'ko')))select.add(new Option(item,item));
-        if(values[i]&&!items.has(values[i]))select.add(new Option(values[i]+' · 해당 연도 공시 없음',values[i]));
+        if(values[i]&&!items.has(values[i]))select.add(new Option(values[i]+' · 현재 범위에 없음',values[i]));
         select.value=values[i];select.disabled=!paths.length || (i>0&&!values[i-1]&&!values[i]);
         select.setAttribute('aria-label',(index+1)+'번째 계열 '+labels[i]);
       });
@@ -68,10 +70,11 @@ export function createFieldControls(host, change) {
   }
   add.onclick=()=>{choices.push(empty());draw();rows.lastChild.querySelector('select').focus();};
   draw();
-  return (registry,year,selection)=>{
+  return (registry,year,selection,majors)=>{
     const selected=fieldPaths(selection),key=JSON.stringify(selected);
     if(signature!==key){choices=selected.length?selected:[empty()];signature=key;}
     paths=year==null?registry.paths:[...new Set(registry.years[year].flatMap(row=>row.slice(1)))].map(id=>registry.paths[id]);
+    if(majors)paths=paths.filter(path=>majors.includes(path[0]));
     draw();
   };
 }

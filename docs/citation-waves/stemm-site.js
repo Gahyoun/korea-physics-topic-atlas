@@ -1,4 +1,4 @@
-import {createFieldControls,fieldParams,fieldLabel,hasField,matchingUnits,includesMedicalCollege} from './stemm-fields.js';
+import {createFieldControls,fieldParams,fieldLabel,hasField,matchingUnits,includesMedicalCollege,stemMajors} from './stemm-fields.js';
 import {schoolDisplay} from './stemm-school-display.js';
 const base = new URL('./', import.meta.url);
 const page = document.body.dataset.page;
@@ -19,7 +19,7 @@ function readState() {
     ...Object.fromEntries(fieldParams.map(k=>[k,p.get(k)||''])),
     q:p.get('q') || '',
     scope:page==='galaxy'&&p.get('scope')==='medicine'?'medicine':
-      page==='landscape'&&p.get('scope')==='stem'?'stem':'all',
+      ['galaxy','landscape'].includes(page)&&p.get('scope')==='stem'?'stem':'all',
     type:page==='galaxy'&&['journal','conference','journal_conf','other','unknown'].includes(p.get('type'))?p.get('type'):'all',
     axis:page==='galaxy'&&/^\d+$/.test(p.get('axis')||'')?p.get('axis'):'',
     campus:page==='trends'?p.get('campus')||p.get('school')||'':page==='galaxy'?p.get('campus')||'':'',
@@ -41,7 +41,7 @@ function updateURL(save) {
     if(target.pathname!==base.pathname)for(const k of ['college','major','middle','minor'])next.delete(k);
     if(!/\/galaxy\/?$/.test(target.pathname)){for(const k of ['type','axis','source'])next.delete(k);if(next.get('scope')==='medicine')next.delete('scope');}
     if(!/\/(galaxy|waves|trends)\/?$/.test(target.pathname))for(const k of ['campus','dept'])next.delete(k);
-    if(!/\/landscape\/?$/.test(target.pathname)&&next.get('scope')==='stem')next.delete('scope');
+    if(!/\/(landscape|galaxy)\/?$/.test(target.pathname)&&next.get('scope')==='stem')next.delete('scope');
     target.search=next;link.href=target;
   }
 }
@@ -134,11 +134,12 @@ if (page !== 'methods') {
     active = request;
     if(galaxy){
       if(['conference','journal_conf'].includes(state.type))state.sample='with_conf';
-      const title=state.scope==='medicine'?'의과대학 인용 은하 지도':'인용 은하 지도';
+      const scopeName={all:'STEMM',stem:'STEM',medicine:'의과대학'}[state.scope];
+      const title=state.scope==='all'?'인용 은하 지도':scopeName+' 인용 은하 지도';
       showMedYears(state.scope,state.year);
       document.title=title+' · STEMM research wave';
       document.querySelector('h1').textContent=title;
-      document.querySelector('.atlas-period').textContent=(state.scope==='medicine'?'의과대학':'전국 STEMM 학과')+' · '+state.year+'년';
+      document.querySelector('.atlas-period').textContent=(state.scope==='medicine'?scopeName:'전국 '+scopeName+' 학과')+' · '+state.year+'년';
     }
     updateURL('replace');
     const {year,method,sample} = state;
@@ -159,7 +160,7 @@ if (page !== 'methods') {
       if(updateFields){
         if(!fieldRegistry)fieldRegistry=await json('field-registry.json',request.signal);
         if(request!==active)return;
-        updateFields(fieldRegistry,periods?null:year,selection);
+        updateFields(fieldRegistry,periods?null:year,selection,galaxy&&state.scope==='stem'?stemMajors:undefined);
       }
       if(graph||land||galaxy){
         if(!schoolRegistry)schoolRegistry=await Promise.all([json('schools.json',request.signal),json('school-lifecycle.json',request.signal)]);

@@ -1,4 +1,4 @@
-import {hasField,fieldLabel,matchingUnits,includesMedicalCollege} from './stemm-fields.js';
+import {hasField,fieldLabel,matchingUnits,includesMedicalCollege,stemMajors} from './stemm-fields.js';
 import {enableMapFullscreen} from "./stemm-fullscreen.js";
 import {axisColor} from "./stemm-palette.js";
 const dataBase=new URL('./stemm-data/galaxy/',import.meta.url);
@@ -15,7 +15,7 @@ function el(tag,text,cl){
   const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cl)node.className=cl;return node;
 }
 export function createGalaxy(host){
-  host.innerHTML=`<fieldset class="gy-scope"><legend>소속 범위</legend><div><button type="button" data-scope="all" aria-pressed="true">전체 STEMM</button><button type="button" data-scope="medicine" aria-pressed="false">의과대학</button></div></fieldset>
+  host.innerHTML=`<fieldset class="gy-scope"><legend>소속 범위</legend><div><button type="button" data-scope="stem" aria-pressed="false">STEM</button><button type="button" data-scope="medicine" aria-pressed="false">의과대학</button><button type="button" data-scope="all" aria-pressed="true">STEMM</button></div></fieldset>
     <p class="gy-universe"></p>
     <p class="atlas-related" data-med-clusters hidden><a href="medicine/clusters/">의대 논문의 인용 군집과 교실·진료과 비교</a></p>
     <div class="gy-filters"><label>출판물 유형<select aria-label="출판물 유형" data-kind></select></label><label>학교·캠퍼스<select aria-label="학교·캠퍼스" data-campus><option value="">전체 캠퍼스</option></select></label><label>학과<select aria-label="학과" data-unit><option value="">전체 학과</option></select></label><label>인용 연구축<select aria-label="인용 연구축" data-axis><option value="">전체 연구축</option></select></label><label class="gy-query">논문·학교·학과 검색<input type="search" placeholder="논문 제목, 학교·학과명, OpenAlex ID"></label></div>
@@ -46,7 +46,7 @@ export function createGalaxy(host){
   const pointers=new Map();
   const fire=(name,detail)=>host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));
   for(const [id,name] of Object.entries(kindNames))kind.add(new Option(name,id));
-  for(const btn of scopeButtons)btn.onclick=()=>{if(scope!==btn.dataset.scope)fire('galaxyfilter',{scope:btn.dataset.scope,type});};
+  for(const btn of scopeButtons)btn.onclick=()=>fire('galaxyfilter',{scope:btn.dataset.scope,type});
   kind.onchange=()=>fire('galaxyfilter',{scope,type:kind.value});
   let fieldRegistry, selection={}, fieldUnits=null;
   function currentUnitIds(i){
@@ -54,8 +54,8 @@ export function createGalaxy(host){
     return fieldUnits?ids.filter(id=>fieldUnits.has(id)):ids;
   }
   function selectFieldUnits(){
-    if(!hasField(selection))return null;
-    const matching=new Set([...matchingUnits(fieldRegistry,data.year,selection)]
+    if(scope!=='stem'&&!hasField(selection))return null;
+    const matching=new Set([...matchingUnits(fieldRegistry,data.year,selection,scope==='stem'?stemMajors:undefined)]
       .map(id=>fieldRegistry.units[id].join('\t')));
     const visible=new Set(), includeCollege=includesMedicalCollege(selection);
     unitBook.forEach(([code,,dept],id)=>{
@@ -171,7 +171,11 @@ export function createGalaxy(host){
     if(chosen&&papersFilter.dept&&!papersFilter.source&&observedRaw.has(old))papersFilter.source=old;
     if(old!==papersFilter.campus||source!==(papersFilter.source||''))syncPaperFilters('replace');
     saveOptions(campus,campusChoices,'전체 캠퍼스',papersFilter.campus);
-    const label=scope==='medicine'?'전국 표본 중 해당 연도 공시와 저자 소속에서 의과대학·의학과·의예과·의학부 소속을 확인한 논문입니다. 세부 학과를 특정할 수 없는 의과대학 주소는 ‘단과대만 확인’으로 표시합니다.':'학부 공시에서 이공의약 소속 학과를 확인한 논문입니다.';
+    const label={
+      stem:'출판 연도에 자연과학·공학 계열 학과가 참여한 고유 논문입니다.',
+      medicine:'전국 표본 중 해당 연도 공시와 저자 소속에서 의과대학·의학과·의예과·의학부 소속을 확인한 논문입니다. 세부 학과를 특정할 수 없는 의과대학 주소는 ‘단과대만 확인’으로 표시합니다.',
+      all:'자연과학·공학·의학·보건 계열을 포함한 전체 표본입니다.'
+    }[scope];
     $('.gy-universe').textContent=label+' '+[fieldLabel(selection),data.year+'년'].filter(Boolean).join(' · ')+' '+kindNames[type]+' '+number(population.length)+'편 · '+number(campusCodes.size)+'개 캠퍼스. 지도 위치와 이웃은 전국 인용망에서 계산했습니다.';
     $('.gy-caption span').textContent=(axisMethod==='m2'?'색과 목록은 제목·초록 키워드 연구축입니다.':'색과 목록은 인용 연구축입니다.')+' 점을 누르면 논문과 이웃을 확인할 수 있습니다.';
     fire('galaxycounts',{papers:population.length,campuses:campusCodes.size,axes:observedAxes.size,year:data.year});
@@ -407,7 +411,7 @@ export function createGalaxy(host){
       const seq=++token;
       selection=nextSelection;fieldRegistry=registry;
       papersFilter={...papers};
-      scope=nextScope==='medicine'?'medicine':'all';
+      scope=nextScope;
       type=Object.hasOwn(kindNames,nextType)?nextType:'all';useControls();
       const medicalTask=scope==='medicine'?acquireMedicalGraph(sample,year,signal):null;
       if(data&&data.year===year&&data.sample===sample&&method===axisMethod){
