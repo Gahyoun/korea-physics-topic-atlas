@@ -97,6 +97,8 @@ function renderAnnual() {
   if(!r){target.innerHTML='<p>선택한 연도의 집계가 제공되지 않습니다.</p>';return;}
   const unit=state.method==='m1'?'논문':'키워드';
   const names=methods[state.method]+' · '+samples[state.sample];
+  const pooled=fixed?.variants[state.method+'-'+state.sample];
+  const occupied=new Map(pooled?.coverage.map(t=>[t.year,t.observedAxes]));
   const supported=rows.filter(t=>t.selected);
   const yearSummary=`<p>${rows.length}개 연도 중 <strong>${supported.length}개 연도</strong>에서 기준을 충족한 안정점이 관측됐다. 매년 독립적으로 분할했으므로 같은 번호의 군집도 연도에 따라 연구 주제가 다를 수 있다.</p>`;
   const overview=`${r.year}년 ${names} 표본은 ${number(r.works)}편이다. ${unit} ${number(r.nodes)}${unit==='논문'?'편':'개'} 가운데 ${number(r.connected)}${unit==='논문'?'편':'개'}에 연결이 있었고, 그래프에 ${number(r.edges)}개의 연결이 생겼다.`;
@@ -108,17 +110,17 @@ function renderAnnual() {
   const idf=state.method==='m1' ? annual.idf?.find(item=>item.year===r.year) : null;
   const weighting=idf?`<details><summary>${r.year}년 참고문헌 가중치의 분모</summary><p>학술대회를 포함한 국내 STEMM 원표본 ${number(idf.frame)}편 중 참고문헌 ID가 있는 ${number(idf.citingWorks)}편을 분모로 삼았다. 이 논문들이 인용한 서로 다른 문헌은 ${number(idf.referenceIds)}편이다. 가장 자주 인용된 문헌은 ${number(idf.maxDf)}편(${rate(idf.maxDf,idf.citingWorks)})에 등장해 가중치 ${decimal(idf.idfAtMaxDf)}를 받았다. 1편만 인용한 문헌의 가중치는 ${decimal(idf.singletonIdf)}다.</p></details>`:'';
   function assignment(title, fit,both,ari) {
-    return row(title,[number(fit.communities),`${number(fit.assigned)}편 (${rate(fit.assigned,r.works)})`,number(both),decimal(ari)]);
+    return row(title,[String(fit.seed),number(fit.communities),`${number(fit.assigned)}편 (${rate(fit.assigned,r.works)})`,number(both),decimal(ari)]);
   }
   let assignments=assignment('기준 γ=1',r.baseline,null,null);
   if(r.selected)assignments+=assignment(`선택 γ=${number(r.gamma,2)}`,r.selected,r.both,r.ari);
   if(r.equal)assignments+=assignment('균등 인용 가중치 · γ=1',r.equal,r.equal.both,r.equal.ari);
   const omega=table(`${r.year}년 해상도별 반복 분할`,['해상도 γ','불일치도 Ω','잭나이프 표준오차','판정'],
     annual.gammas.map((g,i)=>row(number(g,2),[decimal(r.omega[i]),decimal(r.errors[i]),[g===1?'기준':'',g===r.gamma?'선택':candidates.includes(g)?'후보':''].filter(Boolean).join(' · ')||'—'])).join(''));
-  const full=table('연도별 논문 분할 및 배정 파일',['연도','표본 (편)','기준 군집','기준 배정 (편)','선택 γ','선택 군집','선택 배정 (편)','공통 배정 (편)','ARI','논문별 배정'],
-    [...rows].reverse().map(t=>row(`<button type="button" data-pick-year="${t.year}">${t.year}</button>`,[number(t.works),number(t.baseline.communities),number(t.baseline.assigned),number(t.gamma,2),number(t.selected?.communities),number(t.selected?.assigned),number(t.both),decimal(t.ari),`<a href="${csv(t.method,t.sample,t.year)}" download aria-label="${t.year}년 논문별 배정 CSV.gz">CSV.gz ↓</a>`])).join(''));
+  const full=table('연도별 고정축 관측 수와 연도별 독립 분할',['연도','표본 (편)','관측된 고정축','그해 군집 (γ=1)','기준 배정 (편)','선택 γ','그해 군집 (선택 γ)','선택 배정 (편)','공통 배정 (편)','ARI','논문별 배정'],
+    [...rows].reverse().map(t=>row(`<button type="button" data-pick-year="${t.year}">${t.year}</button>`,[number(t.works),number(occupied.get(t.year)),number(t.baseline.communities),number(t.baseline.assigned),number(t.gamma,2),number(t.selected?.communities),number(t.selected?.assigned),number(t.both),decimal(t.ari),`<a href="${csv(t.method,t.sample,t.year)}" download aria-label="${t.year}년 논문별 배정 CSV.gz">CSV.gz ↓</a>`])).join(''));
   target.innerHTML=`${yearSummary}${timeChart(rows)}<h3>${r.year}년 기준 분할과 안정점</h3><p>${overview} ${summary}${small}</p>
-    ${table(`${r.year}년 기준 분할과 비교`,['분할','논문 군집 (개)','배정 논문 (전체 대비)','기준과 공통 배정 (편)','기준과 ARI'],assignments)}
+    ${table(`${r.year}년 기준 분할과 비교`,['분할','대표 실행 시드','배정된 군집 (개)','배정 논문 (전체 대비)','기준과 공통 배정 (편)','기준과 ARI'],assignments)}
     <p class="pc-files"><a href="${csv(r.method,r.sample,r.year)}" download>${r.year}년 논문별 배정 CSV.gz ↓</a> <span>0은 미배정, 선택값의 빈칸은 안정점 부재를 뜻한다.</span></p>
     <details class="pc-clusters"><summary>${r.year}년 논문 군집별 색상과 편수</summary>
       <label>분할 <select aria-label="논문 군집 분할"><option value="baseline">기준 γ=1</option>${r.selected?`<option value="selected">선택 γ=${number(r.gamma,2)}</option>`:''}${r.equal?'<option value="equal">균등 인용 가중치 · γ=1</option>':''}</select></label>
@@ -142,7 +144,7 @@ function renderFixed() {
   const comparisonRows=(fixed.comparisons||[]).filter(x=>x.first===key||x.second===key);
   const compared=comparisonRows.length?`<details><summary>다른 분류·학술대회 조건과의 일치도</summary>${table('공통 논문에서의 모형 간 일치도',['비교 조건','양쪽에 배정 (편)','ARI','정규화 상호정보량 (NMI)'],comparisonRows.map(r=>row(escape(modelName(r.first===key?r.second:r.first)),[number(r.both),decimal(r.ari),decimal(r.nmi)])).join(''))}</details>`:'';
   const reasons=cover?Object.entries(cover.reasons||{}).map(([k,c])=>row(escape(fixed.reasons[k]||k),[number(c)])).join(''):'';
-  const coverage=cover?`<p><strong>${state.year}년 원표본 ${number(cover.papers)}편 가운데 ${number(cover.assigned)}편 (${rate(cover.assigned,cover.papers)})</strong>이 공통 연구축에 배정됐다. 미배정은 ${number(cover.papers-cover.assigned)}편이다.</p>`:'';
+  const coverage=cover?`<p><strong>${state.year}년에는 전체 기간 고정축 ${number(data.resolutions.find(r=>r.gamma===2).axes)}개 중 ${number(cover.observedAxes)}개가 관측됐다.</strong> 원표본 ${number(cover.papers)}편 가운데 ${number(cover.assigned)}편 (${rate(cover.assigned,cover.papers)})이 공통 연구축에 배정됐다. 미배정은 ${number(cover.papers-cover.assigned)}편이다.</p>`:'';
   target.innerHTML=`<h3>${escape(modelName(key))} · 공통축 γ=2</h3>${coverage}${perturbTable}<p class="pc-note">괄호 밖은 반복 간 중앙값, 괄호 안은 최솟값과 최댓값이다. ARI는 양쪽에 배정된 논문에서, 배정 논문 Jaccard는 배정 여부 자체에서 일치도를 센다. 연구축 Jaccard는 각 원래 축과 가장 많이 겹치는 재분석 축을 짝지은 뒤 얻은 중앙값이다. 연결 제거는 같은 초깃값을 쓴 전체 연결망과 비교했다.</p>
     ${reasons?`<details><summary>${state.year}년 미배정 사유</summary>${table('사유별 미배정 논문 수',['미배정 사유','논문 (편)'],reasons)}</details>`:''}
     <details><summary>해상도에 따른 공통 연구축 수와 배정률</summary>${resolutionTable}</details>${compared}
@@ -170,4 +172,7 @@ at('pc-annual').addEventListener('click',event=>{
 });
 window.addEventListener('popstate',()=>updateState(readState()));
 read('paper-communities',data=>{annual=data;},'pc-annual',renderAnnual);
-read('paper-robustness',data=>{fixed=data;},'pc-fixed',renderFixed);
+read('paper-robustness',data=>{fixed=data;},'pc-fixed',()=>{
+  renderFixed();
+  if(annual)renderAnnual();
+});

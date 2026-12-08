@@ -146,7 +146,7 @@ if (page !== 'methods') {
     const {year,method,sample} = state;
     if (!graph && !land) {
       const label = field('atlas-axes').closest('dl > div').querySelector('dt');
-      label.textContent = method === 'm1' ? '논문 군집(연구축)' : '키워드 군집(연구축)';
+      label.textContent = trends ? '선택 연도 관측 축' : method === 'm1' ? '논문 군집(연구축)' : '키워드 군집(연구축)';
     }
     field('year-label').textContent=year;field('year-slide').value=year;
     field('year-prev').disabled=year===2014;field('year-next').disabled=year===2025;
@@ -176,7 +176,6 @@ if (page !== 'methods') {
         directory=schoolDisplay(...schoolRegistry,year);
       }
       if(!galaxy&&!land&&!graph)field('atlas-total').textContent=formatter.format(model.annual.reduce((v,r)=>v+r.papers,0));
-      if(!galaxy&&!land&&!graph)field('atlas-axes').textContent=formatter.format(model.axes.length);
       let nodeFilter=null;
       if((graph||land)&&hasField(selection)){
         const ids=matchingUnits(fieldRegistry,year,selection),keys=new Set([...ids].map(id=>fieldRegistry.units[id].join('\t')));

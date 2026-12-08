@@ -2,7 +2,9 @@
 <nav class="method-index krds-in-page-navigation-area" aria-label="자료와 방법 목차">
   <strong class="in-page-navigation-header">이 페이지의 목차</strong>
   <ul class="in-page-navigation-list">
+    <li><a href="#bibliographic-scale">서지자료의 규모</a></li>
     <li><a href="#citation-axes">인용 기반 연구축</a></li>
+    <li><a href="#partition-settings">군집 분할의 재현 설정</a></li>
     <li><a href="#network">유사 연구 네트워크</a></li>
     <li><a href="#galaxy">인용 은하 지도</a></li>
     <li><a href="#landscape">학과 유사도·안정점</a></li>
@@ -23,16 +25,20 @@
     </ul>
     <p><a href="https://academyinfo.go.kr/index.do?lang=en">대학알리미</a> · <a href="https://help.openalex.org/data/work-types/">OpenAlex 문헌 유형</a> · <a href="../stemm-data/manifest.json" download>전국 집계 JSON</a></p>
   </aside>
+  <section id="bibliographic-scale" tabindex="-1" aria-labelledby="bib-scale-title">
+    <header><h2 id="bib-scale-title">서지자료의 규모</h2></header>
+    <p>1990–2025년 한국 STEMM 소속으로 연결한 OpenAlex 논문을 고유 문헌 ID로 셌다. 한 논문이 다른 문헌을 인용하면 방향이 있는 인용 관계 한 건이다. 서로 다른 두 논문이 참고문헌을 공유해 생기는 서지결합은 방향이 없는 논문 쌍 한 개로 센다.{{cite:openalex|고유 문헌과 인용 관계의 집계 단위}}{{cite:couple|서지결합 연결선의 집계 단위}}</p>
+    <div class="method-table-wrap" tabindex="0" role="region" aria-label="학술대회 조건별 서지자료 집계"><table class="method-counts">
+      <caption>1990–2025년 전체 학습 표본과 2014–2025년 학과 공시 연결 표본</caption>
+      <thead><tr><th scope="col">측정 항목</th><th scope="col">학술대회 포함</th><th scope="col">학술대회 제외</th></tr></thead>
+      <tbody>{{corpus-table-rows}}</tbody>
+    </table></div>
+    <p>두 열은 학술대회 포함 여부를 바꾸고 각각 학습한 결과다. 이 표에는 SCIE 등재 여부로 제한하는 조건을 적용하지 않았다. 인용된 문헌은 여러 해에 등장해도 전체 기간에 한 번만 센다. <a href="../stemm-data/paper-robustness.json" download>전체 기간 집계와 연도별 배정 JSON</a> · <a href="../stemm-data/paper-communities.json" download>연도별 인용 분모와 분할 결과 JSON</a></p>
+  </section>
   <section id="citation-axes" tabindex="-1" aria-labelledby="citation-axes-title">
     <header><h2 id="citation-axes-title">인용 기반 연구축은 어떻게 만들어지나?</h2><a data-atlas-nav href="../waves/">연구 흐름 열기</a></header>
     <p><strong>기본 화면의 238개는 비슷한 참고문헌을 인용한 논문들의 주제 군집 수다.</strong> 1990–2025년 한국 STEMM 표본의 논문마다 OpenAlex의 <code>referenced_works</code>에서 ‘이 논문이 어떤 문헌을 인용했는가’를 읽었다. 연도와 한국 소속 조건은 인용하는 논문에 적용한다. 인용 대상에는 해외 연구와 1990년 이전 문헌도 들어갈 수 있다. 아래 집계는 OpenAlex가 문헌 ID에 연결한 참고문헌을 기준으로 한다. <a href="https://help.openalex.org/data/works/citations/">OpenAlex 인용 데이터 설명</a></p>
-    <ul class="method-items">
-      <li><strong>인용하는 논문 748,142편.</strong> 학술대회를 포함한 학습 표본이다. 이 중 720,237편에서 참고문헌 ID가 한 개 이상 확인됐다.</li>
-      <li><strong>인용된 고유 문헌 8,560,265편.</strong> 여러 논문이 같은 문헌을 인용해도 문헌 수에서는 한 편이다. 인용한 논문과 인용된 문헌의 쌍으로 세면 21,920,426건이다.</li>
-      <li><strong>유사도 계산에 쓴 참고문헌 1,990,195편.</strong> 표본에서 3–100편의 서로 다른 논문이 인용한 문헌이다. 이 단계에서 참고문헌 하나가 입력 행렬의 열 하나가 된다.</li>
-      <li><strong>최종 연구축 238개.</strong> 위 참고문헌으로 인용하는 논문들 사이의 유사도를 측정하고, 논문망을 나누어 얻은 결과다. 587,905편이 한 축씩 배정됐다(전체의 78.6%).</li>
-    </ul>
-    <p>학술대회를 제외한 표본에서는 672,765편이 인용한 고유 문헌 8,395,856편 가운데 1,919,094편을 유사도 계산에 쓰고, 231개 군집을 얻었다. 두 표본 모두 축 수는 분할한 뒤 정해진다. <a href="../stemm-data/paper-robustness.json" download>두 표본의 참고문헌 수와 군집 수 내려받기 (JSON)</a></p>
+    <p>학술대회 포함판의 고유 피인용 문헌 8,560,265편 가운데 1,990,195편이 빈도 기준을 통과해 입력 행렬의 열이 됐다. 이 행렬로 만든 논문망을 분할한 결과, 587,905편이 238개 연구축에 배정됐다. <a href="#bibliographic-scale">학술대회 포함·제외 표본의 단계별 규모</a></p>
     <h3>참고문헌 목록에서 연구축까지</h3>
     <ol class="method-items">
       <li><strong>논문별 참고문헌 목록을 만든다.</strong> 행은 1990–2025년 한국 STEMM 소속 표본의 고유 논문, 열은 이 논문들이 인용한 OpenAlex 문헌 ID다.{{cite:openalex|인용 논문과 피인용 문헌의 식별}} 논문 한 편의 목록에서 중복 ID와 그 논문 자신의 ID를 제거한다. 각 참고문헌을 학습 표본 몇 편이 인용했는지 세고, 3–100편에서 관측된 문헌만 남긴다. 여기서 빈도는 이 한국 표본 안에서 센 값이다.</li>
@@ -54,9 +60,22 @@
     <p>학술대회 포함판의 고정 논문망에는 논문 640,427편과 서지결합 연결선 3,759,409개가 있다. 같은 망을 더 잘게 나누면 축의 수가 달라진다. 해상도 γ=1에서는 131개, 기본값인 γ=2에서는 238개, γ=4에서는 418개, γ=8에서는 724개를 얻었다.</p>
     <ul class="method-items">
       <li><strong>연구 흐름·특화 시기</strong>에서는 전체 기간에 한 번 정한 축에 속한 논문을 출판 연도와 소속별로 센다. 예를 들어 2014년과 2025년의 축 11은 같은 기준을 쓴다. 2014년 값에도 이후 논문에서 드러난 연결 구조가 반영되는 회고적 분류다.</li>
-      <li><strong>연도별 논문 군집</strong>에서는 그해의 인용 빈도로 가중치를 구하고, 그해 논문끼리 망을 새로 만들어 Louvain으로 분할한다.{{cite:louvain|연도 안에서 새로 추정하는 논문 군집}} 2025년 학술대회 포함판은 기준 γ=1에서 93개, 그해 선택된 γ=4.5에서 167개였다. 연도별 분할의 축 번호는 공통축 번호와 별도로 읽는다. <a href="#annual-citation-weights">연도별 가중치 계산</a> · <a href="../paper-communities/?year=2025">2025년 분할과 민감도 결과</a></li>
+      <li><strong>선택 연도 관측 축</strong>은 해당 연도와 소속 범위에서 한 편 이상 배정된 고정축의 수다. 연도 <var>t</var>의 축별 편수를 <var>nₖₜ</var>라 하면 <var>Kₜ = ∑ₖ 𝟙(nₖₜ &gt; 0)</var>이다. 고정축 238개 가운데 전국에서 관측된 축은 1990년 112개, 2014년 233개, 2025년 222개다. 연간 논문 수와 배정률도 함께 보아야 연구 분야의 변화와 자료 포착 범위의 변화를 구분할 수 있다.</li>
+      <li><strong>연도별 논문 군집</strong>에서는 그해의 인용 빈도로 가중치를 구하고, 그해 논문끼리 망을 새로 만들어 Louvain으로 분할한다.{{cite:louvain|연도 안에서 새로 추정하는 논문 군집}} 2025년 학술대회 포함판에서는 기준 γ=1의 대표 실행(시드 7314)이 93개 군집에 15,117편을 배정했다. 선택 γ=4.5의 대표 실행(시드 7309)은 167개 군집에 13,935편을 배정했다. 연도별 분할의 축 번호는 공통축 번호와 별도로 읽는다. <a href="#annual-citation-weights">연도별 가중치 계산</a> · <a href="../paper-communities/?year=2025">2025년 분할과 민감도 결과</a></li>
       <li><strong>은하 지도의 가로·세로 위치</strong>는 논문 사이의 근접성을 평면에 나타낸 좌표다. 인용 기반을 선택했을 때 점의 색이 위에서 구한 공통 연구축을 나타낸다. <a href="#galaxy">지도 좌표 계산</a></li>
     </ul>
+  </section>
+  <section id="partition-settings" tabindex="-1" aria-labelledby="partition-settings-title">
+    <header><h2 id="partition-settings-title">군집 분할의 재현 설정</h2></header>
+    <p>논문, 키워드, 학과는 서로 다른 망의 노드다. 아래의 γ는 각 망에서 가중 모듈러리티를 최적화할 때 쓰는 해상도다.{{cite:resolution|가중 모듈러리티의 해상도}}</p>
+    <ol class="method-items">
+      <li><strong>전체 기간 인용축.</strong> 1990–2025년 논문의 서지결합망에 python-igraph 0.11.5의 가중 Leiden(<code>community_leiden</code>)을 적용했다. 목적함수는 모듈러리티이며 개선이 멈출 때까지 반복했다(<code>n_iterations=-1</code>). γ=1, 2, 4, 8 각각에서 난수 생성기를 시드 7307로 초기화했다. 공개 연구 흐름은 γ=2, 시드 7307의 배정을 사용한다. 7308로 얻은 별도 분할은 시드 민감도 비교에 썼다.{{cite:leiden|고정 인용 연구축의 분할 알고리즘}}</li>
+      <li><strong>전체 기간 키워드축.</strong> 제목·초록의 표현 쌍을 동시출현 논문 수로 가중하고 igraph의 Louvain(<code>community_multilevel</code>)을 γ=1, 2, 4, 8에서 실행했다. 각 해상도의 공개 분할 시드는 7307, 비교 시드는 7308이다. 기본 γ=2의 결과는 학술대회 포함 42개 축, 제외 47개 축이다.{{cite:louvain|고정 키워드 연구축의 분할 알고리즘}}</li>
+      <li><strong>연도별 논문 군집.</strong> 매년 논문 서지결합망 또는 키워드 동시출현망을 새로 만들고 가중 Louvain을 실행했다. γ=0.5부터 5.0까지 0.5 간격으로 열 지점을 평가하고, 각 지점에서 시드 7307–7338로 32회 분할했다. 각 γ에서 32개 분할과의 평균 원소 중심 유사도가 가장 높은 실행을 대표로 택했다. 동률이면 실행 순서가 앞선 분할을 썼다. γ=1을 매년 공통 기준으로 보고하며, 연도별 해상도는 불일치도 Ω의 내부 최솟값 중 안정성 조건을 만족하는 후보에서 고른다. 후보가 없으면 선택 γ와 해당 군집 수를 빈칸으로 표시한다.{{cite:louvain|연도별 망의 반복 분할}}{{cite:ecs|대표 실행을 고르는 유사도}}{{cite:omega|연도별 해상도의 안정성 기준}} <a href="../paper-communities/">연도별 대표 시드·해상도·배정 편수</a></li>
+      <li><strong>유사 연구 네트워크의 학과 군집.</strong> 학과별 연구축 편수로 구한 코사인 유사도를 연결 가중치로 쓴다. 연도별 학과망의 기본 색상은 가중 Leiden의 모듈러리티 분할(γ=1, 시드 7307, 개선이 멈출 때까지 반복)에서 정한다.{{cite:leiden|학과 유사도망의 기본 분할}}</li>
+      <li><strong>학과 유사도·안정점.</strong> γ=0에서는 연결성분을 구한다. γ=0.01부터 5.00까지 0.01 간격의 500개 지점에서는 가중 Louvain을 각각 200회 실행한다. 각 실행의 난수 시드는 해당 학과망의 해시, 해상도 키, 반복 번호(0–199)를 콜론으로 연결한 문자열의 SHA-256 앞 8바이트를 빅엔디언 정수로 읽어 정한다. 해상도 키는 0.1 배수일 때 10γ의 정수 문자열, 나머지에서는 소수 둘째 자리까지 쓴 문자열이다. <a href="https://github.com/Gahyoun/korea-stemm-topic-atlas/blob/main/code/community_landscape.py">학과망 해시·시드 생성 코드</a> · <a href="#landscape">안정점 판정식</a></li>
+    </ol>
+    <p>고정 γ=2의 별도 강건성 점검에서는 두 방법 모두 시드 7308–7312로 얻은 다섯 분할을 원래 시드 7307의 배정과 대조했다. 연결의 약 10%를 제거한 비교에 쓴 분할 시드는 인용망 7308–7310, 키워드망 7309–7311이다. <a href="../paper-communities/#pc-fixed">고정축 배정의 재현성</a></p>
   </section>
   <section id="network" tabindex="-1" aria-labelledby="network-title">
     <header><h2 id="network-title">유사 연구 네트워크</h2><a data-atlas-nav href="../">네트워크 열기</a></header>
@@ -92,7 +111,7 @@
       <li><strong>연도 선택</strong>은 1990–2025년 논문으로 만든 공통 지도에서 해당 출판연도의 점을 표시한다. 점을 누르면 제목·게재처·DOI와 같은 해의 가까운 이웃을 확인할 수 있다.</li>
       <li><strong>빈 좌표</strong>는 지도에 놓을 연결 근거가 부족한 경우다. 좌표가 없는 논문도 논문 목록에서는 검색할 수 있다.</li>
       <li><strong>소속 범위</strong>에서 STEM은 출판 당시 자연과학·공학 계열 학과가 참여한 논문을, STEMM은 의학·보건까지 포함한 전체 표본을 표시한다. 의과대학은 이 표본 중 공시와 출판 당시 주소로 의대 소속을 확인한 논문이다. 이공계와 의대가 함께 쓴 논문은 두 보기에서 모두 볼 수 있으며 각 보기에서 한 편으로 센다. 세 범위는 같은 지도 좌표를 사용한다. <a href="../galaxy/?scope=stem">STEM 지도</a> · <a href="../galaxy/medicine/">의과대학 지도</a> · <a href="../galaxy/">STEMM 지도</a></li>
-      <li><strong>의대 내부 군집</strong>은 의대 소속 논문들이 공유하는 참고문헌으로 구했다. <a href="../galaxy/medicine/clusters/">교실·진료과 비교</a></li>
+      <li><strong>의대 내부 군집</strong>은 2014–2025년 의대 소속 논문의 서지결합망에서 구했다. 전체 게재 유형, 저널, 학술대회 표본을 각각 가중 Leiden으로 분할했다. 기본값은 γ=1, 시드 37이다. 같은 γ에서 시드를 131로 바꾸고, 시드 37에서 γ를 0.7과 1.5로 바꾸어 민감도를 확인했다.{{cite:leiden|의대 표본의 독립 인용 군집}} <a href="../galaxy/medicine/clusters/">교실·진료과 비교</a></li>
     </ul>
     <details><summary>연도별 전체 인용논문으로 계산한 참고문헌 가중치</summary>
       <p id="annual-citation-weights">연도별 논문 군집에서 <var>N<sub>y</sub></var>는 그해에 참고문헌 ID가 하나 이상 확인된 한국 STEMM 소속 고유 논문 수다. 학술대회 논문을 포함한다. <var>df<sub>r,y</sub></var>는 이 중 문헌 <var>r</var>을 인용한 논문 수다. 한 논문의 참고문헌 목록에 같은 ID가 반복되어도 TF는 1이다.{{cite:idf|연도별 정보 가중치}}{{cite:cos|TF–IDF 코사인}}</p>

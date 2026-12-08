@@ -12,6 +12,17 @@ import pandas as pd
 from export_stemm_atlas import write_json
 
 
+def representative_seed(checkpoint):
+    with np.load(checkpoint) as fit:
+        runs = fit["ensemble"]
+        assert len(runs) == 32
+        matches = np.flatnonzero((runs == fit["rep"]).all(axis=1))
+        if not len(matches):
+            raise ValueError(f"Representative missing from ensemble: {checkpoint}")
+        # fit_annual chooses the first maximum of total similarity.
+        return 7307 + int(matches[0])
+
+
 def save_assignments(path, papers, gamma):
     tmp=path.with_suffix(".tmp")
     with tmp.open("wb") as raw, gzip.GzipFile(mode="wb",filename="",mtime=0,fileobj=raw) as compressed:
@@ -54,6 +65,9 @@ def export(source,out):
                     if col in p and obj.get(k) is not None:
                         pos=p.loc[p[col]>0,col]
                         assert (len(pos),pos.nunique())==(obj[k]["assigned"],obj[k]["communities"])
+                        root = f.parent / "equal" if k == "equal" else f.parent
+                        gamma = obj["gamma"] if k == "selected" else 1
+                        obj[k]["seed"] = representative_seed(root / f"gamma-{gamma:.1f}.npz")
                 save_assignments(folder/f"{method}-{sample}-{year}.csv.gz",p,obj["gamma"])
                 rows.append(obj)
     idf=[json.loads((private/"idf"/str(y)/"summary.json").read_text()) for y in range(1990,2026)]

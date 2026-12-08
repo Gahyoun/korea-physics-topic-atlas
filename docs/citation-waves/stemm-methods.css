@@ -28,6 +28,14 @@
 .method-body section:focus-visible,.method-notes summary:focus-visible {outline:3px solid var(--note-accent);outline-offset:3px}
 .method-body header {display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
 .method-body header h2 {margin:0}
+.method-table-wrap {overflow-x:auto}
+.method-counts {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.method-counts caption {text-align:start;font-weight:700;padding-block:8px}
+.method-counts th,.method-counts td {padding:7px 12px;border-bottom:1px solid var(--note-border);text-align:end}
+.method-counts td {white-space:nowrap}
+.method-counts th:first-child {text-align:start}
+.method-counts tbody th {font-weight:500}
+.method-counts thead {background:var(--note-background)}
 .method-body header>a,.method-source,.method-scope p {font-size:.9375rem}
 .method-body details {margin-top:12px}
 .method-body summary {width:fit-content;cursor:pointer;padding-block:10px;font-weight:700;color:var(--note-accent)}

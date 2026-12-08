@@ -43,9 +43,8 @@ def count_cited_works(table, checkpoint):
                 retainedCitedWorks=int(eligible.sum()), referenceDfRange=[low, high])
 
 
-def citation_coverage(base, sample):
+def citation_coverage(base, sample, docs):
     checkpoint = base / "models/m1" / sample / "checkpoints"
-    docs = pd.read_parquet(checkpoint.parent / "work_axes.parquet", columns=["wid", "year", "g2"])
     table = pq.read_table(base / "citation_inputs" / sample / "references.parquet", columns=["wid","refs"])
     raw = pd.Series(pc.fill_null(pc.list_value_length(table["refs"]),0).to_numpy(), index=table["wid"].to_pylist()).reindex(docs.wid)
     assert not raw.isna().any()
@@ -59,7 +58,9 @@ def citation_coverage(base, sample):
     annual = [dict(year=int(year),papers=len(g),assigned=int((g.g2>0).sum()),
                  reasons={k:int((why[g.index]==k).sum()) for k in list(REASONS)[:5]})
             for year,g in docs.groupby("year")]
-    return annual, count_cited_works(table, checkpoint)
+    counts = count_cited_works(table, checkpoint)
+    counts.update(graphPapers=int((kept >= 3).sum()), couplingEdges=int(degree.sum() // 2))
+    return annual, counts
 
 
 def bounds(values):
@@ -76,10 +77,14 @@ def export(source, out):
     variants = {}
     for (method,sample),grp in catalog.groupby(["method","version"]):
         store = study/method/sample
+        model = base / "models" / method / sample
+        cols = ["wid", "year", "g2"] + (["has_abstract"] if method == "m2" else [])
+        docs = pd.read_parquet(model / "work_axes.parquet", columns=cols)
+        assert docs.wid.is_unique
         params = [dict(gamma=int(r.resolution),axes=int(r.communities),papers=int(r.total),assigned=int(r.assigned))
                   for r in grp.sort_values("resolution").itertuples()]
         if method=="m1":
-            coverage, reference_counts = citation_coverage(base, sample)
+            coverage, reference_counts = citation_coverage(base, sample, docs)
             rows = pd.read_csv(store / "runs.csv")
             seed = rows.loc[(rows.variant=="full") & (rows.seed!=7307) & (rows.comparison=="original")]
             drop = rows.loc[(rows.variant=="drop10") & (rows.comparison=="same_seed_full")]
@@ -98,9 +103,19 @@ def export(source, out):
                         axisJaccard=bounds(frame.best_jaccard_median))
         assert len(seed)==5 and len(drop)==3 and all(r["papers"]==r["assigned"]+sum(r["reasons"].values()) for r in coverage)
         assert sum(r["assigned"] for r in coverage)==next(p["assigned"] for p in params if p["gamma"]==2)
+        # Positive labels identify occupied pooled axes within each publication year.
+        by_year = docs.loc[docs.g2 > 0].groupby("year").g2.agg(["size", "nunique"])
+        by_year = by_year.reindex([r["year"] for r in coverage], fill_value=0)
+        for (_, counts), r in zip(by_year.iterrows(), coverage):
+            assert counts["size"] == r["assigned"]
+            r["observedAxes"] = int(counts["nunique"])
         variants[f"{method}-{sample}"]=dict(resolutions=params,coverage=coverage,seed=record(seed),edgeDrop=record(drop))
         if method == "m1":
             variants[f"{method}-{sample}"]["referenceCounts"] = reference_counts
+        else:
+            fit = json.loads((model / "model.json").read_text())
+            variants[f"{method}-{sample}"]["keywordCounts"] = dict(
+                withAbstract=int(docs.has_abstract.sum()), terms=fit["terms"], cooccurrenceEdges=fit["edges"])
     agreement=pd.read_csv(base/"comparison/paper_agreement.csv").to_dict("records")
     write_json(out/"paper-robustness.json",dict(variants=variants,reasons=REASONS,comparisons=agreement))
 

@@ -444,6 +444,7 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
     if(school)scopeTitle.title=[publicSchoolNames(school,selectedYear),activeDept?.annual.find(a=>a.year===selectedYear)?.deptEn].filter(Boolean).join(" · ");
     else scopeTitle.removeAttribute("title");
     if(!series) {
+      document.getElementById("atlas-axes").textContent="—";
       stats.textContent="";guide.textContent="";
       chartWrap.setAttribute("aria-busy",String(!schoolError));
       noSeries(schoolError?"선택한 학교의 집계를 불러오지 못했습니다.":"선택한 학교의 집계를 불러오는 중입니다.",schoolError);
@@ -458,15 +459,16 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
       return [publicSchoolNames(school,y),nameAt(y),observations[i]?.deptEn??(path?schoolData.departments.find(d=>d.dept===nameAt(y))?.annual.find(a=>a.year===y)?.deptEn:null),unions[y]?(department?"승계교 공시 "+schoolCode:"통합 학교 전체 · 원공시 간 중복 제외"):""].filter(Boolean).join(" · ");
     });
     const obs=observations[selected];
-    const observedAxes=new Set(observations.flatMap(o=>o?o.counts.map(([axis])=>axis):[]));
+    const observedAxes=obs ? obs.counts.filter(([,count])=>count>0).length : null;
     const totals=[campusCount,observations.reduce((sum,o)=>sum+(o?.papers||0),0),
-      scope==='national'&&!hasField(selection)?model.axes.length:observedAxes.size];
+      observedAxes];
     ['atlas-campuses','atlas-total','atlas-axes'].forEach((id,i)=>{
       const target=document.getElementById(id);
-      if(target)target.textContent=number(totals[i]);
+      if(target)target.textContent=totals[i]==null?"—":number(totals[i]);
     });
     stats.replaceChildren(element("strong",null,selectedYear+"년"),document.createTextNode(" · "+
-      (obs?"소속 논문 "+papers(obs.papers)+" · 연구축 배정 "+papers(obs.assigned)+" · 미배정 "+papers(obs.papers-obs.assigned):"해당 연도 공시 없음")));
+      (obs?"소속 논문 "+papers(obs.papers)+" · 연구축 배정 "+papers(obs.assigned)+" · 미배정 "+papers(obs.papers-obs.assigned)
+        +" · 전체 기간 고정축 "+number(model.axes.length)+"개 중 "+number(observedAxes)+"개 관측":"해당 연도 공시 없음")));
     guide.textContent="";
     graphState={years,observations,names,share};
     labels.replaceChildren();
@@ -575,12 +577,14 @@ export function createTrends(root, {dataBase = DATA_URL} = {}) {
   }
   return {
     loading() {
+      document.getElementById("atlas-axes").textContent="…";
       ++request; ++updateEpoch;
       chartWrap.setAttribute("aria-busy","true");
       stats.textContent="";guide.textContent="";transitionNote.hidden=true;
       noSeries("선택한 범위의 집계를 불러오는 중입니다.");
     },
     failed() {
+      document.getElementById("atlas-axes").textContent="—";
       chartWrap.removeAttribute("aria-busy");
       noSeries("선택한 범위의 자료를 불러오지 못했습니다.");
     },
